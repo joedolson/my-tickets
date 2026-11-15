@@ -334,7 +334,7 @@ if ( have_posts() ) {
 						<div class='post-content'>
 							<?php
 							$content = get_the_content();
-							if ( '' === trim( strip_tags( $content ) ) ) {
+							if ( '' === trim( wp_strip_all_tags( $content ) ) ) {
 								$content = ( current_user_can( 'edit_pages' ) ) ? __( 'Add your custom text into the post content.', 'my-tickets' ) : '';
 							}
 							echo wp_kses_post( $content );

@@ -125,7 +125,7 @@ foreach ( $purchases as $ticket_id ) {
 	++$int;
 	?>
 	<div class="confirmation">
-		<h2>Ticket <?php echo $int . '/' . $count; ?></h2>
+		<h2>Ticket <?php echo absint( $int ) . '/' . absint( $count ); ?></h2>
 		<div class="ticket-data">
 		<?php
 		$ticket = mt_get_ticket( $ticket_id );

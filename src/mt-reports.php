@@ -56,7 +56,7 @@ function mt_reports_page() {
 						</div>
 						<?php
 						if ( isset( $_POST['event_id'] ) && is_numeric( $_POST['event_id'] ) ) {
-							if ( ! ( '' === strip_tags( $_POST['mt_subject'] ) || '' === strip_tags( $_POST['mt_body'] ) ) ) {
+							if ( ! ( '' === wp_strip_all_tags( $_POST['mt_subject'] ) || '' === wp_strip_all_tags( $_POST['mt_body'] ) ) ) {
 								$verify = wp_verify_nonce( $_POST['mt-email-nonce'], 'mt-email-purchasers' );
 								if ( $verify ) {
 									mt_mass_email();
@@ -1499,7 +1499,7 @@ function mt_mass_email( $event_id = false ) {
 					add_filter( 'wp_mail_content_type', 'mt_html_type' );
 					$body = wpautop( $body . $opt_out );
 				} else {
-					$body = strip_tags( $body . $opt_out );
+					$body = wp_strip_all_tags( $body . $opt_out );
 				}
 				$body = apply_filters( 'mt_modify_email_body', $body, 'purchaser' );
 				// Log this message.

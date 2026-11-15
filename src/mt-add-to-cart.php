@@ -640,7 +640,7 @@ function mt_ticket_row( $event_id, $registration, $ticket_type, $type, $availabl
 			$inventory = mt_check_inventory( $event_id, $type );
 			$tickets   = absint( $ticket_type['tickets'] );
 			$label     = ( 'event' === $registration['counting_method'] ) ? mt_format_date( $ticket_type['label'] ) : $ticket_type['label'];
-			$form_key  = ( 'event' === $registration['counting_method'] ) ? strtotime( strip_tags( $label ) ) : sanitize_key( strip_tags( $label ) );
+			$form_key  = ( 'event' === $registration['counting_method'] ) ? strtotime( wp_strip_all_tags( $label ) ) : sanitize_key( wp_strip_all_tags( $label ) );
 			$remaining = $inventory['available'];
 			if ( $remaining < 1 ) {
 				$remaining = 0;
@@ -794,7 +794,7 @@ function mt_ticket_row( $event_id, $registration, $ticket_type, $type, $availabl
 			$price_in_label = apply_filters( 'mt_price_in_label', false, $event_id );
 			$price_class    = ( $price_in_label ) ? 'mt-price-in-label' : '';
 			$price          = "<span class='mt-ticket-data-price' id='mt_tickets_data_$type'>$ticket_price_label</span>";
-			$label_price    = ( $price_in_label ) ? ' <span class="mt-label-price">' . strip_tags( $price ) . '</span>' : '';
+			$label_price    = ( $price_in_label ) ? ' <span class="mt-label-price">' . wp_strip_all_tags( $price ) . '</span>' : '';
 			$post_price     = ( ! $price_in_label ) ? $price : '';
 			$form_key       = $type;
 			$form          .= "<div class='mt-ticket-field mt-ticket-$type $class $price_class'><label for='mt_tickets_$type" . '_' . "$event_id' id='mt_tickets_label_$type" . '_' . "$event_id'>" . esc_attr( $ticket_type['label'] ) . $extra_label . $label_price . '</label>';

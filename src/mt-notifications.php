@@ -204,11 +204,11 @@ function mt_format_purchase( $purchase, $format = false, $payment_id = false ) {
 						// Match formats so comparison is valid.
 						if ( sprintf( '%01.2f', $orig ) !== sprintf( '%01.2f', $price ) ) {
 							// Translators: original ticket price, before discounts.
-							$discount = strip_tags( mt_money_format( $orig ) );
+							$discount = wp_strip_all_tags( mt_money_format( $orig ) );
 							// Translators: discounted cost of ticket.
 							$display_app = ' (' . sprintf( __( 'Discounted from %s', 'my-tickets' ), $discount ) . ')';
 						}
-						$display_price = strip_tags( mt_money_format( $price ) ) . $display_app;
+						$display_price = wp_strip_all_tags( mt_money_format( $price ) ) . $display_app;
 						if ( $handling ) {
 							// Translators: price of ticket handling charge.
 							$handling_notice = ' ' . apply_filters( 'mt_handling_charge_of', sprintf( __( '(Per-ticket handling charge of %s)', 'my-tickets' ), mt_money_format( $handling ) ) );
@@ -238,9 +238,9 @@ function mt_format_purchase( $purchase, $format = false, $payment_id = false ) {
 		$output .= $sep;
 		$total   = apply_filters( 'mt_apply_total_discount', $total, $payment_id );
 		if ( $is_html ) {
-			$output = wpautop( $output . '<hr><strong>' . __( 'Ticket Total', 'my-tickets' ) . '</strong>: ' . strip_tags( mt_money_format( $total ) ) );
+			$output = wpautop( $output . '<hr><strong>' . __( 'Ticket Total', 'my-tickets' ) . '</strong>: ' . wp_strip_all_tags( mt_money_format( $total ) ) );
 		} else {
-			$output .= $sep . __( 'Ticket Total', 'my-tickets' ) . ': ' . strip_tags( mt_money_format( $total ) ) . $sep;
+			$output .= $sep . __( 'Ticket Total', 'my-tickets' ) . ': ' . wp_strip_all_tags( mt_money_format( $total ) ) . $sep;
 		}
 	}
 
@@ -456,8 +456,8 @@ function mt_send_notifications( $status = 'Completed', $details = array(), $erro
 	} else {
 		$amount_due = $total;
 	}
-	$amount_due       = strip_tags( mt_money_format( $amount_due ) );
-	$total            = strip_tags( mt_money_format( $total ) );
+	$amount_due       = wp_strip_all_tags( mt_money_format( $amount_due ) );
+	$total            = wp_strip_all_tags( mt_money_format( $total ) );
 	$transaction_data = get_post_meta( $id, '_transaction_data', true );
 	$address          = ( isset( $transaction_data['shipping'] ) ) ? $transaction_data['shipping'] : false;
 	$ticketing_method = get_post_meta( $id, '_ticketing_method', true );
@@ -1035,7 +1035,7 @@ function mt_notify_admin( $event, $ticket_info, $context ) {
 			sprintf(
 				// Translators: Name of event soldout.
 				__( '%s has sold out. Ticket sales are now closed.', 'my-tickets' ),
-				strip_tags( $title )
+				wp_strip_all_tags( $title )
 			),
 			$event
 		);
@@ -1055,7 +1055,7 @@ function mt_notify_admin( $event, $ticket_info, $context ) {
 			sprintf(
 				// Translators: Name of event closed; link to download list of purchase; link to download list of tickets.
 				'<p>' . __( '%1$s has sold out, and ticket sales are now closed. <a href="%2$s">Download the purchases list</a> <a href="%3$s">Download the tickets list</a>', 'my-tickets' ) . '</p><p>' . $event_url . '</p>',
-				strip_tags( $title ),
+				wp_strip_all_tags( $title ),
 				$download,
 				$tickets
 			),

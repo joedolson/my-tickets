@@ -128,7 +128,7 @@ function mt_cpt_email_purchaser( $id ) {
 				add_filter( 'wp_mail_content_type', 'mt_html_type' );
 				$body = wpautop( $body . $opt_out );
 			} else {
-				$body = strip_tags( $body . $opt_out );
+				$body = wp_strip_all_tags( $body . $opt_out );
 			}
 			$body = apply_filters( 'mt_modify_email_body', $body );
 
