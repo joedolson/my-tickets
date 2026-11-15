@@ -13,7 +13,7 @@
 <!DOCTYPE html>
 <html <?php language_attributes(); ?>>
 <head>
-	<title><?php bloginfo( 'blogname' ); ?> &bull; <?php _e( 'Receipts', 'my-tickets' ); ?> &bull; <?php mt_receipt_id(); ?></title>
+	<title><?php bloginfo( 'blogname' ); ?> &bull; <?php esc_html_e( 'Receipts', 'my-tickets' ); ?> &bull; <?php mt_receipt_id(); ?></title>
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<style>
 		<?php echo mt_generate_css(); ?>
@@ -145,10 +145,10 @@
 	</div>
 	<div class="purchase-info">
 		<div class='purchaser'>
-			<strong><?php mt_cart_purchaser(); ?></strong>
+			<strong><?php esc_html_e( 'Purchaser:', 'my-tickets' ); ?></strong> <?php mt_cart_purchaser(); ?>
 		</div>
 		<div class='purchase-date'>
-			<?php mt_cart_purchase_date(); ?>
+			<strong><?php esc_html_e( 'Purchased on:', 'my-tickets' ); ?></strong> <?php mt_cart_purchase_date(); ?>
 		</div>
 		<div class='receipt-info'>
 			<code>ID: <?php mt_receipt_id(); ?></code>
@@ -156,10 +156,10 @@
 	</div>
 	<div class="order-info">
 		<div class='cart-order'>
-			<h2><?php _e( 'Tickets Purchased', 'my-tickets' ); ?></h2> <?php mt_cart_order(); ?>
+			<h2><?php esc_html_e( 'Tickets Purchased', 'my-tickets' ); ?></h2> <?php mt_cart_order(); ?>
 		</div>
 		<div class='payment-details'>
-			<h2><?php _e( 'Payment Details', 'my-tickets' ); ?></h2> <?php mt_payment_details(); ?>
+			<h2><?php esc_html_e( 'Payment Details', 'my-tickets' ); ?></h2> <?php mt_payment_details(); ?>
 		</div>
 	</div>
 	<?php echo apply_filters( 'mt_custom_receipt', '' ); ?>

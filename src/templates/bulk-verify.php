@@ -13,7 +13,7 @@
 <!DOCTYPE html>
 <html <?php language_attributes(); ?>>
 <head>
-	<title><?php bloginfo( 'blogname' ); ?> &bull; <?php _e( 'Bulk Verify Tickets', 'my-tickets' ); ?> &bull; <?php mt_cart_purchaser(); ?></title>
+	<title><?php bloginfo( 'blogname' ); ?> &bull; <?php esc_html_e( 'Bulk Verify Tickets', 'my-tickets' ); ?> &bull; <?php mt_cart_purchaser(); ?></title>
 	<meta name='viewport' content='width=device-width, initial-scale=1.0'>
 	<style>
 		body {
@@ -110,11 +110,8 @@
 		<div>
 			<h1 class='event-title'><?php mt_cart_purchaser(); ?></h1>
 			<p class='purchase-date'>
-				<strong><?php _e( 'Purchased on:', 'my-tickets' ); ?></strong>
-				<?php
-					$date = mt_cart_purchase_date();
-					echo esc_html( $date );
-				?>
+				<strong><?php esc_html_e( 'Purchased on:', 'my-tickets' ); ?></strong>
+				<?php mt_cart_purchase_date(); ?>
 			</p>
 		</div>
 	</header>

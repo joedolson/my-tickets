@@ -13,7 +13,7 @@
 <!DOCTYPE html>
 <html <?php language_attributes(); ?>>
 <head>
-	<title><?php bloginfo( 'blogname' ); ?> &bull; <?php _e( 'Verify Ticket', 'my-tickets' ); ?> &bull; <?php mt_ticket_id(); ?></title>
+	<title><?php bloginfo( 'blogname' ); ?> &bull; <?php esc_html_e( 'Verify Ticket', 'my-tickets' ); ?> &bull; <?php mt_ticket_id(); ?></title>
 	<meta name='viewport' content='width=device-width, initial-scale=1.0'>
 	<style>
 		body {
@@ -97,10 +97,10 @@
 			}
 			?>
 			<p class='purchaser'>
-				<strong><?php _e( 'Purchaser:', 'my-tickets' ); ?></strong> <?php mt_ticket_purchaser(); ?>
+				<strong><?php esc_html_e( 'Purchaser:', 'my-tickets' ); ?></strong> <?php mt_ticket_purchaser(); ?>
 			</p>
 			<p class='purchase-date'>
-				<strong><?php _e( 'Purchased on:', 'my-tickets' ); ?></strong>
+				<strong><?php esc_html_e( 'Purchased on:', 'my-tickets' ); ?></strong>
 				<?php
 					$payment_id = mt_get_ticket_purchase_id();
 					$date       = get_post_field( 'post_date', $payment_id );
