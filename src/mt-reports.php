@@ -307,18 +307,16 @@ function mt_generate_tickets_by_event( $event_id = false, $display = false ) {
 				echo wp_kses_post( "<p class='totals'>" . sprintf( __( '%1$s tickets sold.', 'my-tickets' ), "<strong>$total_tickets</strong>" ) . '</p>' . $output );
 			}
 		}
-	} else {
-		if ( $display ) {
+	} elseif ( $display ) {
 			return false;
-		} else {
-			wp_admin_notice(
-				__( 'You do not have sufficient permissions to view ticketing reports.', 'my-tickets' ),
-				array(
-					'type' => 'error',
-					'id'   => 'mt_insufficient_permissions_message',
-				)
-			);
-		}
+	} else {
+		wp_admin_notice(
+			__( 'You do not have sufficient permissions to view ticketing reports.', 'my-tickets' ),
+			array(
+				'type' => 'error',
+				'id'   => 'mt_insufficient_permissions_message',
+			)
+		);
 	}
 }
 
@@ -408,18 +406,16 @@ function mt_generate_report_by_event( $event_id = false, $return_type = false ) 
 				echo wp_kses_post( $total_line . $custom_line . $output );
 			}
 		}
-	} else {
-		if ( $return_type ) {
+	} elseif ( $return_type ) {
 			return false;
-		} else {
-			wp_admin_notice(
-				__( 'You do not have sufficient permissions to view sales reports.', 'my-tickets' ),
-				array(
-					'type' => 'error',
-					'id'   => 'mt_insufficient_permissions_message',
-				)
-			);
-		}
+	} else {
+		wp_admin_notice(
+			__( 'You do not have sufficient permissions to view sales reports.', 'my-tickets' ),
+			array(
+				'type' => 'error',
+				'id'   => 'mt_insufficient_permissions_message',
+			)
+		);
 	}
 }
 

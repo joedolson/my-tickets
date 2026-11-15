@@ -225,12 +225,10 @@ function mt_format_purchase( $purchase, $format = false, $payment_id = false ) {
 				if ( '' !== trim( $tickets_list ) ) {
 					if ( $general ) {
 						$output .= sprintf( apply_filters( 'mt_purchased_ga_tickets_format', '%1$s - %2$s', $is_html, $event ), $title, $valid_til ) . $sep;
-					} else {
-						if ( 'event' === $counting ) {
+					} elseif ( 'event' === $counting ) {
 							$output .= sprintf( apply_filters( 'mt_purchased_tickets_format', '%1$s', $is_html, $event ), $title ) . $sep;
-						} else {
-							$output .= sprintf( apply_filters( 'mt_purchased_tickets_format', '%1$s - %2$s @ %3$s', $is_html, $event ), $title, $date, $time ) . $sep;
-						}
+					} else {
+						$output .= sprintf( apply_filters( 'mt_purchased_tickets_format', '%1$s - %2$s @ %3$s', $is_html, $event ), $title, $date, $time ) . $sep;
 					}
 					$output .= apply_filters( 'mt_custom_tickets_fields', '', $event_id, $payment_id, $sep );
 					$output .= $sep . $tickets_list;

@@ -271,12 +271,10 @@ function mt_add_to_cart_form( $content, $event = false, $view = '', $time = '', 
 						$total_order    += (int) $row['value'];
 						$has_tickets     = $row['has_tickets'];
 					}
-				} else {
-					if ( 0 >= $tickets_remaining ) {
+				} elseif ( 0 >= $tickets_remaining ) {
 						$sold_out = true;
-					} else {
-						$output = '<p>' . mt_tickets_remaining( $tickets_data, $event_id ) . '</p>';
-					}
+				} else {
+					$output = '<p>' . mt_tickets_remaining( $tickets_data, $event_id ) . '</p>';
 				}
 				// Trigger sold out state while also showing form.
 				if ( true === $show_form_when_soldout && 0 >= $tickets_remaining ) {
@@ -611,20 +609,18 @@ function mt_ticket_row( $event_id, $registration, $ticket_type, $type, $availabl
 				mt_handle_ticket_type_expired( $event_id, $type );
 				// If this ticket type is no longer available, skip.
 				return false;
-			} else {
-				if ( 'event' === $registration['counting_method'] ) {
+			} elseif ( 'event' === $registration['counting_method'] ) {
 					$type_sales_closed = ( $close < mt_date() ) ? true : false;
 					$window            = '';
-					if ( ( $close - mt_date() ) < DAY_IN_SECONDS ) {
-						$window = human_time_diff( $close, mt_date() );
-					}
+				if ( ( $close - mt_date() ) < DAY_IN_SECONDS ) {
+					$window = human_time_diff( $close, mt_date() );
+				}
 					// translators: amount of time before sales close. Uses human_time_diff().
 					$closure = ( $type_sales_closed ) ? __( 'Online sales are closed', 'my-tickets' ) : sprintf( __( 'Online sales close in %s', 'my-tickets' ), $window );
-				} else {
-					$type_sales_closed = true;
-					// translators: Date ticket sales closed.
-					$closure = sprintf( __( 'Online sales closed %s', 'my-tickets' ), date_i18n( get_option( 'date_format' ), $close ) );
-				}
+			} else {
+				$type_sales_closed = true;
+				// translators: Date ticket sales closed.
+				$closure = sprintf( __( 'Online sales closed %s', 'my-tickets' ), date_i18n( get_option( 'date_format' ), $close ) );
 			}
 		}
 		if ( $type_sales_closed ) {
@@ -1000,8 +996,7 @@ function mt_tickets_remaining( $tickets_data, $event_id ) {
 	$close_value       = mt_get_ticket_close_value( $event_id, $tickets_data );
 	if ( $tickets_remaining && $tickets_remaining > $close_value ) {
 		$tickets_remain_text = '';
-	} else {
-		if ( $tickets_remaining > 0 ) {
+	} elseif ( $tickets_remaining > 0 ) {
 			// Translators: number of tickets available.
 			$remaining_string = _n( 'Online sales are closed, but there is still %d ticket available at the box office!', 'Online sales are closed, but there are still %d tickets available at the box office!', $tickets_remaining, 'my-tickets' );
 			/**
@@ -1015,9 +1010,8 @@ function mt_tickets_remaining( $tickets_data, $event_id ) {
 			 */
 			$remaining_string    = apply_filters( 'mt_tickets_still_remaining_text', $remaining_string, $tickets_remaining, $event_id );
 			$tickets_remain_text = ' ' . sprintf( $remaining_string, $tickets_remaining, $event_id );
-		} else {
-			$tickets_remain_text = '';
-		}
+	} else {
+		$tickets_remain_text = '';
 	}
 
 	return $tickets_remain_text;

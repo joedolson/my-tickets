@@ -29,18 +29,16 @@ function mt_ticket() {
 				wp_safe_redirect( mt_get_cart_url() );
 				exit;
 			}
-		} else {
-			if ( isset( $_GET['receipt_id'] ) ) {
+		} elseif ( isset( $_GET['receipt_id'] ) ) {
 				$template = locate_template( 'bulk-tickets.php' );
-				if ( $template ) {
-					load_template( $template );
-				} else {
-					load_template( __DIR__ . '/templates/bulk-tickets.php' );
-				}
+			if ( $template ) {
+				load_template( $template );
 			} else {
-				wp_safe_redirect( mt_get_cart_url() );
-				exit;
+				load_template( __DIR__ . '/templates/bulk-tickets.php' );
 			}
+		} else {
+			wp_safe_redirect( mt_get_cart_url() );
+			exit;
 		}
 		exit;
 	}

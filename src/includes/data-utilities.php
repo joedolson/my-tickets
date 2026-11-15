@@ -271,26 +271,22 @@ function mt_get_cart( $user_ID = false, $cart_id = false, $fetch_data = false ) 
 	} elseif ( ! $user_ID && $cart_id ) {
 		// Public data is saved in transients.
 		$cart = mt_get_transient( 'mt_' . $cart_id . '_cart' );
-	} else {
-		if ( is_user_logged_in() ) {
+	} elseif ( is_user_logged_in() ) {
 			$current_user = wp_get_current_user();
 			$data_age     = get_user_meta( $current_user->ID, '_mt_user_init_expiration', true );
-			if ( $data_age && time() > $data_age && ! $fetch_data ) {
-				mt_delete_data( 'cart' );
-				delete_user_meta( $current_user->ID, '_mt_user_init_expiration' );
-			} else {
-				$cart = get_user_meta( $current_user->ID, '_mt_user_cart', true );
-			}
+		if ( $data_age && time() > $data_age && ! $fetch_data ) {
+			mt_delete_data( 'cart' );
+			delete_user_meta( $current_user->ID, '_mt_user_init_expiration' );
 		} else {
-			if ( $unique_id ) {
-				$data_age = mt_get_transient( 'mt_' . $unique_id . '_expiration' );
-				if ( $data_age && time() > $data_age && ! $fetch_data ) {
-					mt_delete_data( 'cart' );
-					mt_delete_transient( 'mt_' . $unique_id . '_expiration' );
-				} else {
-					$cart = mt_get_transient( 'mt_' . $unique_id . '_cart' );
-				}
-			}
+			$cart = get_user_meta( $current_user->ID, '_mt_user_cart', true );
+		}
+	} elseif ( $unique_id ) {
+			$data_age = mt_get_transient( 'mt_' . $unique_id . '_expiration' );
+		if ( $data_age && time() > $data_age && ! $fetch_data ) {
+			mt_delete_data( 'cart' );
+			mt_delete_transient( 'mt_' . $unique_id . '_expiration' );
+		} else {
+			$cart = mt_get_transient( 'mt_' . $unique_id . '_cart' );
 		}
 	}
 	if ( is_user_logged_in() && ! $cart ) {
