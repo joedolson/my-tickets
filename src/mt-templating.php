@@ -78,7 +78,7 @@ function mt_logo( $args = array(), $post_ID = false ) {
 function mt_get_cart_order() {
 	$receipt = mt_get_receipt();
 	if ( $receipt ) {
-		$purchase = get_post_meta( $receipt->ID, '_purchased' );
+		$purchase = get_post_meta( $receipt->ID, '_purchased', false );
 		$data     = mt_format_purchase( $purchase, 'html', $receipt->ID );
 
 		return $data;
@@ -104,7 +104,7 @@ function mt_cart_order() {
 function mt_get_payment_tickets() {
 	$receipt = mt_get_receipt();
 	if ( $receipt ) {
-		$purchase = get_post_meta( $receipt->ID, '_purchased' );
+		$purchase = get_post_meta( $receipt->ID, '_purchased', false );
 		$id       = $receipt->ID;
 
 		return mt_setup_tickets( $purchase, $id, 'ids' );
@@ -1027,7 +1027,7 @@ function mt_get_verification( $ticket_id = false ) {
 		// Translators: Amount due on account.
 		$text        .= ( 'Pending' === $status ) ? ' - ' . sprintf( __( 'Payment pending: %s', 'my-tickets' ), $due ) : '';
 		$status_class = sanitize_title( $status );
-		$used         = get_post_meta( $payment_id, '_tickets_used' );
+		$used         = get_post_meta( $payment_id, '_tickets_used', false );
 		if ( ! is_array( $used ) ) {
 			$used = array();
 		}

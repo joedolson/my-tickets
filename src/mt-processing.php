@@ -331,7 +331,7 @@ function mt_registration_fields( $form, $has_data, $data, $context = 'admin', $m
 
 	// Appear on My Calendar events to toggle ticket sales.
 	$format  = ( isset( $_GET['page'] ) && 'my-calendar' === $_GET['page'] ) ? "<p><input type='checkbox' class='mt-trigger' name='mt-trigger' id='mt-trigger'$checked /> <label for='mt-trigger'>" . __( 'Sell tickets on this event.', 'my-tickets' ) . '</label></p>' : '';
-	$reports = ( $event_id && ! empty( get_post_meta( $event_id, '_ticket' ) ) ) ? "<p class='get-report'><span class='dashicons dashicons-chart-bar' aria-hidden='true'></span> <a href='" . admin_url( "admin.php?page=mt-reports&amp;event_id=$event_id" ) . "'>" . __( 'View Tickets Purchased for this event', 'my-tickets' ) . '</a></p>' : '';
+	$reports = ( $event_id && ! empty( get_post_meta( $event_id, '_ticket', false ) ) ) ? "<p class='get-report'><span class='dashicons dashicons-chart-bar' aria-hidden='true'></span> <a href='" . admin_url( "admin.php?page=mt-reports&amp;event_id=$event_id" ) . "'>" . __( 'View Tickets Purchased for this event', 'my-tickets' ) . '</a></p>' : '';
 	$form    = $reports . $format . '<div class="mt-ticket-form">' . $shortcode . $model_selector . '<div class="mt-ticket-wrapper-form" role="tabpanel" tabindex="0">' . mt_get_registration_fields( $form, $has_data, $data, $context, $model ) . '</div>';
 
 	$form .= "<p>
@@ -682,7 +682,7 @@ function mt_save_registration_data( $post_id, $post, $data = array(), $event_id 
 		$clear           = ( isset( $post['mt-delete-data'] ) ) ? true : false;
 		if ( $clear ) {
 			$pricing_array = mt_setup_pricing( $labels, $prices, $availability, $close, array(), $times );
-			$tickets       = get_post_meta( $post_id, '_ticket' );
+			$tickets       = get_post_meta( $post_id, '_ticket', false );
 			foreach ( $tickets as $ticket_id ) {
 				// Delete individual ticket IDs.
 				delete_post_meta( $post_id, '_' . $ticket_id );

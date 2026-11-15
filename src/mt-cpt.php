@@ -32,7 +32,7 @@ function mt_add_meta_boxes() {
  */
 function mt_error_data() {
 	global $post_id;
-	$logs   = get_post_meta( $post_id, '_error_log' );
+	$logs   = get_post_meta( $post_id, '_error_log', false );
 	$output = '';
 	foreach ( $logs as $log ) {
 		$data    = ( is_array( $log[2] ) ) ? '<pre>' . print_r( array_map( 'sanitize_text_field', $log[2] ), 1 ) . '</pre>' : '';
@@ -69,7 +69,7 @@ function mt_email_purchaser() {
 	$form     = "<p><label for='mt_send_subject'>" . __( 'Subject', 'my-tickets' ) . "</label><br /><input type='text' size='60' name='mt_send_subject' id='mt_send_subject' /></p>
 	<p><label for='mt_send_email'>" . __( 'Message', 'my-tickets' ) . "</label><br /><textarea cols='60' rows='6' name='mt_send_email' id='mt_send_email'></textarea></p>
 	<input type='submit' class='button-primary' id='mt_email_form' value='" . __( 'Email Purchaser', 'my-tickets' ) . "' />";
-	$email    = get_post_meta( $post_id, '_mt_send_email' );
+	$email    = get_post_meta( $post_id, '_mt_send_email', false );
 	$message  = '<h3>' . __( 'Prior Messages', 'my-tickets' ) . '</h3>';
 	foreach ( $email as $mail ) {
 		if ( is_array( $mail ) ) {
@@ -346,7 +346,7 @@ function mt_payment_data( $post_id, $sections = array() ) {
 		),
 		get_permalink( $options['mt_tickets_page'] )
 	);
-	$purchase      = get_post_meta( $post_id, '_purchased' );
+	$purchase      = get_post_meta( $post_id, '_purchased', false );
 	$discount      = get_post_meta( $post_id, '_discount', true );
 	$discount_text = '';
 	if ( get_post_meta( $post_id, '_mtdi_discount', true ) ) {
@@ -419,7 +419,7 @@ function mt_payment_data( $post_id, $sections = array() ) {
  * @return array
  */
 function mt_list_events( $payment_id ) {
-	$purchase = get_post_meta( $payment_id, '_purchased' );
+	$purchase = get_post_meta( $payment_id, '_purchased', false );
 	$events   = array();
 	if ( is_array( $purchase ) ) {
 		foreach ( $purchase as $purch ) {
@@ -440,7 +440,7 @@ function mt_list_events( $payment_id ) {
  * @return array
  */
 function mt_get_payment_id_tickets( $payment_id ) {
-	$purchase = get_post_meta( $payment_id, '_purchased' );
+	$purchase = get_post_meta( $payment_id, '_purchased', false );
 	$tickets  = mt_setup_tickets( $purchase, $payment_id, 'ids', true );
 
 	return $tickets;
@@ -469,7 +469,7 @@ function mt_setup_tickets( $purchase, $payment_id, $return_type = 'links', $bypa
 	foreach ( $purchase as $purch ) {
 		foreach ( $purch as $event => $tickets ) {
 			$purchases[ $event ] = $tickets;
-			$ticket_meta         = get_post_meta( $event, '_ticket' );
+			$ticket_meta         = get_post_meta( $event, '_ticket', false );
 			foreach ( $tickets as $type => $details ) {
 				// add ticket hash for each ticket.
 				$count = absint( $details['count'] );
@@ -625,7 +625,7 @@ function mt_create_field( $key, $label, $type, $post_id, $choices = false, $mult
 	}
 	$value = false;
 	if ( 'true' === $multiple ) {
-		$custom = (array) get_post_meta( $post_id, '_' . $key );
+		$custom = (array) get_post_meta( $post_id, '_' . $key, false );
 	} else {
 		$custom = esc_attr( get_post_meta( $post_id, '_' . $key, true ) );
 	}
@@ -1094,8 +1094,8 @@ function mt_custom_column( $column_name, $id ) {
 			echo wp_kses_post( $show );
 			break;
 		case 'mt_checkins':
-			$used     = get_post_meta( $id, '_tickets_used' );
-			$purchase = get_post_meta( $id, '_purchased' );
+			$used     = get_post_meta( $id, '_tickets_used', false );
+			$purchase = get_post_meta( $id, '_purchased', false );
 			$tickets  = mt_setup_tickets( $purchase, $id );
 			if ( ! is_array( $used ) ) {
 				$used = array();

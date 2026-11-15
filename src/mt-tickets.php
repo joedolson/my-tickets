@@ -306,7 +306,7 @@ function mt_add_ticket( $event_id, $ticket, $data, $payment_id ) {
  * @param array  $data Payment data.
  */
 function mt_map_purchase_event_data( $event_id, $payment_id, $ticket_type, $data ) {
-	$purchase = get_post_meta( $payment_id, '_purchased' );
+	$purchase = get_post_meta( $payment_id, '_purchased', false );
 	$ids      = array();
 	// See whether this event already exists in the purchase.
 	foreach ( $purchase as $item ) {
@@ -354,7 +354,7 @@ function mt_map_purchase_event_data( $event_id, $payment_id, $ticket_type, $data
  */
 function mt_map_event_purchase_data( $event_id, $payment_id, $ticket_type, $data ) {
 	// Check whether this purchase is already registered on the event.
-	$event = get_post_meta( $event_id, '_purchase' );
+	$event = get_post_meta( $event_id, '_purchase', false );
 	if ( ! empty( $event ) ) {
 
 		foreach ( $event as $item ) {
@@ -426,7 +426,7 @@ function mt_remove_ticket( $event_id, $ticket, $data, $payment_id ) {
 	$meta_deleted   = delete_post_meta( $event_id, '_ticket', $ticket );
 	$ticket_deleted = delete_post_meta( $event_id, '_' . $ticket );
 	// Update stats on the payment.
-	$purchase = get_post_meta( $payment_id, '_purchased' );
+	$purchase = get_post_meta( $payment_id, '_purchased', false );
 	foreach ( $purchase as $item ) {
 		foreach ( $item as $k => $p ) {
 			if ( (int) $event_id === (int) $k ) {
@@ -440,7 +440,7 @@ function mt_remove_ticket( $event_id, $ticket, $data, $payment_id ) {
 		}
 	}
 	// Update stats on the event.
-	$event = get_post_meta( $event_id, '_purchase' );
+	$event = get_post_meta( $event_id, '_purchase', false );
 	foreach ( $event as $item ) {
 		foreach ( $item as $k => $p ) {
 			if ( (int) $payment_id === (int) $k ) {

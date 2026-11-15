@@ -528,7 +528,7 @@ function mt_email_purchasers() {
 	$body     = ( isset( $_POST['mt_body'] ) ) ? wp_kses_post( wp_unslash( $_POST['mt_body'] ) ) : '';
 	$body     = ( '' !== $body ) ? mt_kses_replacement( $body, $_POST['mt_body'] ) : '';
 	$subject  = ( isset( $_POST['mt_subject'] ) ) ? sanitize_text_field( wp_unslash( $_POST['mt_subject'] ) ) : '';
-	$email    = get_post_meta( $event_id, '_mass_email' );
+	$email    = get_post_meta( $event_id, '_mass_email', false );
 	if ( ! empty( $email ) ) {
 		if ( isset( $_GET['message'] ) ) {
 			$strip = intval( $_GET['message'] );
@@ -617,7 +617,7 @@ function mt_select_events() {
 	$types     = array();
 	$options   = array( '_empty' => $empty );
 	foreach ( $posts as $post ) {
-		$tickets    = get_post_meta( $post->ID, '_ticket' );
+		$tickets    = get_post_meta( $post->ID, '_ticket', false );
 		$count      = count( $tickets );
 		$show_event = false;
 		$selected   = ( isset( $_GET['event_id'] ) && absint( $_GET['event_id'] ) === $post->ID ) ? ' selected="selected"' : '';
@@ -685,7 +685,7 @@ function mt_purchases( $event_id, $options = array( 'include_failed' => false ) 
 	if ( false === $event_id ) {
 		exit;
 	}
-	$query = get_post_meta( $event_id, '_purchase' );
+	$query = get_post_meta( $event_id, '_purchase', false );
 	if ( ! $query ) {
 		return false;
 	}
@@ -783,7 +783,7 @@ function mt_purchases( $event_id, $options = array( 'include_failed' => false ) 
 							if ( isset( $field['report_callback'] ) ) {
 								$cstring = call_user_func( $field['report_callback'], $payment_id );
 							} else {
-								$value   = get_post_meta( $payment_id, $name );
+								$value   = get_post_meta( $payment_id, $name, false );
 								$cstring = '';
 								foreach ( $value as $v ) {
 									if ( is_array( $v ) ) {
@@ -882,7 +882,7 @@ function mt_format_if_datetime( $label ) {
  * @return array
  */
 function mt_get_tickets( $event_id, $ticket_type = false ) {
-	$query   = get_post_meta( $event_id, '_ticket' );
+	$query   = get_post_meta( $event_id, '_ticket', false );
 	$report  = array(
 		'html' => array(),
 		'csv'  => array(),
@@ -977,7 +977,7 @@ function mt_get_report_data( $type, $payment_id, $ticket_id, $ticket, $event_id 
 			$value = mt_get_payment_status( $payment_id );
 			break;
 		case 'mt-used':
-			$used_tickets = get_post_meta( $payment_id, '_tickets_used' );
+			$used_tickets = get_post_meta( $payment_id, '_tickets_used', false );
 			$value        = ( in_array( $ticket_id, $used_tickets, true ) ) ? '<span class="dashicons dashicons-tickets-alt" aria-hidden="true"></span> ' . __( 'Used', 'my-tickets' ) : '--';
 			break;
 	}
@@ -1254,7 +1254,7 @@ function mt_get_report_data_by_time() {
 		$status       = get_post_meta( $post->ID, '_is_paid', true );
 		$email        = get_post_meta( $post->ID, '_email', true );
 		$type         = get_post_meta( $post->ID, '_ticketing_method', true );
-		$purchased    = get_post_meta( $post->ID, '_purchased' );
+		$purchased    = get_post_meta( $post->ID, '_purchased', false );
 		$date         = get_the_time( 'Y-m-d', $post->ID );
 		$time         = get_the_time( get_option( 'time_format' ), $post->ID );
 		$titles       = array();
@@ -1299,7 +1299,7 @@ function mt_get_report_data_by_time() {
 			if ( isset( $field['report_callback'] ) ) {
 				$cstring = call_user_func( $field['report_callback'], $post->ID );
 			} else {
-				$c_value = get_post_meta( $post->ID, $name );
+				$c_value = get_post_meta( $post->ID, $name, false );
 				$cstring = '';
 				foreach ( $c_value as $v ) {
 					if ( is_array( $v ) ) {
@@ -1411,7 +1411,7 @@ function mt_generate_report_by_time() {
  * @return array
  */
 function mt_get_purchasers( $event_id ) {
-	$purchases = get_post_meta( $event_id, '_purchase' );
+	$purchases = get_post_meta( $event_id, '_purchase', false );
 	$contacts  = array();
 	if ( is_array( $purchases ) ) {
 		foreach ( $purchases as $payment ) {

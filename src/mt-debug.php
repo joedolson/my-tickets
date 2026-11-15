@@ -26,7 +26,7 @@ function mt_show_debug_box() {
 function mt_show_debug_data() {
 	global $post_ID;
 	$records   = '';
-	$debug_log = get_post_meta( $post_ID, '_debug_data' );
+	$debug_log = get_post_meta( $post_ID, '_debug_data', false );
 	if ( is_array( $debug_log ) ) {
 		foreach ( $debug_log as $key => $entry ) {
 			$datetime = get_option( 'date_format' ) . ' @ ' . get_option( 'time_format' );

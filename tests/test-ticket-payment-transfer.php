@@ -132,9 +132,9 @@ class Tests_My_Tickets_Ticket_Payment_Transfer extends WP_UnitTestCase {
 		$added                      = mt_add_ticket( $event_id, $ticket_id, $ticket_data, $target_payment );
 		$this->assertTrue( $added );
 
-		$source_purchase = get_post_meta( $source_payment, '_purchased' );
-		$target_purchase = get_post_meta( $target_payment, '_purchased' );
-		$event_purchase  = get_post_meta( $event_id, '_purchase' );
+		$source_purchase = get_post_meta( $source_payment, '_purchased', false );
+		$target_purchase = get_post_meta( $target_payment, '_purchased', false );
+		$event_purchase  = get_post_meta( $event_id, '_purchase', false );
 		$registration    = get_post_meta( $event_id, '_mt_registration_options', true );
 		$moved_ticket    = get_post_meta( $event_id, '_' . $ticket_id, true );
 
@@ -170,7 +170,7 @@ class Tests_My_Tickets_Ticket_Payment_Transfer extends WP_UnitTestCase {
 		$target_registration = get_post_meta( $target_event, '_mt_registration_options', true );
 		$source_ticket_meta  = get_post_meta( $source_event, '_' . $ticket_id, true );
 		$target_ticket_meta  = get_post_meta( $target_event, '_' . $ticket_id, true );
-		$target_purchase     = get_post_meta( $target_payment, '_purchased' );
+		$target_purchase     = get_post_meta( $target_payment, '_purchased', false );
 
 		$this->assertSame( '', $source_ticket_meta );
 		$this->assertSame( 0, (int) $source_registration['prices']['standard']['sold'] );
@@ -199,7 +199,7 @@ class Tests_My_Tickets_Ticket_Payment_Transfer extends WP_UnitTestCase {
 		$target_registration = get_post_meta( $target_event, '_mt_registration_options', true );
 		$source_ticket_meta  = get_post_meta( $source_event, '_' . $ticket_id, true );
 		$target_ticket_meta  = get_post_meta( $target_event, '_' . $ticket_id, true );
-		$purchase_entries    = get_post_meta( $payment_id, '_purchased' );
+		$purchase_entries    = get_post_meta( $payment_id, '_purchased', false );
 
 		$source_count = null;
 		$target_count = null;

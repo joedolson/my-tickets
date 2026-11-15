@@ -934,7 +934,7 @@ function mt_generate_cart( $user_ID = false ) {
 					$receipt  = get_post_meta( $post_id, '_receipt', true );
 					$options  = mt_get_settings();
 					$link     = add_query_arg( 'receipt_id', $receipt, get_permalink( $options['mt_receipt_page'] ) );
-					$purchase = get_post_meta( $post_id, '_purchased' );
+					$purchase = get_post_meta( $post_id, '_purchased', false );
 					/**
 					 * Filter messages shown above a transaction that has been confirmed.
 					 *

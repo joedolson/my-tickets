@@ -1508,7 +1508,7 @@ function mt_post_copy_event( $new_post_id, $post ) {
 	// If this is a ticketed post type, filter data.
 	if ( in_array( $post_type, $options['mt_post_types'], true ) ) {
 		// Remove all individual tickets.
-		$tickets = get_post_meta( $new_post_id, '_ticket' );
+		$tickets = get_post_meta( $new_post_id, '_ticket', false );
 		if ( ! empty( $tickets ) && is_array( $tickets ) ) {
 			foreach ( $tickets as $ticket ) {
 				delete_post_meta( $new_post_id, '_' . $ticket );

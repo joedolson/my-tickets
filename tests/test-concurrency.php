@@ -215,7 +215,7 @@ class Tests_My_Tickets_Concurrency extends WP_UnitTestCase {
 		$this->assertSame( 'Completed', get_post_meta( $this->payment_id, '_is_paid', true ) );
 		$this->assertSame( '', get_post_meta( $this->payment_id, '_notified', true ) );
 		$this->assertSame( 0, $mail_attempts );
-		$this->assertEmpty( get_post_meta( $this->payment_id, '_mt_send_email' ) );
+		$this->assertEmpty( get_post_meta( $this->payment_id, '_mt_send_email', false ) );
 	}
 
 	/**
@@ -257,6 +257,6 @@ class Tests_My_Tickets_Concurrency extends WP_UnitTestCase {
 		$this->assertSame( 'Completed', get_post_meta( $this->payment_id, '_is_paid', true ) );
 		$this->assertSame( 'true', get_post_meta( $this->payment_id, '_notified', true ) );
 		$this->assertGreaterThanOrEqual( 1, $mail_attempts );
-		$this->assertNotEmpty( get_post_meta( $this->payment_id, '_mt_send_email' ) );
+		$this->assertNotEmpty( get_post_meta( $this->payment_id, '_mt_send_email', false ) );
 	}
 }

@@ -69,7 +69,7 @@ function mt_custom_tickets_fields( $output, $event_id, $payment_id, $sep ) {
 	$return        = '';
 	$last_value    = '';
 	foreach ( $custom_fields as $name => $field ) {
-		$data   = get_post_meta( $payment_id, $name );
+		$data   = get_post_meta( $payment_id, $name, false );
 		$return = apply_filters( 'mt_custom_ticket_display_field', '', $data, $name, $payment_id );
 		if ( ! empty( $data ) && '' === $return ) {
 
@@ -323,7 +323,7 @@ function mt_show_payment_field( $content, $payment_id ) {
 	$custom_fields = mt_get_custom_fields( 'admin' );
 	$output        = '';
 	foreach ( $custom_fields as $name => $field ) {
-		$data = get_post_meta( $payment_id, $name );
+		$data = get_post_meta( $payment_id, $name, false );
 		/**
 		 * Customize the output of custom fields in the admin Payment record.
 		 *
@@ -369,7 +369,7 @@ function mt_show_custom_data( $payment_id, $custom_field = false ) {
 	$output        = '';
 	foreach ( $custom_fields as $name => $field ) {
 		if ( false === $custom_field || $custom_field === $name ) {
-			$data = get_post_meta( $payment_id, $name );
+			$data = get_post_meta( $payment_id, $name, false );
 			/**
 			 * Customize the display of a custom field.
 			 *

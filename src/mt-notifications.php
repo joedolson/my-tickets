@@ -303,7 +303,7 @@ function mt_format_tickets( $tickets, $type = 'text', $payment_id = false, $cont
 				delete_post_meta( $payment_id, '_tickets_used', $ticket_id );
 			}
 		}
-		$used     = get_post_meta( $payment_id, '_tickets_used' );
+		$used     = get_post_meta( $payment_id, '_tickets_used', false );
 		$test_use = true;
 	}
 	$options    = mt_get_settings();
@@ -431,7 +431,7 @@ function mt_send_notifications( $status = 'Completed', $details = array(), $erro
 			update_post_meta( $id, '_is_paid', 'Failed' );
 		}
 	}
-	$purchased     = get_post_meta( $id, '_purchased' );
+	$purchased     = get_post_meta( $id, '_purchased', false );
 	$purchase_data = get_post_meta( $id, '_purchase_data', true );
 	$ticket_array  = mt_setup_tickets( $purchased, $id );
 	$handling      = mt_get_cart_handling( $options, $gateway );
@@ -888,7 +888,7 @@ function mt_draw_template( $data, $template ) {
  * @param int $payment_id Payment ID.
  */
 function mt_return_tickets( $payment_id ) {
-	$purchases = get_post_meta( $payment_id, '_purchased' );
+	$purchases = get_post_meta( $payment_id, '_purchased', false );
 	if ( is_array( $purchases ) ) {
 		foreach ( $purchases as $key => $value ) {
 			foreach ( $value as $event_id => $purchase ) {
