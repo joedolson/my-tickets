@@ -60,64 +60,62 @@ function mt_kses_replacement( $modified, $original ) {
  */
 function mt_update_settings( $post ) {
 	if ( isset( $post['mt-submit-settings'] ) ) {
-		$nonce = isset( $_POST['_wpnonce'] ) ? $_POST['_wpnonce'] : false;
-		if ( ! wp_verify_nonce( $nonce, 'my-tickets' ) ) {
-			return false;
-		}
-		$mt_to            = sanitize_text_field( $post['mt_to'] ); // send to.
-		$report_order     = sanitize_text_field( $post['mt_report_order'] );
-		$report_direction = sanitize_text_field( $post['mt_report_direction'] );
-		$default_report   = sanitize_text_field( $post['mt_default_report'] );
-		$default_format   = sanitize_text_field( $post['mt_default_format'] );
-		$mt_from          = is_email( $post['mt_from'] ); // send from.
-		$mt_html_email    = ( isset( $post['mt_html_email'] ) ) ? 'true' : 'false'; // send as HTML.
-		$mt_post_types    = ( isset( $post['mt_post_types'] ) ) ? $post['mt_post_types'] : array();
-		array_push( $mt_post_types, 'mc-events' );
+		if ( isset( $post['_wpnonce'] ) && wp_verify_nonce( $post['_wpnonce'], 'my-tickets' ) && current_user_can( 'manage_options' ) ) {
+			$mt_to            = sanitize_text_field( $post['mt_to'] ); // send to.
+			$report_order     = sanitize_text_field( $post['mt_report_order'] );
+			$report_direction = sanitize_text_field( $post['mt_report_direction'] );
+			$default_report   = sanitize_text_field( $post['mt_default_report'] );
+			$default_format   = sanitize_text_field( $post['mt_default_format'] );
+			$mt_from          = is_email( $post['mt_from'] ); // send from.
+			$mt_html_email    = ( isset( $post['mt_html_email'] ) ) ? 'true' : 'false'; // send as HTML.
+			$mt_post_types    = ( isset( $post['mt_post_types'] ) ) ? $post['mt_post_types'] : array();
+			array_push( $mt_post_types, 'mc-events' );
 
-		$styles = mt_get_settings( 'style_vars' );
-		if ( ! empty( $_POST['style_vars'] ) ) {
-			if ( isset( $_POST['new_style_var'] ) ) {
-				$key = sanitize_text_field( $_POST['new_style_var']['key'] );
-				$val = sanitize_text_field( $_POST['new_style_var']['val'] );
-				if ( $key && $val ) {
-					if ( 0 !== strpos( $key, '--' ) ) {
-						$key = '--' . $key;
+			$styles = mt_get_settings( 'style_vars' );
+			if ( ! empty( $post['style_vars'] ) ) {
+				if ( isset( $post['new_style_var'] ) ) {
+					$key = sanitize_text_field( $post['new_style_var']['key'] );
+					$val = sanitize_text_field( $post['new_style_var']['val'] );
+					if ( $key && $val ) {
+						if ( 0 !== strpos( $key, '--' ) ) {
+							$key = '--' . $key;
+						}
+						$styles[ $key ] = $val;
 					}
-					$styles[ $key ] = $val;
+				}
+				foreach ( $post['style_vars'] as $key => $value ) {
+					if ( '' !== trim( $value ) ) {
+						$styles[ $key ] = sanitize_text_field( $value );
+					}
+				}
+				if ( isset( $post['delete_var'] ) ) {
+					$delete = map_deep( $post['delete_var'], 'sanitize_text_field' );
+					foreach ( $delete as $del ) {
+						unset( $styles[ $del ] );
+					}
 				}
 			}
-			foreach ( $_POST['style_vars'] as $key => $value ) {
-				if ( '' !== trim( $value ) ) {
-					$styles[ $key ] = sanitize_text_field( $value );
-				}
-			}
-			if ( isset( $_POST['delete_var'] ) ) {
-				$delete = map_deep( $_POST['delete_var'], 'sanitize_text_field' );
-				foreach ( $delete as $del ) {
-					unset( $styles[ $del ] );
-				}
-			}
+
+			$messages = map_deep( $post['mt_messages'], 'mt_custom_sanitize_messages' );
+			$settings = array(
+				'messages'            => $messages,
+				'mt_post_types'       => $mt_post_types,
+				'mt_to'               => $mt_to,
+				'mt_from'             => $mt_from,
+				'mt_html_email'       => $mt_html_email,
+				'style_vars'          => $styles,
+				'mt_report_order'     => $report_order,
+				'mt_report_direction' => $report_direction,
+				'mt_default_report'   => $default_report,
+				'mt_default_format'   => $default_format,
+			);
+			$settings = apply_filters( 'mt_update_settings', $settings, $post );
+			$settings = array_merge( get_option( 'mt_settings', array() ), $settings );
+			update_option( 'mt_settings', $settings );
+			$messages = apply_filters( 'mt_update_settings', '', $post );
+
+			return '<div class="updated"><p><strong>' . __( 'My Tickets Settings saved', 'my-tickets' ) . "</strong></p>$messages</div>";
 		}
-
-		$messages = map_deep( $_POST['mt_messages'], 'mt_custom_sanitize_messages' );
-		$settings = array(
-			'messages'            => $messages,
-			'mt_post_types'       => $mt_post_types,
-			'mt_to'               => $mt_to,
-			'mt_from'             => $mt_from,
-			'mt_html_email'       => $mt_html_email,
-			'style_vars'          => $styles,
-			'mt_report_order'     => $report_order,
-			'mt_report_direction' => $report_direction,
-			'mt_default_report'   => $default_report,
-			'mt_default_format'   => $default_format,
-		);
-		$settings = apply_filters( 'mt_update_settings', $settings, $_POST );
-		$settings = array_merge( get_option( 'mt_settings', array() ), $settings );
-		update_option( 'mt_settings', $settings );
-		$messages = apply_filters( 'mt_update_settings', '', $post );
-
-		return '<div class="updated"><p><strong>' . __( 'My Tickets Settings saved', 'my-tickets' ) . "</strong></p>$messages</div>";
 	}
 	$return = mt_import_settings();
 	if ( $return ) {
@@ -264,20 +262,20 @@ function mt_settings() {
 	}
 	?>
 	<div class="wrap my-tickets" id="mt_settings">
-		<h1><?php _e( 'Event Registrations', 'my-tickets' ); ?></h1>
+		<h1><?php esc_html_e( 'Event Registrations', 'my-tickets' ); ?></h1>
 		<?php echo wp_kses_post( $response ); ?>
 		<div class="postbox-container jcd-wide">
 			<div class="metabox-holder">
 
 				<div class="ui-sortable meta-box-sortables">
 					<div class="postbox">
-						<h2 class="hndle"><?php _e( 'My Tickets Event Registration Settings', 'my-tickets' ); ?></h2>
+						<h2 class="hndle"><?php esc_html_e( 'My Tickets Event Registration Settings', 'my-tickets' ); ?></h2>
 
 						<div class="inside">
 							<form method="post" action="<?php echo esc_url( admin_url( 'admin.php?page=my-tickets' ) ); ?>">
 								<div><input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( 'my-tickets' ) ); ?>" /></div>
 								<fieldset>
-									<legend><?php _e( 'Post types enabled for ticketing', 'my-tickets' ); ?></legend>
+									<legend><?php esc_html_e( 'Post types enabled for ticketing', 'my-tickets' ); ?></legend>
 									<ul class="checkboxes">
 										<?php echo wp_kses( $mt_post_type_options, mt_kses_elements() ); ?>
 									</ul>
@@ -285,28 +283,28 @@ function mt_settings() {
 								<fieldset class="mt-flex">
 									<legend><?php esc_html_e( 'Report Settings', 'my-tickets' ); ?></legend>
 									<p>
-										<label for="mt_report_order"><?php _e( 'Event selector order', 'my-tickets' ); ?></label><br>
+										<label for="mt_report_order"><?php esc_html_e( 'Event selector order', 'my-tickets' ); ?></label><br>
 										<select id="mt_report_order" name="mt_report_order">
 											<option value="event" <?php selected( 'event', $mt_report_order ); ?>><?php esc_html_e( 'Event Name', 'my-tickets' ); ?></option>
 											<option value="date" <?php selected( 'date', $mt_report_order ); ?>><?php esc_html_e( 'Event Date', 'my-tickets' ); ?></option>
 										</select>
 									</p>
 									<p>
-										<label for="mt_report_direction"><?php _e( 'Event selector sort direction', 'my-tickets' ); ?></label><br>
+										<label for="mt_report_direction"><?php esc_html_e( 'Event selector sort direction', 'my-tickets' ); ?></label><br>
 										<select id="mt_report_direction" name="mt_report_direction">
 											<option value="asc" <?php selected( 'asc', $mt_report_direction ); ?>><?php esc_html_e( 'Ascending', 'my-tickets' ); ?></option>
 											<option value="desc" <?php selected( 'desc', $mt_report_direction ); ?>><?php esc_html_e( 'Descending', 'my-tickets' ); ?></option>
 										</select>
 									</p>
 									<p>
-										<label for="mt_default_report"><?php _e( 'Default Report Type', 'my-tickets' ); ?></label><br>
+										<label for="mt_default_report"><?php esc_html_e( 'Default Report Type', 'my-tickets' ); ?></label><br>
 										<select id="mt_default_report" name="mt_default_report">
 											<option value="tickets" <?php selected( 'tickets', $mt_default_report ); ?>><?php esc_html_e( 'Tickets', 'my-tickets' ); ?></option>
 											<option value="purchases" <?php selected( 'purchases', $mt_default_report ); ?>><?php esc_html_e( 'Purchases', 'my-tickets' ); ?></option>
 										</select>
 									</p>
 									<p>
-										<label for="mt_default_format"><?php _e( 'Default Report Format', 'my-tickets' ); ?></label><br>
+										<label for="mt_default_format"><?php esc_html_e( 'Default Report Format', 'my-tickets' ); ?></label><br>
 										<select id="mt_default_format" name="mt_default_format">
 											<option value="view" <?php selected( 'view', $mt_default_format ); ?>><?php esc_html_e( 'View', 'my-tickets' ); ?></option>
 											<option value="csv" <?php selected( 'csv', $mt_default_format ); ?>><?php esc_html_e( 'CSV', 'my-tickets' ); ?></option>
@@ -315,21 +313,21 @@ function mt_settings() {
 								</fieldset>
 								<br />
 								<fieldset class="mt-ticket-notifications">
-									<legend><?php _e( 'Ticket Purchase Messages', 'my-tickets' ); ?></legend>
+									<legend><?php esc_html_e( 'Ticket Purchase Messages', 'my-tickets' ); ?></legend>
 									<?php
 										echo apply_filters( 'mt_settings_fields', '', $options );
 									?>
 									<p>
 										<input type="checkbox" id="mt_html_email" name="mt_html_email" <?php checked( true, mt_is_checked( 'mt_html_email', 'true', $options ) ); ?> />
-										<label for="mt_html_email"><?php _e( 'Send email as HTML.', 'my-tickets' ); ?></label>
+										<label for="mt_html_email"><?php esc_html_e( 'Send email as HTML.', 'my-tickets' ); ?></label>
 									</p>
 									<div class="mt-flex">
 										<p>
-											<label for="mt_to"><?php _e( 'Send to:', 'my-tickets' ); ?></label><br/>
+											<label for="mt_to"><?php esc_html_e( 'Send to:', 'my-tickets' ); ?></label><br/>
 											<input type="text" name="mt_to" id="mt_to" class="widefat" value="<?php echo ( '' === $options['mt_to'] ) ? esc_attr( get_bloginfo( 'admin_email' ) ) : stripslashes( esc_attr( $options['mt_to'] ) ); ?>"/>
 										</p>
 										<p>
-											<label for="mt_from"><?php _e( 'Send from:', 'my-tickets' ); ?></label><br/>
+											<label for="mt_from"><?php esc_html_e( 'Send from:', 'my-tickets' ); ?></label><br/>
 											<input type="text" name="mt_from" id="mt_from" class="widefat" value="<?php echo ( '' === $options['mt_from'] ) ? esc_attr( get_bloginfo( 'admin_email' ) ) : stripslashes( esc_attr( $options['mt_from'] ) ); ?>"/>
 										</p>
 									</div>
@@ -367,12 +365,12 @@ function mt_settings() {
 												?>
 												<div class='wptab mt_<?php echo esc_attr( $type ); ?>' id='<?php echo esc_attr( $type ); ?>' role='tabpanel' aria-labelledby='tab_mt_<?php echo esc_attr( $type ); ?>'>
 													<fieldset>
-														<legend><?php _e( 'Sent to administrators', 'my-tickets' ); ?></legend>
+														<legend><?php esc_html_e( 'Sent to administrators', 'my-tickets' ); ?></legend>
 														<ul>
 															<li>
 																<label for="mt_messages_<?php echo esc_attr( $type ); ?>_admin_subject">
-																	<?php
 																	// Translators: message status: Completed, Failed, Refunded, or Offline & Pending.
+																	printf( esc_html__( '%s - Administrator Subject', 'my-tickets' ), $status_type );
 																	printf( __( '%s - Administrator Subject', 'my-tickets' ), $status_type );
 																	?>
 																</label><br/>
@@ -382,7 +380,7 @@ function mt_settings() {
 																<label for="mt_messages_<?php echo esc_attr( $type ); ?>_admin_body">
 																	<?php
 																	// Translators: message status: Completed, Failed, Refunded, or Offline & Pending.
-																	printf( __( '%s - Administrator Message', 'my-tickets' ), $status_type );
+																	printf( esc_html__( '%s - Administrator Message', 'my-tickets' ), $status_type );
 																	?>
 																</label><br/>
 																<textarea class="widefat mt-code-editor" name="mt_messages[<?php echo esc_attr( $type ); ?>][admin][body]" id="mt_messages_<?php echo esc_attr( $type ); ?>_admin_body" rows="12" cols="60"><?php echo stripslashes( esc_textarea( $admin_messages['body'] ?? '' ) ); ?></textarea>
@@ -390,13 +388,13 @@ function mt_settings() {
 														</ul>
 													</fieldset>
 													<fieldset>
-														<legend><?php _e( 'Sent to purchaser', 'my-tickets' ); ?></legend>
+														<legend><?php esc_html_e( 'Sent to purchaser', 'my-tickets' ); ?></legend>
 														<ul>
 															<li>
 																<label for="mt_messages_<?php echo esc_attr( $type ); ?>_purchaser_subject">
 																	<?php
 																	// Translators: message status: Completed, Failed, Refunded, or Offline & Pending.
-																	printf( __( '%s - Purchaser Subject', 'my-tickets' ), $status_type );
+																	printf( esc_html__( '%s - Purchaser Subject', 'my-tickets' ), $status_type );
 																	?>
 																</label><br/>
 																<input type="text" name="mt_messages[<?php echo esc_attr( $type ); ?>][purchaser][subject]" id="mt_messages_<?php echo esc_attr( $type ); ?>_purchaser_subject" class="widefat" value="<?php echo stripslashes( esc_attr( $purchaser_messages['subject'] ?? '' ) ); ?>"/>
@@ -405,10 +403,10 @@ function mt_settings() {
 																<label for="mt_messages_<?php echo esc_attr( $type ); ?>_purchaser_body">
 																	<?php
 																	// Translators: message status: Completed, Failed, Refunded, or Offline & Pending.
-																	printf( __( '%s - Purchaser Message', 'my-tickets' ), $status_type );
+																	printf( esc_html__( '%s - Purchaser Message', 'my-tickets' ), $status_type );
 																	?>
 																</label><br/>
-																<textarea class="widefat mt-code-editor" name="mt_messages[<?php echo esc_attr( $type ); ?>][purchaser][body]" id="mt_messages_<?php echo esc_html( $type ); ?>_purchaser_body" rows="12" cols="60"><?php echo stripslashes( esc_attr( $purchaser_messages['body'] ?? '' ) ); ?></textarea>
+																<textarea class="widefat mt-code-editor" name="mt_messages[<?php echo esc_attr( $type ); ?>][purchaser][body]" id="mt_messages_<?php echo esc_attr( $type ); ?>_purchaser_body" rows="12" cols="60"><?php echo stripslashes( esc_textarea( $purchaser_messages['body'] ?? '' ) ); ?></textarea>
 															</li>
 														</ul>
 													</fieldset>
@@ -507,22 +505,22 @@ function mt_settings() {
 										</p>
 									</div>
 								</fieldset>
-								<p class="mt-save-settings"><input type="submit" name="mt-submit-settings" class="button-primary" value="<?php _e( 'Save Settings', 'my-tickets' ); ?>"/></p>
+								<p class="mt-save-settings"><input type="submit" name="mt-submit-settings" class="button-primary" value="<?php esc_html_e( 'Save Settings', 'my-tickets' ); ?>"/></p>
 							</form>
 						</div>
 					</div>
 				</div>
 				<div class="ui-sortable meta-box-sortables">
 					<div class="postbox">
-						<h2 class="hndle"><?php _e( 'Import and Export Settings', 'my-tickets' ); ?></h2>
+						<h2 class="hndle"><?php esc_html_e( 'Import and Export Settings', 'my-tickets' ); ?></h2>
 						<div class="inside">
-							<p><a href="<?php echo mt_export_settings_url(); ?>"><?php _e( 'Export settings', 'my-tickets' ); ?></a></p>
+							<p><a href="<?php echo mt_export_settings_url(); ?>"><?php esc_html_e( 'Export settings', 'my-tickets' ); ?></a></p>
 							<form method="POST" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin.php?page=my-tickets' ) ); ?>">
 								<input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( 'my-tickets-nonce' ) ); ?>" />
 								<p class="mt-input-settings">
-									<label for="mt-import-settings"><?php _e( 'Import Settings', 'my-tickets' ); ?></label>
+									<label for="mt-import-settings"><?php esc_html_e( 'Import Settings', 'my-tickets' ); ?></label>
 									<input type="file" name="mt-import-settings" id="mt-import-settings" accept="application/json" />
-									<input type="submit" class="button-secondary" value="<?php _e( 'Import Settings', 'my-tickets' ); ?>">
+									<input type="submit" class="button-secondary" value="<?php esc_html_e( 'Import Settings', 'my-tickets' ); ?>">
 								</p>
 							</form>
 						</div>
@@ -530,7 +528,7 @@ function mt_settings() {
 				</div>
 				<div class="ui-sortable meta-box-sortables">
 					<div class="postbox">
-						<h2 class="hndle"><?php _e( 'Premium Add-on License Keys', 'my-tickets' ); ?></h2>
+						<h2 class="hndle"><?php esc_html_e( 'Premium Add-on License Keys', 'my-tickets' ); ?></h2>
 						<?php
 						if ( isset( $_POST['mt_license_keys'] ) && wp_verify_nonce( $_POST['_wpnonce_tickets'], 'my-tickets-licensing' ) ) {
 							/**
@@ -567,7 +565,7 @@ function mt_settings() {
 								<div class="mt-flex">
 									<?php echo wp_kses( $fields, mt_kses_elements() ); ?>
 								</div>
-								<p><input type="submit" name="mt-submit-settings" class="button-primary" value="<?php _e( 'Save License Keys', 'my-tickets' ); ?>"/></p>
+								<p><input type="submit" name="mt-submit-settings" class="button-primary" value="<?php esc_html_e( 'Save License Keys', 'my-tickets' ); ?>"/></p>
 							</form>
 								<?php
 							} else {
@@ -605,9 +603,9 @@ function mt_wp_enqueue_scripts() {
 	global $current_screen;
 	$version = ( true === SCRIPT_DEBUG ) ? wp_rand( 10000, 100000 ) : mt_get_current_version();
 	$options = mt_get_settings();
-	if ( isset( $_GET['page'] ) && 'my-tickets' === $_GET['page'] || isset( $_GET['page'] ) && 'mt-ticketing' === $_GET['page'] ) {
-		$firstitem = ( 'my-tickets' === $_GET['page'] ) ? 'completed' : 'discrete';
-		wp_enqueue_script( 'mt.tabs', plugins_url( 'js/tabs.js', __FILE__ ), array( 'jquery' ), $version );
+	if ( $current_screen && ( 'toplevel_page_my-tickets' === $current_screen->id || 'my-tickets_page_mt-ticketing' === $current_screen->id ) ) {
+		$firstitem = ( 'toplevel_page_my-tickets' === $current_screen->id ) ? 'completed' : 'discrete';
+		wp_enqueue_script( 'mt.tabs', plugins_url( 'js/tabs.js', __FILE__ ), array( 'jquery' ), $version, true );
 		wp_localize_script(
 			'mt.tabs',
 			'mtTabs',
@@ -616,10 +614,10 @@ function mt_wp_enqueue_scripts() {
 			)
 		);
 	}
-	if ( isset( $_GET['page'] ) && 'mt-ticketing' === $_GET['page'] || ( 'post' === $current_screen->base && in_array( $current_screen->id, $options['mt_post_types'], true ) || 'toplevel_page_my-calendar' === $current_screen->base ) ) {
-		wp_register_script( 'mt.duet', plugins_url( 'js/duet/duet.js', __FILE__ ), array(), $version );
+	if ( $current_screen && 'my-tickets_page_mt-ticketing' === $current_screen->id || ( 'post' === $current_screen->base && in_array( $current_screen->id, $options['mt_post_types'], true ) || 'toplevel_page_my-calendar' === $current_screen->base ) ) {
+		wp_register_script( 'mt.duet', plugins_url( 'js/duet/duet.js', __FILE__ ), array(), $version, true );
 		wp_enqueue_style( 'mt.duet', plugins_url( 'js/duet/themes/default.css', __FILE__ ), array(), $version );
-		wp_enqueue_script( 'mt.add', plugins_url( 'js/pricing-table.js', __FILE__ ), array( 'jquery', 'mt.duet' ), $version );
+		wp_enqueue_script( 'mt.add', plugins_url( 'js/pricing-table.js', __FILE__ ), array( 'jquery', 'mt.duet' ), $version, true );
 		wp_localize_script(
 			'mt.add',
 			'mt',
@@ -685,7 +683,7 @@ function mt_wp_enqueue_scripts() {
 			)
 		);
 	}
-	if ( isset( $_GET['page'] ) && ( 'mt-payment' === $_GET['page'] || 'mt-gateway' === $_GET['page'] ) ) {
+	if ( $current_screen && ( 'my-tickets_page_mt-payment' === $current_screen->id || 'my-tickets_page_mt-gateway' === $current_screen->id ) ) {
 		wp_enqueue_script( 'jquery-ui-autocomplete' );
 		wp_enqueue_script( 'mt.tabs', plugins_url( 'js/tabs.js', __FILE__ ), array( 'jquery' ), $version );
 		wp_localize_script(
@@ -711,7 +709,7 @@ function mt_wp_enqueue_scripts() {
 				'action' => 'mt_post_lookup',
 			)
 		);
-	} elseif ( isset( $_GET['page'] ) && 'mt-reports' === $_GET['page'] ) {
+	} elseif ( $current_screen && 'my-tickets_page_mt-reports' === $current_screen->id ) {
 		wp_enqueue_script( 'mt.tabs', plugins_url( 'js/tabs.js', __FILE__ ), array( 'jquery' ), $version );
 		wp_localize_script(
 			'mt.tabs',
