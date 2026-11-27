@@ -328,11 +328,11 @@ class Tests_My_Tickets_Reports_Csv extends WP_UnitTestCase {
 		$this->assertSame( $tricky_first, $row[ $first_index ] );
 
 		$escaped = mt_csv_escape_row( $row );
-		$fh      = fopen( 'php://temp', 'r+' );
+		$fh      = fopen( 'php://temp', 'r+' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
 		fputcsv( $fh, $escaped );
 		rewind( $fh );
 		$parsed = fgetcsv( $fh );
-		fclose( $fh );
+		fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 
 		$this->assertSame( $tricky_last, $parsed[ $last_index ] );
 		$this->assertSame( $tricky_first, $parsed[ $first_index ] );

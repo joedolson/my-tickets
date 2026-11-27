@@ -279,7 +279,7 @@
 						<div class='event-date'>
 							<?php
 							if ( mt_get_ticket_validity() ) {
-								echo mt_ticket_validity();
+								mt_ticket_validity();
 							} else {
 								mt_event_date_time();
 							}
@@ -319,7 +319,19 @@
 						<?php
 					}
 					?>
-					<?php echo apply_filters( 'mt_custom_ticket', '', mt_get_ticket_id(), mt_get_ticket_method() ); ?>
+					<?php
+					/**
+					 * Filter for adding custom content to the ticket.
+					 *
+					 * @hook mt_custom_ticket
+					 *
+					 * @param string $content The default content (empty).
+					 * @param int    $ticket_id The ID of the ticket.
+					 * @param string $ticket_method The method of the ticket (e.g., 'eticket', 'printable').
+					 */
+					$custom_ticket_content = apply_filters( 'mt_custom_ticket', '', mt_get_ticket_id(), mt_get_ticket_method() );
+					echo wp_kses_post( $custom_ticket_content );
+					?>
 				</div>
 				<div class="ticket-references">
 					<div class='ticket-venue'>

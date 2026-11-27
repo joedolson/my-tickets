@@ -17,6 +17,7 @@ function mt_ticket() {
 	$options = mt_get_settings();
 	$id      = ( '' !== $options['mt_tickets_page'] ) ? $options['mt_tickets_page'] : false;
 	if ( $id && ( is_single( $id ) || is_page( $id ) ) ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( ! isset( $_GET['multiple'] ) ) {
 			if ( isset( $_GET['ticket_id'] ) && mt_verify_ticket( sanitize_text_field( $_GET['ticket_id'] ) ) ) {
 				$template = locate_template( 'tickets.php' );
@@ -29,6 +30,7 @@ function mt_ticket() {
 				wp_safe_redirect( mt_get_cart_url() );
 				exit;
 			}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		} elseif ( isset( $_GET['receipt_id'] ) ) {
 				$template = locate_template( 'bulk-tickets.php' );
 			if ( $template ) {
@@ -90,8 +92,8 @@ function mt_verify_ticket( $ticket_id = false, $return_type = 'boolean' ) {
  */
 function mt_get_ticket( $ticket_id = false ) {
 	global $wpdb;
-
-	$ticket_id = isset( $_GET['ticket_id'] ) ? sanitize_text_field( $_GET['ticket_id'] ) : $ticket_id;
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$ticket_id = isset( $_GET['ticket_id'] ) ? sanitize_text_field( wp_unslash( $_GET['ticket_id'] ) ) : $ticket_id;
 	// sanitize ticket id.
 	$ticket_id = strtolower( preg_replace( '/[^a-z0-9\-]+/i', '', $ticket_id ) );
 	$ticket    = false;
@@ -103,7 +105,6 @@ function mt_get_ticket( $ticket_id = false ) {
 
 	return $ticket;
 }
-
 
 add_filter( 'mt_default_ticketed_events', 'mt_get_ticket_ids', 10, 2 );
 /**
@@ -123,10 +124,12 @@ function mt_get_ticket_ids( $atts, $content ) {
 	 * @hook mt_get_events_count
 	 *
 	 * @param int $count Number of events to show.
+	 * @param array $atts Array of attributes passed to [tickets] shortcode.
+	 * @param string $content Contained content wrapped in [tickets] shortcode.
 	 *
 	 * @return int
 	 */
-	$count = apply_filters( 'mt_get_events_count', 20 );
+	$count = apply_filters( 'mt_get_events_count', 20, $atts, $content );
 	$args  =
 		array(
 			'post_type'      => $settings['mt_post_types'],
@@ -258,7 +261,7 @@ function mt_move_ticket( $payment_id, $event_id, $target_id, $ticket ) {
 		'ticket'       => $ticket,
 		'removed'      => $removed,
 		'added'        => $added,
-		'purchase'     => get_post_meta( $payment_id, '_purchased' ),
+		'purchase'     => get_post_meta( $payment_id, '_purchased', false ),
 	);
 
 	return $response;

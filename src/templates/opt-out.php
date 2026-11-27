@@ -41,7 +41,7 @@
 <body>
 <div class='panel opt_out'>
 	<?php
-	if ( isset( $_GET['oops'] ) ) {
+	if ( isset( $_GET['oops'] ) && wp_verify_nonce( $_GET['oops'], 'mt_resubscribe' ) ) {
 		?>
 		<h1 class="site-title"><?php bloginfo( 'blogname' ); ?></h1>
 		<h2 class='event-title'><?php esc_html_e( "You've opted in!", 'my-tickets' ); ?></h2>
@@ -55,7 +55,7 @@
 		<p>
 		<?php
 		$nonce = wp_create_nonce( 'mt_resubscribe' );
-		$url   = add_query_arg( 'opt_out', absint( $_GET['opt_out'] ), home_url() );
+		$url   = add_query_arg( 'opt_out', absint( $_GET['opt_out'] ), home_url() ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$url   = add_query_arg( 'oops', $nonce, $url );
 		// Translators: URL to resubscribe.
 		echo wp_kses_post( sprintf( __( 'Whoops! I didn\'t mean to do that. <a href="%s">Resubscribe me</a>', 'my-tickets' ), esc_url( $url ) ) );

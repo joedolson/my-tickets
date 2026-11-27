@@ -162,7 +162,18 @@
 			<h2><?php esc_html_e( 'Payment Details', 'my-tickets' ); ?></h2> <?php mt_payment_details(); ?>
 		</div>
 	</div>
-	<?php echo apply_filters( 'mt_custom_receipt', '' ); ?>
+	<?php
+	/**
+	 * Filter for adding custom content to the receipt.
+	 *
+	 * @hook mt_custom_receipt
+	 *
+	 * @param string $content The default content (empty).
+	 * @param int    $receipt_id The ID of the receipt.
+	 */
+	$custom_receipt_content = apply_filters( 'mt_custom_receipt', '', mt_get_receipt_id() );
+	echo wp_kses_post( $custom_receipt_content );
+	?>
 </div>
 <a href="javascript:window.print()" class="print">Print</a>
 </body>

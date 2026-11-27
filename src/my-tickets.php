@@ -57,16 +57,16 @@ function mt_status_notice() {
 	// Only shown when in the Playground preview.
 	if ( 'true' === get_option( 'mt_show_playground_intro', '' ) ) {
 		echo '<div class="notice notice-info">';
-		echo '<h3>' . __( 'Thanks for trying out My Tickets!', 'my-tickets' ) . '</h3>';
-		echo '<p>' . __( "Let me give you a few quick things to try out while you're here:", 'my-tickets' ) . '</p>';
+		echo '<h3>' . esc_html__( 'Thanks for trying out My Tickets!', 'my-tickets' ) . '</h3>';
+		echo '<p>' . esc_html__( "Let me give you a few quick things to try out while you're here:", 'my-tickets' ) . '</p>';
 		echo '<ol>';
 		// translators: Post edit link.
-		echo '<li>' . sprintf( __( 'Visit <a href="%s">the playground example event</a> to test setting up ticketing.', 'my-tickets' ), admin_url( 'edit.php?post_type=page' ) ) . '</li>';
-		echo '<li>' . __( 'Explore the Payment and Ticket settings to try different options.', 'my-tickets' ) . '</li>';
-		echo '<li>' . __( "Payment gateways aren't available in the playground, but you can test Offline payments.", 'my-tickets' ) . '</li>';
+		echo '<li>' . wp_kses_post( sprintf( __( 'Visit <a href="%s">the playground example event</a> to test setting up ticketing.', 'my-tickets' ), admin_url( 'edit.php?post_type=page' ) ) ) . '</li>';
+		echo '<li>' . esc_html__( 'Explore the Payment and Ticket settings to try different options.', 'my-tickets' ) . '</li>';
+		echo '<li>' . esc_html__( "Payment gateways aren't available in the playground, but you can test Offline payments.", 'my-tickets' ) . '</li>';
 		echo '</ol>';
 		// translators: link to plugin documentation.
-		echo '<p>' . sprintf( __( 'To learn more, check out the <a href="%s">plugin documentation</a>.', 'my-tickets' ), 'https://docs.joedolson.com/my-tickets/' ) . '</p>';
+		echo '<p>' . wp_kses_post( sprintf( __( 'To learn more, check out the <a href="%s">plugin documentation</a>.', 'my-tickets' ), 'https://docs.joedolson.com/my-tickets/' ) ) . '</p>';
 		echo '</div>';
 	}
 	if ( current_user_can( 'activate_plugins' ) ) {
@@ -78,48 +78,102 @@ function mt_status_notice() {
 		if ( ! $purchase || 'publish' !== get_post_status( $purchase ) ) {
 			if ( ! $purchase ) {
 				// Translators: URL to settings page.
-				echo "<div class='error notice'><p>" . sprintf( __( 'The required My Tickets cart page is not assigned. <a href="%s" class="button-secondary">Check settings</a>', 'my-tickets' ), $settings ) . '</p></div>';
+				$message = sprintf( __( 'The required My Tickets cart page is not assigned. <a href="%s" class="button-secondary">Check settings</a>', 'my-tickets' ), $settings );
+				wp_admin_notice(
+					$message,
+					array(
+						'type' => 'error',
+					)
+				);
 			} else {
 				$edit = get_edit_post_link( $purchase );
 				if ( $edit ) {
 					// Translators: URL to edit post page.
-					echo "<div class='error notice'><p>" . sprintf( __( 'The required My Tickets cart page is not publicly available. <a href="%s" class="button-secondary">Edit the cart page</a>', 'my-tickets' ), $edit ) . '</p></div>';
+					$message = sprintf( __( 'The required My Tickets cart page is not publicly available. <a href="%s" class="button-secondary">Edit the cart page</a>', 'my-tickets' ), $edit );
+					wp_admin_notice(
+						$message,
+						array(
+							'type' => 'error',
+						)
+					);
 				} else {
 					$admin_url = str_replace( 'mt-required', 'mt_purchase_page', $settings );
 					// Translators: URL to My Tickets settings.
-					echo "<div class='error notice'><p>" . sprintf( __( 'The assigned My Tickets cart page does not exist. <a href="%s">', 'my-tickets' ), $admin_url ) . '</p></div>';
+					$message = sprintf( __( 'The assigned My Tickets cart page does not exist. <a href="%s">Check settings</a>', 'my-tickets' ), $admin_url );
+					wp_admin_notice(
+						$message,
+						array(
+							'type' => 'error',
+						)
+					);
 				}
 			}
 		}
 		if ( ! $receipt || 'publish' !== get_post_status( $receipt ) ) {
 			if ( ! $receipt ) {
 				// Translators: URL to settings page.
-				echo "<div class='error notice'><p>" . sprintf( __( 'The required My Tickets receipts page is not assigned. <a href="%s" class="button-secondary">Check settings</a>', 'my-tickets' ), $settings ) . '</p></div>';
+				$message = sprintf( __( 'The required My Tickets receipts page is not assigned. <a href="%s" class="button-secondary">Check settings</a>', 'my-tickets' ), $settings );
+				wp_admin_notice(
+					$message,
+					array(
+						'type' => 'error',
+					)
+				);
 			} else {
 				$edit = get_edit_post_link( $receipt );
 				if ( $edit ) {
 					// Translators: URL to edit post page.
-					echo "<div class='error notice'><p>" . sprintf( __( 'The required My Tickets receipts page is not publicly available. <a href="%s" class="button-secondary">Edit the receipts page</a>', 'my-tickets' ), $edit ) . '</p></div>';
+					$message = sprintf( __( 'The required My Tickets receipts page is not publicly available. <a href="%s" class="button-secondary">Edit the receipts page</a>', 'my-tickets' ), $edit );
+					wp_admin_notice(
+						$message,
+						array(
+							'type' => 'error',
+						)
+					);
 				} else {
 					$admin_url = str_replace( 'mt-required', 'mt_receipt_page', $settings );
 					// Translators: URL to My Tickets settings.
-					echo "<div class='error notice'><p>" . sprintf( __( 'The assigned My Tickets receipt display page does not exist. <a href="%s">Check settings</a>', 'my-tickets' ), $admin_url ) . '</p></div>';
+					$message = sprintf( __( 'The assigned My Tickets receipt display page does not exist. <a href="%s">Check settings</a>', 'my-tickets' ), $admin_url );
+					wp_admin_notice(
+						$message,
+						array(
+							'type' => 'error',
+						)
+					);
 				}
 			}
 		}
 		if ( ! $tickets || 'publish' !== get_post_status( $tickets ) ) {
 			if ( ! $tickets ) {
 				// Translators: URL to settings page.
-				echo "<div class='error notice'><p>" . sprintf( __( 'The required My Tickets tickets page is not assigned. <a href="%s" class="button-secondary">Check settings</a>', 'my-tickets' ), $settings ) . '</p></div>';
+				$message = sprintf( __( 'The required My Tickets tickets page is not assigned. <a href="%s" class="button-secondary">Check settings</a>', 'my-tickets' ), $settings );
+				wp_admin_notice(
+					$message,
+					array(
+						'type' => 'error',
+					)
+				);
 			} else {
 				$edit = get_edit_post_link( $tickets );
 				if ( $edit ) {
 					// Translators: URL to edit post page.
-					echo "<div class='error notice'><p>" . sprintf( __( 'The required My Tickets tickets page is not publicly available. <a href="%s" class="button-secondary">Edit the tickets page</a>', 'my-tickets' ), $edit ) . '</p></div>';
+					$message = sprintf( __( 'The required My Tickets tickets page is not publicly available. <a href="%s" class="button-secondary">Edit the tickets page</a>', 'my-tickets' ), $edit );
+					wp_admin_notice(
+						$message,
+						array(
+							'type' => 'error',
+						)
+					);
 				} else {
 					$admin_url = str_replace( 'mt-required', 'mt_tickets_page', $settings );
 					// Translators: URL to My Tickets settings.
-					echo "<div class='error notice'><p>" . sprintf( __( 'The assigned My Tickets ticket display page does not exist. <a href="%s">Check settings</a>', 'my-tickets' ), $admin_url ) . '</p></div>';
+					$message = sprintf( __( 'The assigned My Tickets ticket display page does not exist. <a href="%s">Check settings</a>', 'my-tickets' ), $admin_url );
+					wp_admin_notice(
+						$message,
+						array(
+							'type' => 'error',
+						)
+					);
 				}
 			}
 		}
@@ -242,9 +296,6 @@ add_action( 'plugins_loaded', 'mt_update_check' );
  */
 function mt_update_check() {
 	$mt_version = mt_get_current_version();
-	if ( version_compare( $mt_version, '0.9.9', '<' ) ) {
-		// insert update cycles here, when needed.
-	}
 
 	update_option( 'mt_version', $mt_version );
 }

@@ -167,8 +167,8 @@ class Tests_My_Tickets_Add_To_Cart_Paths extends WP_UnitTestCase {
 	 * @return array
 	 */
 	private function dispatch_ajax_add_to_cart( $tickets = 1, $logged_in = false ) {
-		$original_request = $_REQUEST;
-		$original_post    = $_POST;
+		$original_request = $_REQUEST; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$original_post    = $_POST; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
 		$nonce = wp_create_nonce( 'mt-cart-nonce' );
 		$data  = http_build_query(
@@ -186,7 +186,7 @@ class Tests_My_Tickets_Add_To_Cart_Paths extends WP_UnitTestCase {
 			'data'     => $data,
 			'security' => $nonce,
 		);
-		$_POST    = $_REQUEST;
+		$_POST    = $_REQUEST; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
 		// wp_send_json() only routes through the filterable wp_die() when wp_doing_ajax() is true; without this, it calls a raw die() that kills the test run.
 		if ( ! defined( 'DOING_AJAX' ) ) {

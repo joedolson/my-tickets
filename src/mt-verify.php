@@ -23,7 +23,7 @@ get_header()
 		<div class="entry-content">
 			<div class="verify-data">
 				<?php
-				if ( isset( $_POST['mt-verify-email'] ) ) {
+				if ( isset( $_POST['mt-verify-email'] ) && isset( $_POST['_wpnonce'] ) && wp_verify_nonce( $_POST['_wpnonce'], 'mt-verify-email' ) ) {
 					?>
 					<div class="mt-error">
 						<p><?php esc_html_e( 'Sorry! That email address does not match our records for this purchase.', 'my-tickets' ); ?></p>

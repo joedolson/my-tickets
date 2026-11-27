@@ -373,7 +373,7 @@ if ( have_posts() ) {
 						}
 						?>
 						<div class='ticket_id'>
-							<?php echo $ticket_id; ?>
+							<?php echo esc_html( $ticket_id ); ?>
 						</div>
 					</div>
 				</div>
