@@ -931,9 +931,9 @@ function mt_return_tickets( $payment_id ) {
 function mt_return_ticket( $ticket_id, $event_id, $payment_id, $type ) {
 	delete_post_meta( $event_id, '_ticket', $ticket_id );
 	delete_post_meta( $event_id, '_' . $ticket_id );
-	$registration                            = get_post_meta( '_mt_registration_options', true );
+	$registration                            = get_post_meta( $event_id, '_mt_registration_options', true );
 	$sold                                    = $registration['prices'][ $type ]['sold'];
-	$new_sold                                = $sold + 1;
+	$new_sold                                = $sold - 1;
 	$registration['prices'][ $type ]['sold'] = $new_sold;
 	update_post_meta( $event_id, '_mt_registration_options', $registration );
 }
