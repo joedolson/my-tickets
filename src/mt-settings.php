@@ -318,7 +318,16 @@ function mt_settings() {
 								<fieldset class="mt-ticket-notifications">
 									<legend><?php esc_html_e( 'Ticket Purchase Messages', 'my-tickets' ); ?></legend>
 									<?php
-										echo apply_filters( 'mt_settings_fields', '', $options );
+										/**
+										 * Filter the ticket purchase message settings fields.
+										 *
+										 * @hook mt_settings_fields
+										 *
+										 * @param string $fields  The HTML output of the settings fields.
+										 * @param array  $options The current options array.
+										 */
+										$fields = apply_filters( 'mt_settings_fields', '', $options );
+										echo wp_kses( $fields, mt_kses_elements() );
 									?>
 									<p>
 										<input type="checkbox" id="mt_html_email" name="mt_html_email" <?php checked( true, mt_is_checked( 'mt_html_email', 'true', $options ) ); ?> />
@@ -377,7 +386,7 @@ function mt_settings() {
 																	printf( esc_html__( '%s - Administrator Subject', 'my-tickets' ), esc_html( $status_type ) );
 																	?>
 																</label><br/>
-																<input type="text" name="mt_messages[<?php echo esc_attr( $type ); ?>][admin][subject]" id="mt_messages_<?php echo esc_attr( $type ); ?>_admin_subject" class="widefat" value="<?php echo stripslashes( esc_attr( $admin_messages['subject'] ?? '' ) ); ?>"/>
+																<input type="text" name="mt_messages[<?php echo esc_attr( $type ); ?>][admin][subject]" id="mt_messages_<?php echo esc_attr( $type ); ?>_admin_subject" class="widefat" value="<?php echo esc_attr( wp_unslash( $admin_messages['subject'] ?? '' ) ); ?>"/>
 															</li>
 															<li>
 																<label for="mt_messages_<?php echo esc_attr( $type ); ?>_admin_body">
@@ -386,7 +395,7 @@ function mt_settings() {
 																	printf( esc_html__( '%s - Administrator Message', 'my-tickets' ), esc_html( $status_type ) );
 																	?>
 																</label><br/>
-																<textarea class="widefat mt-code-editor" name="mt_messages[<?php echo esc_attr( $type ); ?>][admin][body]" id="mt_messages_<?php echo esc_attr( $type ); ?>_admin_body" rows="12" cols="60"><?php echo stripslashes( esc_textarea( $admin_messages['body'] ?? '' ) ); ?></textarea>
+																<textarea class="widefat mt-code-editor" name="mt_messages[<?php echo esc_attr( $type ); ?>][admin][body]" id="mt_messages_<?php echo esc_attr( $type ); ?>_admin_body" rows="12" cols="60"><?php echo esc_textarea( wp_unslash( $admin_messages['body'] ?? '' ) ); ?></textarea>
 															</li>
 														</ul>
 													</fieldset>
@@ -400,7 +409,7 @@ function mt_settings() {
 																	printf( esc_html__( '%s - Purchaser Subject', 'my-tickets' ), esc_html( $status_type ) );
 																	?>
 																</label><br/>
-																<input type="text" name="mt_messages[<?php echo esc_attr( $type ); ?>][purchaser][subject]" id="mt_messages_<?php echo esc_attr( $type ); ?>_purchaser_subject" class="widefat" value="<?php echo stripslashes( esc_attr( $purchaser_messages['subject'] ?? '' ) ); ?>"/>
+																<input type="text" name="mt_messages[<?php echo esc_attr( $type ); ?>][purchaser][subject]" id="mt_messages_<?php echo esc_attr( $type ); ?>_purchaser_subject" class="widefat" value="<?php echo esc_attr( wp_unslash( $purchaser_messages['subject'] ?? '' ) ); ?>"/>
 															</li>
 															<li>
 																<label for="mt_messages_<?php echo esc_attr( $type ); ?>_purchaser_body">
@@ -409,7 +418,7 @@ function mt_settings() {
 																	printf( esc_html__( '%s - Purchaser Message', 'my-tickets' ), esc_html( $status_type ) );
 																	?>
 																</label><br/>
-																<textarea class="widefat mt-code-editor" name="mt_messages[<?php echo esc_attr( $type ); ?>][purchaser][body]" id="mt_messages_<?php echo esc_attr( $type ); ?>_purchaser_body" rows="12" cols="60"><?php echo stripslashes( esc_textarea( $purchaser_messages['body'] ?? '' ) ); ?></textarea>
+																<textarea class="widefat mt-code-editor" name="mt_messages[<?php echo esc_attr( $type ); ?>][purchaser][body]" id="mt_messages_<?php echo esc_attr( $type ); ?>_purchaser_body" rows="12" cols="60"><?php echo esc_textarea( wp_unslash( $purchaser_messages['body'] ?? '' ) ); ?></textarea>
 															</li>
 														</ul>
 													</fieldset>
@@ -472,7 +481,7 @@ function mt_settings() {
 										<p><em>
 										<?php
 										// Translators: list of template tags.
-										printf( __( 'Available template tags: %s', 'my-tickets' ), $available );
+										echo wp_kses_post( sprintf( __( 'Available template tags: %s', 'my-tickets' ), $available ) );
 										?>
 										</em></p>
 									</div>
@@ -703,13 +712,15 @@ function mt_wp_enqueue_scripts() {
 				'jquery',
 				'jquery-ui-autocomplete',
 			),
-			$version
+			$version,
+			false
 		);
 		wp_localize_script(
 			'mt.functions',
 			'mtAjax',
 			array(
-				'action' => 'mt_post_lookup',
+				'action'   => 'mt_post_lookup',
+				'security' => wp_create_nonce( 'mt-post-lookup' ),
 			)
 		);
 	} elseif ( $current_screen && 'my-tickets_page_mt-reports' === $current_screen->id ) {
@@ -718,7 +729,7 @@ function mt_wp_enqueue_scripts() {
 			'mt.tabs',
 			'mtTabs',
 			array(
-				'firstItem' => ( isset( $_GET['mt-event-report'] ) ) ? 'mt_completed' : 'mt_by_date',
+				'firstItem' => ( isset( $_GET['mt-event-report'] ) ) ? 'mt_completed' : 'mt_by_date', // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			)
 		);
 	}
@@ -747,11 +758,12 @@ function mt_wp_enqueue_scripts() {
 			'mt.functions',
 			'mtAjax',
 			array(
-				'action' => 'mt_event_lookup',
+				'action'   => 'mt_event_lookup',
+				'security' => wp_create_nonce( 'mt-event-lookup' ),
 			)
 		);
 	}
-	if ( 'post' === $current_screen->base && in_array( $current_screen->id, $options['mt_post_types'], true ) || 'toplevel_page_my-calendar' === $current_screen->base ) {
+	if ( ( 'post' === $current_screen->base && in_array( $current_screen->id, $options['mt_post_types'], true ) ) || 'toplevel_page_my-calendar' === $current_screen->base ) {
 		wp_enqueue_script( 'mt.show', plugins_url( 'js/jquery.showfields.js', __FILE__ ), array( 'jquery' ), $version, true );
 		wp_localize_script(
 			'mt.show',
@@ -963,25 +975,27 @@ add_action( 'wp_ajax_mt_post_lookup', 'mt_post_lookup' );
  * AJAX post lookup.
  */
 function mt_post_lookup() {
-	if ( isset( $_REQUEST['term'] ) ) {
-		$posts       = get_posts(
-			array(
-				's'         => sanitize_text_field( $_REQUEST['term'] ),
-				'post_type' => array( 'post', 'page' ),
-			)
-		);
-		$suggestions = array();
-		global $post;
-		foreach ( $posts as $post ) {
-			setup_postdata( $post );
-			$suggestion          = array();
-			$suggestion['value'] = esc_html( $post->post_title );
-			$suggestion['id']    = $post->ID;
-			$suggestions[]       = $suggestion;
-		}
+	if ( check_ajax_referer( 'mt-post-lookup', 'security' ) ) {
+		if ( isset( $_REQUEST['term'] ) ) {
+			$posts       = get_posts(
+				array(
+					's'         => sanitize_text_field( $_REQUEST['term'] ),
+					'post_type' => array( 'post', 'page' ),
+				)
+			);
+			$suggestions = array();
+			foreach ( $posts as $p ) {
+				setup_postdata( $p );
+				$suggestion          = array();
+				$suggestion['value'] = esc_html( $p->post_title );
+				$suggestion['id']    = $p->ID;
+				$suggestions[]       = $suggestion;
+			}
 
-		echo esc_html( $_GET['callback'] ) . '(' . wp_json_encode( $suggestions ) . ')';
-		exit;
+			$callback = isset( $_GET['callback'] ) ? sanitize_text_field( $_GET['callback'] ) : '';
+			echo esc_html( $callback ) . '(' . wp_json_encode( $suggestions ) . ')';
+			exit;
+		}
 	}
 }
 
@@ -991,26 +1005,28 @@ add_action( 'wp_ajax_mt_event_lookup', 'mt_event_lookup' );
  * AJAX event lookup.
  */
 function mt_event_lookup() {
-	$options    = mt_get_settings();
-	$post_types = $options['mt_post_types'];
-	if ( isset( $_REQUEST['term'] ) ) {
-		$posts       = get_posts(
-			array(
-				's'         => sanitize_text_field( $_REQUEST['term'] ),
-				'post_type' => $post_types,
-			)
-		);
-		$suggestions = array();
-		global $post;
-		foreach ( $posts as $post ) {
-			setup_postdata( $post );
-			$suggestion          = array();
-			$suggestion['value'] = esc_html( $post->post_title );
-			$suggestion['id']    = $post->ID;
-			$suggestions[]       = $suggestion;
-		}
+	if ( check_ajax_referer( 'mt-event-lookup', 'security' ) ) {
+		$options    = mt_get_settings();
+		$post_types = $options['mt_post_types'];
+		if ( isset( $_REQUEST['term'] ) ) {
+			$posts       = get_posts(
+				array(
+					's'         => sanitize_text_field( $_REQUEST['term'] ),
+					'post_type' => $post_types,
+				)
+			);
+			$suggestions = array();
+			foreach ( $posts as $p ) {
+				setup_postdata( $p );
+				$suggestion          = array();
+				$suggestion['value'] = esc_html( $p->post_title );
+				$suggestion['id']    = $p->ID;
+				$suggestions[]       = $suggestion;
+			}
 
-		echo esc_html( $_GET['callback'] ) . '(' . wp_json_encode( $suggestions ) . ')';
-		exit;
+			$callback = isset( $_GET['callback'] ) ? sanitize_text_field( $_GET['callback'] ) : '';
+			echo esc_html( $callback ) . '(' . wp_json_encode( $suggestions ) . ')';
+			exit;
+		}
 	}
 }

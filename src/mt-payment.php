@@ -92,7 +92,7 @@ function mt_handle_payment( $response, $response_code, $data, $post ) {
 			// Translators: Response from My Tickets payment gateway.
 			$mail_subject = sprintf( __( 'INVALID Response from My Tickets Payment: %s', 'my-tickets' ), $response );
 			$mail_body    = __( 'Something went wrong. Hopefully this information will help:', 'my-tickets' ) . "\n\n";
-			$mail_body   .= print_r( map_deep( $post, 'sanitize_text_field' ), 1 );
+			$mail_body   .= print_r( map_deep( $post, 'sanitize_text_field' ), 1 ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
 			wp_mail( $options['mt_to'], $mail_subject, $mail_body, $mail_from );
 		}
 		mt_log( $response, $response_code, $data, $post );
@@ -102,9 +102,9 @@ function mt_handle_payment( $response, $response_code, $data, $post ) {
 		// Translators: Response code provided by payment gateway on failed connection.
 		$mail_subject = sprintf( __( 'WP HTTP Failed to contact the payment gateway: %s', 'my-tickets' ), $response_code );
 		$mail_body    = __( 'Something went wrong. Hopefully this information will help:', 'my-tickets' ) . "\n\n";
-		$mail_body   .= print_r( $data, 1 );
-		$mail_body   .= print_r( map_deep( $post, 'sanitize_text_field' ), 1 );
-		$mail_body   .= print_r( $response, 1 );
+		$mail_body   .= print_r( $data, 1 ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
+		$mail_body   .= print_r( map_deep( $post, 'sanitize_text_field' ), 1 ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
+		$mail_body   .= print_r( $response, 1 ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
 		wp_mail( $options['mt_to'], $mail_subject, $mail_body, $mail_from );
 		mt_log( $response, $response_code, $data, $post );
 	}

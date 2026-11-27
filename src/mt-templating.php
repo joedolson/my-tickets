@@ -120,7 +120,7 @@ function mt_get_payment_tickets() {
  */
 function mt_get_receipt_id() {
 	if ( isset( $_GET['receipt_id'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$receipt_id = sanitize_text_field( $_GET['receipt_id'] );
+		$receipt_id = sanitize_text_field( $_GET['receipt_id'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
 		return $receipt_id;
 	}

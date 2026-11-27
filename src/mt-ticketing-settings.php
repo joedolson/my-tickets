@@ -122,6 +122,7 @@ function mt_update_ticketing_settings( $post ) {
  * Form to update ticketing settings.
  */
 function mt_ticketing_settings() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing
 	$response = mt_update_ticketing_settings( $_POST );
 	$options  = mt_get_settings();
 	?>
@@ -149,7 +150,7 @@ function mt_ticketing_settings() {
 								 *
 								 * @return string
 								 */
-								echo apply_filters( 'mt_ticketing_settings_fields', '', $options );
+								echo wp_kses( apply_filters( 'mt_ticketing_settings_fields', '', $options ), mt_kses_elements() );
 								?>
 								<?php
 								/**
@@ -261,9 +262,9 @@ function mt_ticketing_settings() {
 								</fieldset>
 							<?php
 							$ticket_models = array(
-								'discrete'   => esc_html__( 'Seating Sections', 'my-tickets' ),
-								'continuous' => esc_html__( 'Audience Types', 'my-tickets' ),
-								'event'      => esc_html__( 'Event', 'my-tickets' ),
+								'discrete'   => __( 'Seating Sections', 'my-tickets' ),
+								'continuous' => __( 'Audience Types', 'my-tickets' ),
+								'event'      => __( 'Event', 'my-tickets' ),
 							);
 							$tabs          = '';
 							foreach ( $ticket_models as $model => $label ) {
@@ -272,7 +273,7 @@ function mt_ticketing_settings() {
 							?>
 							<div class='mt-tabs mt-ticketing'>
 								<ul class='tabs' role="tablist">
-									<?php echo $tabs; ?>
+									<?php echo wp_kses( $tabs, mt_kses_elements() ); ?>
 								</ul>
 								<?php
 								foreach ( $ticket_models as $model => $label ) {
@@ -288,29 +289,29 @@ function mt_ticketing_settings() {
 									}
 									$method = $displayed['counting_method'];
 									?>
-									<div class='wptab mt_<?php echo $model; ?>' id='<?php echo $model; ?>' role='tabpanel' aria-labelledby='tab_mt_<?php echo $model; ?>'>
+									<div class='wptab mt_<?php echo esc_attr( $model ); ?>' id='<?php echo esc_attr( $model ); ?>' role='tabpanel' aria-labelledby='tab_mt_<?php echo esc_attr( $model ); ?>'>
 										<div class="mt-flex">
 											<div class="ticket-sale-expiration">
 												<p>
-													<label for='reg_expires_<?php echo $model; ?>'><?php _e( 'Stop online sales <em>x</em> hours before event', 'my-tickets' ); ?></label>
-													<input type='number' name='defaults[<?php echo $model; ?>][reg_expires]' id='reg_expires_<?php echo $model; ?>' value='<?php echo stripslashes( esc_attr( $displayed['reg_expires'] ) ); ?>'/>
+													<label for='reg_expires_<?php echo esc_attr( $model ); ?>'><?php echo wp_kses_post( __( 'Stop online sales <em>x</em> hours before event', 'my-tickets' ) ); ?></label>
+													<input type='number' name='defaults[<?php echo esc_attr( $model ); ?>][reg_expires]' id='reg_expires_<?php echo esc_attr( $model ); ?>' value='<?php echo esc_attr( wp_unslash( $displayed['reg_expires'] ) ); ?>'/>
 												</p>
 												<p>
-													<input type='checkbox' name='defaults[<?php echo $model; ?>][multiple]' id='multiple_<?php echo $model; ?>' value='true' <?php echo ( $multiple ) ? ' checked="checked"' : ''; ?> />
-													<label for='multiple_<?php echo $model; ?>'><?php _e( 'Allow multiple tickets/ticket type per purchaser', 'my-tickets' ); ?></label>
+													<input type='checkbox' name='defaults[<?php echo esc_attr( $model ); ?>][multiple]' id='multiple_<?php echo esc_attr( $model ); ?>' value='true' <?php echo ( $multiple ) ? ' checked="checked"' : ''; ?> />
+													<label for='multiple_<?php echo esc_attr( $model ); ?>'><?php esc_html_e( 'Allow multiple tickets/ticket type per purchaser', 'my-tickets' ); ?></label>
 												</p>
 											</div>
 											<div class="ticket-sale-types">
 												<fieldset>
-													<legend><?php _e( 'Type of Sale', 'my-tickets' ); ?></legend>
+													<legend><?php esc_html_e( 'Type of Sale', 'my-tickets' ); ?></legend>
 													<p>
-														<input type='radio' name='defaults[<?php echo $model; ?>][sales_type]' id='mt_sales_type_tickets_<?php echo $model; ?>' value='tickets'<?php checked( $is_tickets, true ); ?> />
-														<label for='mt_sales_type_tickets_<?php echo $model; ?>'><?php _e( 'Ticket Sales', 'my-tickets' ); ?></label><br/>
-														<input type='radio' name='defaults[<?php echo $model; ?>][sales_type]' id='mt_sales_type_registration_<?php echo $model; ?>' value='registration'<?php checked( $is_registration, true ); ?> />
-														<label for='mt_sales_type_registration_<?php echo $model; ?>'><?php _e( 'Event Registration', 'my-tickets' ); ?></label>
+														<input type='radio' name='defaults[<?php echo esc_attr( $model ); ?>][sales_type]' id='mt_sales_type_tickets_<?php echo esc_attr( $model ); ?>' value='tickets'<?php checked( $is_tickets, true ); ?> />
+														<label for='mt_sales_type_tickets_<?php echo esc_attr( $model ); ?>'><?php esc_html_e( 'Ticket Sales', 'my-tickets' ); ?></label><br/>
+														<input type='radio' name='defaults[<?php echo esc_attr( $model ); ?>][sales_type]' id='mt_sales_type_registration_<?php echo esc_attr( $model ); ?>' value='registration'<?php checked( $is_registration, true ); ?> />
+														<label for='mt_sales_type_registration_<?php echo esc_attr( $model ); ?>'><?php esc_html_e( 'Event Registration', 'my-tickets' ); ?></label>
 													</p>
 												</fieldset>
-												<input type="hidden" name='defaults[<?php echo $model; ?>][counting_method]' value='<?php echo esc_attr( $method ); ?>' />
+												<input type="hidden" name='defaults[<?php echo esc_attr( $model ); ?>][counting_method]' value='<?php echo esc_attr( $method ); ?>' />
 											</div>
 										</div>
 										<?php echo mt_prices_table( $displayed, $model ); ?>
@@ -322,7 +323,7 @@ function mt_ticketing_settings() {
 							</div>
 						</div>
 					</div>
-					<p class="mt-save-settings"><input type="submit" name="mt-ticketing-settings" class="button-primary" value="<?php _e( 'Save Ticket Defaults', 'my-tickets' ); ?>"/></p>
+					<p class="mt-save-settings"><input type="submit" name="mt-ticketing-settings" class="button-primary" value="<?php esc_attr_e( 'Save Ticket Defaults', 'my-tickets' ); ?>"/></p>
 				</form>
 			</div>
 		</div>

@@ -168,7 +168,7 @@ class Tests_My_Tickets_Add_To_Cart_Paths extends WP_UnitTestCase {
 	 */
 	private function dispatch_ajax_add_to_cart( $tickets = 1, $logged_in = false ) {
 		$original_request = $_REQUEST; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$original_post    = $_POST; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$original_post    = $_POST; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 
 		$nonce = wp_create_nonce( 'mt-cart-nonce' );
 		$data  = http_build_query(

@@ -395,6 +395,8 @@ add_filter( 'post_class', 'mt_required_page_class', 10, 3 );
  */
 function mt_enqueue_block_scripts() {
 	global $post;
+	$version = mt_get_current_version();
+	$version = ( SCRIPT_DEBUG ) ? $version . '-' . wp_rand( 0, 99999 ) : $version;
 	if ( $post ) {
 		$post_id     = $post->ID;
 		$options     = mt_get_settings();
@@ -402,7 +404,7 @@ function mt_enqueue_block_scripts() {
 		$is_purchase = ( $post_id === $options['mt_purchase_page'] ) ? true : false;
 		$is_tickets  = ( $post_id === $options['mt_tickets_page'] ) ? true : false;
 		if ( $is_receipt || $is_purchase || $is_tickets ) {
-			wp_enqueue_script( 'mt_info_notice', plugins_url( 'js/editor.js', __FILE__ ), array( 'wp-data' ), true );
+			wp_enqueue_script( 'mt_info_notice', plugins_url( 'js/editor.js', __FILE__ ), array( 'wp-data' ), $version, false );
 		}
 	}
 }
@@ -444,6 +446,7 @@ add_action( 'admin_init', 'mt_redirect_to_payments' );
  * Redirect users to payments section if they click on the Payments link under My Tickets menu.
  */
 function mt_redirect_to_payments() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	if ( isset( $_GET['page'] ) && 'mt-payments' === $_GET['page'] ) {
 		wp_safe_redirect( admin_url( 'edit.php?post_type=mt-payments' ) );
 		exit;
@@ -453,10 +456,10 @@ function mt_redirect_to_payments() {
 /**
  * Doesn't do anything.
  *
- * @return void
+ * @return string
  */
 function mt_payments_page() {
-	return;
+	return '';
 }
 
 /**
@@ -845,6 +848,7 @@ add_filter( 'template_include', 'mt_verify', 10, 1 );
  * @return string
  */
 function mt_verify( $template ) {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	if ( isset( $_GET['ticket_id'] ) && isset( $_GET['action'] ) && 'mt-verify' === $_GET['action'] ) {
 		$template = locate_template( 'verify.php' );
 		if ( $template ) {
@@ -866,6 +870,7 @@ add_filter( 'template_include', 'mt_bulk_verify', 10, 1 );
  * @return string
  */
 function mt_bulk_verify( $template ) {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	if ( isset( $_GET['receipt_id'] ) && isset( $_GET['action'] ) && 'mt-verify' === $_GET['action'] ) {
 		$template = locate_template( 'bulk-verify.php' );
 		if ( $template ) {
@@ -883,10 +888,10 @@ add_action( 'init', 'mt_admin_delete' );
  * Give admins easy ability to delete cart from adminbar.
  */
 function mt_admin_delete() {
-	if ( is_user_logged_in() && isset( $_GET['mt_delete'] ) && 'true' === $_GET['mt_delete'] ) {
+	if ( is_user_logged_in() && current_user_can( 'mt-copy-cart' ) && isset( $_GET['mt_delete'] ) && wp_verify_nonce( $_GET['mt_delete'], 'mt_delete_cart' ) ) {
 		mt_delete_data( 'cart' );
 		mt_delete_data( 'payment' );
-		$redirect = wp_get_referer();
+		$redirect = add_query_arg( 'mt_deleted', 'true', wp_get_referer() );
 		wp_safe_redirect( $redirect );
 		exit;
 	}
@@ -899,8 +904,9 @@ add_action( 'admin_bar_menu', 'mt_admin_bar', 200 );
 function mt_admin_bar() {
 	if ( current_user_can( 'mt-copy-cart' ) ) {
 		global $wp_admin_bar;
-		$url  = add_query_arg( 'mt_delete', 'true', home_url() );
-		$args = array(
+		$nonce = wp_create_nonce( 'mt_delete_cart' );
+		$url   = add_query_arg( 'mt_delete', $nonce, home_url() );
+		$args  = array(
 			'id'    => 'mt_delete',
 			'title' => __( 'Empty Cart', 'my-tickets' ),
 			'href'  => $url,
@@ -958,6 +964,7 @@ add_action( 'init', 'mt_register_actions', 20 );
  */
 function mt_register_actions() {
 	$is_group_editing = false;
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	if ( isset( $_GET['group_id'] ) ) {
 		$is_group_editing = true;
 	}
@@ -977,11 +984,10 @@ function mt_register_actions() {
  * Pass no-store cache rules for My Tickets cart page.
  *
  * @param array $headers array of header strings.
- * @param WP    $wp Current WP environment.
  *
  * @return array
  */
-function mt_headers( $headers, $wp ) {
+function mt_headers( $headers ) {
 	$options       = mt_get_settings();
 	$purchase_page = $options['mt_purchase_page'];
 	if ( is_page( $purchase_page ) ) {
@@ -990,7 +996,7 @@ function mt_headers( $headers, $wp ) {
 
 	return $headers;
 }
-add_filter( 'wp_headers', 'mt_headers', 100, 2 );
+add_filter( 'wp_headers', 'mt_headers', 100, 1 );
 
 /**
  * Define custom action processed at the time of template include.
@@ -1010,7 +1016,7 @@ add_action( 'wp_footer', 'mt_test_mode' );
 function mt_test_mode() {
 	$options = mt_get_settings();
 	if ( 'true' === $options['mt_use_sandbox'] ) {
-		echo "<div class='mt_sandbox_enabled'>" . __( 'My Tickets is currently in testing mode. No financial transactions will be processed.', 'my-tickets' ) . '</div>';
+		echo '<div class="mt_sandbox_enabled">' . esc_html__( 'My Tickets is currently in testing mode. No financial transactions will be processed.', 'my-tickets' ) . '</div>';
 	}
 }
 
@@ -1034,22 +1040,20 @@ function mt_date_comp( $early, $late ) {
 
 /**
  * Show support information.
- *
- * @param bool|array $add Addiitional panels as needed.
  */
-function mt_show_support_box( $add = false ) {
+function mt_show_support_box() {
 	?>
 	<div class="postbox-container jcd-narrow">
 	<div class="metabox-holder">
 
 		<div class="ui-sortable meta-box-sortables">
 			<div class="postbox">
-				<h2 class="sales hndle"><?php _e( 'Buy Premium Add-ons', 'my-tickets' ); ?></h2>
+				<h2 class="sales hndle"><?php esc_html_e( 'Buy Premium Add-ons', 'my-tickets' ); ?></h2>
 				<div id="support" class="inside resources">
 					<p><strong>
 						<?php
 						// Translators: Sales URL.
-						printf( __( 'Do more with My Tickets - <a href="%s">Buy Premium Add-ons</a>!', 'my-tickets' ), 'https://www.joedolson.com/my-tickets/add-ons/' );
+						echo wp_kses_post( sprintf( __( 'Do more with My Tickets - <a href="%s">Buy Premium Add-ons</a>!', 'my-tickets' ), 'https://www.joedolson.com/my-tickets/add-ons/' ) );
 						?>
 					</strong></p>
 					<ul>
@@ -1066,32 +1070,32 @@ function mt_show_support_box( $add = false ) {
 
 		<div class="ui-sortable meta-box-sortables">
 			<div class="postbox">
-				<h2 class="hndle"><?php _e( 'Get My Tickets Help', 'my-tickets' ); ?></h2>
+				<h2 class="hndle"><?php esc_html_e( 'Get My Tickets Help', 'my-tickets' ); ?></h2>
 
 				<div class="inside">
 					<ul>
 						<li>
 							<div class="dashicons dashicons-editor-help" aria-hidden="true"></div>
-							<strong><a href="<?php echo admin_url( 'admin.php?page=mt-help' ); ?>#get-started"><?php _e( 'Getting Started', 'my-tickets' ); ?></strong></a></li>
+							<strong><a href="<?php echo esc_url( admin_url( 'admin.php?page=mt-help' ) ); ?>#get-started"><?php esc_html_e( 'Getting Started', 'my-tickets' ); ?></strong></a></li>
 						<li>
 							<div class="dashicons dashicons-editor-help" aria-hidden="true"></div>
-							<a href="<?php echo admin_url( 'admin.php?page=mt-help' ); ?>#get-support"><?php _e( 'Get Support', 'my-tickets' ); ?></a>
+							<a href="<?php echo esc_url( admin_url( 'admin.php?page=mt-help' ) ); ?>#get-support"><?php esc_html_e( 'Get Support', 'my-tickets' ); ?></a>
 						</li>
 						<li>
 							<div class="dashicons dashicons-editor-help" aria-hidden="true"></div>
-							<a href="<?php echo admin_url( 'admin.php?page=mt-help' ); ?>#faq"><?php _e( 'My Tickets FAQ', 'my-tickets' ); ?></a>
+							<a href="<?php echo esc_url( admin_url( 'admin.php?page=mt-help' ) ); ?>#faq"><?php esc_html_e( 'My Tickets FAQ', 'my-tickets' ); ?></a>
 						</li>
 						<li>
 							<div class="dashicons dashicons-book-alt" aria-hidden="true"></div>
-							<a href="http://docs.joedolson.com/my-tickets/"><?php _e( 'Documentation', 'my-tickets' ); ?></a>
+							<a href="https://docs.joedolson.com/my-tickets/"><?php esc_html_e( 'Documentation', 'my-tickets' ); ?></a>
 						</li>
 						<li>
 							<div class="dashicons dashicons-yes" aria-hidden="true"></div>
-							<a href="http://profiles.wordpress.org/joedolson/"><?php _e( 'Check out my other plug-ins', 'my-tickets' ); ?></a>
+							<a href="https://profiles.wordpress.org/joedolson/"><?php esc_html_e( 'Check out my other plug-ins', 'my-tickets' ); ?></a>
 						</li>
 						<li>
 							<div class="dashicons dashicons-star-filled" aria-hidden="true"></div>
-							<a href="http://wordpress.org/plugins/my-tickets/"><?php _e( 'Rate this plug-in', 'my-tickets' ); ?></a>
+							<a href="https://wordpress.org/plugins/my-tickets/"><?php esc_html_e( 'Rate this plug-in', 'my-tickets' ); ?></a>
 						</li>
 					</ul>
 				</div>
@@ -1100,7 +1104,7 @@ function mt_show_support_box( $add = false ) {
 
 		<div class="ui-sortable meta-box-sortables">
 			<div class="postbox">
-				<h2 class="hndle"><?php _e( 'Find me on Social Media', 'my-tickets' ); ?></h2>
+				<h2 class="hndle"><?php esc_html_e( 'Find me on Social Media', 'my-tickets' ); ?></h2>
 				<div id="support" class="inside resources">
 					<ul class="mt-flex mt-social">
 						<li><a href="https://toot.io/@joedolson">
@@ -1201,14 +1205,13 @@ add_action( 'edit_user_profile', 'mt_user_profile' );
  * @return void
  */
 function mt_user_profile() {
-	if ( isset( $_GET['user_id'] ) ) {
-		$edit_user = ( is_numeric( $_GET['user_id'] ) ) ? $_GET['user_id'] : false;
-	} else {
-		$current_user = wp_get_current_user();
-		$edit_user    = $current_user->ID;
-	}
+	global $user_ID;
+	$edit_user = ( isset( $_GET['user_id'] ) ) ? (int) $_GET['user_id'] : $user_ID; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
 	if ( current_user_can( 'manage_options' ) ) {
-		echo '<div class="mt-user-settings"><fieldset><legend style="font-size:1rem;font-weight:600">' . esc_html( __( 'My Tickets Permissions', 'my-tickets' ) ) . '</legend>';
+		$nonce_field = wp_nonce_field( 'mt_user_profile', 'mt_user_profile_nonce', true, false );
+		echo '<div class="mt-user-settings"><fieldset><legend style="font-size:1rem;font-weight:600">' . esc_html__( 'My Tickets Permissions', 'my-tickets' ) . '</legend>';
+		echo $nonce_field;
 		$caps    = array(
 			'mt-verify-ticket' => __( 'Can verify tickets', 'my-tickets' ),
 			'mt-order-expired' => __( 'Can place orders after expiration dates.', 'my-tickets' ),
@@ -1219,7 +1222,7 @@ function mt_user_profile() {
 		$options = '';
 		foreach ( $caps as $cap => $label ) {
 			$checked  = ( user_can( $edit_user, $cap ) ) ? ' checked="checked"' : '';
-			$options .= "<li><input type='checkbox' name='mt_capabilities[]' value='$cap' id='mt_$cap' $checked /> <label for='mt_$cap'>$label</label></li>";
+			$options .= "<li><input type='checkbox' name='mt_capabilities[]' value='" . esc_attr( $cap ) . "' id='mt_" . esc_attr( $cap ) . "' $checked /> <label for='mt_" . esc_attr( $cap ) . "'>" . esc_html( $label ) . '</label></li>';
 		}
 		$options = "<ul>$options</ul></fieldset></div>";
 		echo wp_kses( $options, mt_kses_elements() );
@@ -1239,28 +1242,30 @@ add_action( 'profile_update', 'mt_save_profile' );
  * Update user capabilities to apply selected My Tickets capabilities
  */
 function mt_save_profile() {
-	$current_user = wp_get_current_user();
-	$user_ID      = $current_user->ID;
-	if ( isset( $_POST['user_id'] ) ) {
-		$edit_id = (int) $_POST['user_id'];
-	} else {
-		$edit_id = $user_ID;
-	}
-	$user = get_user_by( 'id', $edit_id );
-	if ( isset( $_POST['mt_capabilities'] ) && current_user_can( 'manage_options' ) ) {
-		$caps = array(
-			'mt-verify-ticket',
-			'mt-order-expired',
-			'mt-view-reports',
-			'mt-copy-cart',
-			'mt-order-comps',
-		);
-		foreach ( $_POST['mt_capabilities'] as $add_cap ) {
-			$user->add_cap( $add_cap );
-		}
-		$merged = array_diff( $caps, $_POST['mt_capabilities'] );
-		foreach ( $merged as $remove_cap ) {
-			$user->remove_cap( $remove_cap );
+	global $user_ID;
+	// Verify nonce before saving capabilities.
+	if ( isset( $_POST['mt_user_profile_nonce'] ) && wp_verify_nonce( $_POST['mt_user_profile_nonce'], 'mt_user_profile' ) ) {
+		$edit_id = ( isset( $_POST['user_id'] ) ) ? (int) $_POST['user_id'] : $user_ID; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$user = get_user_by( 'id', $edit_id );
+		if ( isset( $_POST['mt_capabilities'] ) && current_user_can( 'manage_options' ) ) {
+			$caps = array(
+				'mt-verify-ticket',
+				'mt-order-expired',
+				'mt-view-reports',
+				'mt-copy-cart',
+				'mt-order-comps',
+			);
+			foreach ( $_POST['mt_capabilities'] as $add_cap ) {
+				if ( in_array( $add_cap, $caps, true ) ) {
+					$user->add_cap( $add_cap );
+				}
+			}
+			$diff = array_diff( $caps, $_POST['mt_capabilities'] );
+			foreach ( $diff as $remove_cap ) {
+				if ( in_array( $remove_cap, $caps, true ) ) {
+					$user->remove_cap( $remove_cap );
+				}
+			}
 		}
 	}
 }

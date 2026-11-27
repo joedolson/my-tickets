@@ -19,6 +19,7 @@ function mt_ticket() {
 	if ( $id && ( is_single( $id ) || is_page( $id ) ) ) {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( ! isset( $_GET['multiple'] ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			if ( isset( $_GET['ticket_id'] ) && mt_verify_ticket( sanitize_text_field( $_GET['ticket_id'] ) ) ) {
 				$template = locate_template( 'tickets.php' );
 				if ( $template ) {

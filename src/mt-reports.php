@@ -90,6 +90,7 @@ function mt_reports_page() {
 							$back_url = admin_url( apply_filters( 'mt_printable_report_back', 'admin.php?page=mt-reports&mt-event-report=' . $report_type . '&event_id=' . $event_id ) );
 							$return   = ( isset( $_GET['mt_print'] ) ) ? '<a class="mt-back button" href="' . esc_url( $back_url ) . '">' . esc_html__( 'Return to My Tickets Reports', 'my-tickets' ) . '</a>' : '';
 							$show     = ( isset( $_GET['mt_print'] ) ) ? '<button class="button show-button">' . esc_html__( 'Show Hidden Columns', 'my-tickets' ) . '</button>' : '';
+							// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 							echo '<p><a class="button print-button" href="' . $print_report_url . '">' . esc_html__( 'Print this report', 'my-tickets' ) . '</a> ' . $return . ' ' . $show . '</p>';
 						}
 						?>
@@ -335,9 +336,9 @@ function mt_generate_report_by_event( $event_id = false, $return_type = false ) 
 			$tabs  = '';
 			$out   = '';
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$ticket_type  = isset( $_GET['mt_select_ticket_type'] ) ? sanitize_text_field( $_GET['mt_select_ticket_type'] ) : 'all';
+			$ticket_type = isset( $_GET['mt_select_ticket_type'] ) ? sanitize_text_field( $_GET['mt_select_ticket_type'] ) : 'all';
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$options = ( isset( $_GET['options'] ) ) ? map_deep( $_GET['options'], 'sanitize_text_field' ) : array(
+			$options      = ( isset( $_GET['options'] ) ) ? map_deep( $_GET['options'], 'sanitize_text_field' ) : array(
 				'type'           => 'html',
 				'output'         => 'payments',
 				'include_failed' => true,
@@ -434,10 +435,13 @@ function mt_choose_report_by_event() {
 	}
 	$groups         = wp_json_encode( $groups );
 	$default_format = mt_get_settings( 'mt_default_format' );
-	$format         = ( isset( $_GET['format'] ) ) ? sanitize_text_field( $_GET['format'] ) : $default_format;
 	$default_report = mt_get_settings( 'mt_default_report' );
-	$report         = ( isset( $_GET['mt-event-report'] ) ) ? sanitize_text_field( $_GET['mt-event-report'] ) : $default_report;
-	$form           = "
+
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$format = ( isset( $_GET['format'] ) ) ? sanitize_text_field( $_GET['format'] ) : $default_format;
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$report = ( isset( $_GET['mt-event-report'] ) ) ? sanitize_text_field( $_GET['mt-event-report'] ) : $default_report;
+	$form   = "
 			<div class='report-by-event'>
 				<div id='report-json' class='hidden'>$groups</div>
 				<h3>" . __( 'Report by Event', 'my-tickets' ) . "</h3>
@@ -484,10 +488,11 @@ function mt_choose_report_by_event() {
  */
 function mt_choose_report_by_date() {
 	$default_format = mt_get_settings( 'mt_default_format' );
-	$format         = ( isset( $_GET['format'] ) ) ? sanitize_text_field( $_GET['format'] ) : $default_format;
-
-	$start = ( isset( $_GET['mt_start'] ) ) ? sanitize_text_field( $_GET['mt_start'] ) : mt_date( 'Y-m-d', strtotime( '-1 month' ) );
-	$end   = ( isset( $_GET['mt_end'] ) ) ? sanitize_text_field( $_GET['mt_end'] ) : mt_date( 'Y-m-d' );
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended
+	$format = ( isset( $_GET['format'] ) ) ? sanitize_text_field( $_GET['format'] ) : $default_format;
+	$start  = ( isset( $_GET['mt_start'] ) ) ? sanitize_text_field( $_GET['mt_start'] ) : mt_date( 'Y-m-d', strtotime( '-1 month' ) );
+	$end    = ( isset( $_GET['mt_end'] ) ) ? sanitize_text_field( $_GET['mt_end'] ) : mt_date( 'Y-m-d' );
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	$form  = "
 			<div class='report-by-date'>
 				<h3>" . __( 'Sales Report by Date', 'my-tickets' ) . "</h3>
@@ -524,14 +529,18 @@ function mt_email_purchasers() {
 	$selector = $events['options'];
 	$types    = $events['types'];
 	$nonce    = wp_nonce_field( 'mt-email-purchasers', 'mt-email-nonce', true, false );
-	$event_id = ( isset( $_GET['event_id'] ) ) ? (int) $_GET['event_id'] : false;
-	$body     = ( isset( $_POST['mt_body'] ) ) ? wp_kses_post( wp_unslash( $_POST['mt_body'] ) ) : '';
-	$body     = ( '' !== $body ) ? mt_kses_replacement( $body, $_POST['mt_body'] ) : '';
-	$subject  = ( isset( $_POST['mt_subject'] ) ) ? sanitize_text_field( wp_unslash( $_POST['mt_subject'] ) ) : '';
+	$event_id = ( isset( $_GET['event_id'] ) ) ? (int) $_GET['event_id'] : false; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$body     = '';
+	$subject  = '';
+	if ( isset( $_POST['mt-email-nonce'] ) ) {
+		$body     = ( isset( $_POST['mt_body'] ) ) ? wp_kses_post( wp_unslash( $_POST['mt_body'] ) ) : '';
+		$body     = ( '' !== $body ) ? mt_kses_replacement( $body, $_POST['mt_body'] ) : '';
+		$subject  = ( isset( $_POST['mt_subject'] ) ) ? sanitize_text_field( wp_unslash( $_POST['mt_subject'] ) ) : '';
+	}
 	$email    = get_post_meta( $event_id, '_mass_email', false );
 	if ( ! empty( $email ) ) {
-		if ( isset( $_GET['message'] ) ) {
-			$strip = intval( $_GET['message'] );
+		if ( isset( $_GET['message'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$strip = intval( $_GET['message'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			for ( $i = 0; $i < $strip; $i++ ) {
 				$removed = ( is_array( $email ) ) ? array_pop( $email ) : array();
 			}
@@ -605,8 +614,9 @@ function mt_select_events() {
 	$posts = $query->posts;
 	$ids   = wp_list_pluck( $posts, 'ID' );
 	$empty = '<option value="false"> --- </option>';
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	if ( isset( $_GET['event_id'] ) && ! in_array( (int) $_GET['event_id'], $ids, true ) ) {
-		$event_id = absint( $_GET['event_id'] );
+		$event_id = absint( $_GET['event_id'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$post     = get_post( $event_id );
 		if ( $post ) {
 			$posts[] = $post;
@@ -620,6 +630,7 @@ function mt_select_events() {
 		$tickets    = get_post_meta( $post->ID, '_ticket', false );
 		$count      = count( $tickets );
 		$show_event = false;
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$selected   = ( isset( $_GET['event_id'] ) && absint( $_GET['event_id'] ) === $post->ID ) ? ' selected="selected"' : '';
 		$event_data = get_post_meta( $post->ID, '_mc_event_data', true );
 		if ( is_array( $event_data ) ) {
@@ -787,6 +798,7 @@ function mt_purchases( $event_id, $options = array( 'include_failed' => false ) 
 								$cstring = '';
 								foreach ( $value as $v ) {
 									if ( is_array( $v ) ) {
+										// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 										if ( absint( $v['event_id'] ) === absint( $_GET['event_id'] ) ) {
 											$keys = array_keys( $v );
 											foreach ( $keys as $val ) {
@@ -1008,14 +1020,16 @@ add_action( 'admin_init', 'mt_download_csv_event' );
  */
 function mt_download_csv_event() {
 	if ( current_user_can( 'mt-view-reports' ) || current_user_can( 'manage_options' ) ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended
 		if (
 			isset( $_GET['format'] ) && 'csv' === $_GET['format'] &&
 			isset( $_GET['page'] ) && 'mt-reports' === $_GET['page'] &&
 			isset( $_GET['event_id'] ) &&
 			isset( $_GET['mt-event-report'] ) && 'purchases' === $_GET['mt-event-report']
 		) {
-			$event_id  = intval( $_GET['event_id'] );
-			$type      = isset( $_GET['mt_select_ticket_type'] ) ? sanitize_text_field( $_GET['mt_select_ticket_type'] ) : 'all';
+			$event_id = intval( $_GET['event_id'] );
+			$type     = isset( $_GET['mt_select_ticket_type'] ) ? sanitize_text_field( $_GET['mt_select_ticket_type'] ) : 'all';
+			// phpcs:enable WordPress.Security.NonceVerification.Recommended
 			$args      = array(
 				'ticket_type'    => $type,
 				'include_failed' => false,
@@ -1231,8 +1245,10 @@ function mt_get_report_by_time( $start, $end ) {
  * @return array
  */
 function mt_get_report_data_by_time() {
-	$start         = ( isset( $_GET['mt_start'] ) ) ? sanitize_text_field( $_GET['mt_start'] ) : mt_date( 'Y-m-d', strtotime( apply_filters( 'mt_default_report_start_date', '-1 week' ) ) );
-	$end           = ( isset( $_GET['mt_end'] ) ) ? sanitize_text_field( $_GET['mt_end'] ) : mt_date( 'Y-m-d' );
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended
+	$start = ( isset( $_GET['mt_start'] ) ) ? sanitize_text_field( $_GET['mt_start'] ) : mt_date( 'Y-m-d', strtotime( apply_filters( 'mt_default_report_start_date', '-1 week' ) ) );
+	$end   = ( isset( $_GET['mt_end'] ) ) ? sanitize_text_field( $_GET['mt_end'] ) : mt_date( 'Y-m-d' );
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	$posts         = mt_get_report_by_time( $start, $end );
 	$total         = 0;
 	$html          = array();
@@ -1446,120 +1462,118 @@ function mt_get_purchasers( $event_id ) {
 
 /**
  * Send mass email to purchasers of event.
- *
- * @param bool|int $event_id Event ID.
  */
-function mt_mass_email( $event_id = false ) {
-	if ( ! $event_id ) {
-		$event_id = ( isset( $_POST['event_id'] ) ) ? (int) $_POST['event_id'] : false;
-	}
-	if ( $event_id ) {
-		$body      = ( ! empty( $_POST['mt_body'] ) ) ? wp_kses_post( wp_unslash( $_POST['mt_body'] ) ) : false;
-		$body      = ( $body ) ? mt_kses_replacement( $body, $_POST['mt_body'] ) : false;
-		$subject   = ( ! empty( $_POST['mt_subject'] ) ) ? wp_kses_post( wp_unslash( $_POST['mt_subject'] ) ) : false;
-		$orig_subj = stripslashes( $subject );
-		$orig_body = stripslashes( $body );
-		$message   = '';
-		// save email message to event post.
-		add_post_meta(
-			$event_id,
-			'_mass_email',
-			array(
-				'subject' => $subject,
-				'body'    => $body,
-			)
-		);
-		if ( ! $body || ! $subject ) {
-			wp_admin_notice(
-				__( 'You must include a message subject and body to send mass email.', 'my-tickets' ),
+function mt_mass_email() {
+	if ( isset( $_POST['mt-email-nonce'] ) && wp_verify_nonce( $_POST['mt-email-nonce'], 'mt-email-purchasers' ) ) {
+		$event_id = ( isset( $_POST['event_id'] ) && is_numeric( $_POST['event_id'] ) ) ? (int) $_POST['event_id'] : false;
+		if ( $event_id ) {
+			$body      = ( ! empty( $_POST['mt_body'] ) ) ? wp_kses_post( wp_unslash( $_POST['mt_body'] ) ) : false;
+			$body      = ( $body ) ? mt_kses_replacement( $body, $_POST['mt_body'] ) : false;
+			$subject   = ( ! empty( $_POST['mt_subject'] ) ) ? wp_kses_post( wp_unslash( $_POST['mt_subject'] ) ) : false;
+			$orig_subj = stripslashes( $subject );
+			$orig_body = stripslashes( $body );
+			$message   = '';
+			// save email message to event post.
+			add_post_meta(
+				$event_id,
+				'_mass_email',
 				array(
-					'type' => 'error',
-					'id'   => 'mt_insufficient_data_message',
+					'subject' => $subject,
+					'body'    => $body,
 				)
 			);
-			return;
-		}
-		$event       = get_the_title( $event_id );
-		$options     = mt_get_settings();
-		$purchasers  = mt_get_purchasers( $event_id );
-		$count       = count( $purchasers );
-		$emails_sent = 0;
-		$opt_outs    = 0;
-		$blogname    = get_option( 'blogname' );
-		$headers[]   = "From: $blogname Events <" . $options['mt_from'] . '>';
-		$headers[]   = "Reply-to: $options[mt_from]";
-		foreach ( $purchasers as $purchaser ) {
-			if ( 'true' !== $purchaser['opt_out'] ) {
-				$payment_id  = $purchaser['payment_id'];
-				$opt_out_url = add_query_arg( 'opt_out', $payment_id, home_url() );
-				// Translators: Opt out URL.
-				$opt_out = PHP_EOL . PHP_EOL . '<p><small>' . sprintf( __( "Don't want to receive email from us? Follow this link: %s", 'my-tickets' ), $opt_out_url ) . '</small></p>';
-				$opt_out = apply_filters( 'mt_opt_out_text', $opt_out, $opt_out_url, $event_id, 'bulk' );
-				$to      = $purchaser['email'];
-				$name    = $purchaser['name'];
-				$subject = str_replace( '{name}', $name, $subject );
-				$body    = str_replace( '{name}', $name, $body );
-				if ( 'true' === $options['mt_html_email'] ) {
-					add_filter( 'wp_mail_content_type', 'mt_html_type' );
-					$body = wpautop( $body . $opt_out );
-				} else {
-					$body = wp_strip_all_tags( $body . $opt_out );
-				}
-				$body = apply_filters( 'mt_modify_email_body', $body, 'purchaser' );
-				// Log this message.
-				add_post_meta(
-					$payment_id,
-					'_mt_send_email',
+			if ( ! $body || ! $subject ) {
+				wp_admin_notice(
+					__( 'You must include a message subject and body to send mass email.', 'my-tickets' ),
 					array(
-						'body'    => $body,
-						'subject' => $subject,
-						'date'    => mt_current_time(),
+						'type' => 'error',
+						'id'   => 'mt_insufficient_data_message',
 					)
 				);
-				// For test emails, skip sending & reset values.
-				if ( isset( $_POST['mt-test-email'] ) ) {
-					++$emails_sent;
-					$subject = $orig_subj;
-					$body    = $orig_body;
-					$message = __( 'Test Email Sent', 'my-tickets' );
-				} else {
-					$sent = wp_mail( $to, $subject, $body, $headers );
-					if ( ! $sent ) {
-						// If mail sends, try without custom headers.
-						wp_mail( $to, $subject, $body );
-					}
-					++$emails_sent;
-					$subject = $orig_subj;
-					$body    = $orig_body;
-				}
-				if ( 'true' === $options['mt_html_email'] ) {
-					remove_filter( 'wp_mail_content_type', 'mt_html_type' );
-				}
-			} else {
-				++$opt_outs;
+				return;
 			}
+			$event       = get_the_title( $event_id );
+			$options     = mt_get_settings();
+			$purchasers  = mt_get_purchasers( $event_id );
+			$count       = count( $purchasers );
+			$emails_sent = 0;
+			$opt_outs    = 0;
+			$blogname    = get_option( 'blogname' );
+			$headers[]   = "From: $blogname Events <" . $options['mt_from'] . '>';
+			$headers[]   = "Reply-to: $options[mt_from]";
+			foreach ( $purchasers as $purchaser ) {
+				if ( 'true' !== $purchaser['opt_out'] ) {
+					$payment_id  = $purchaser['payment_id'];
+					$opt_out_url = add_query_arg( 'opt_out', $payment_id, home_url() );
+					// Translators: Opt out URL.
+					$opt_out = PHP_EOL . PHP_EOL . '<p><small>' . sprintf( __( "Don't want to receive email from us? Follow this link: %s", 'my-tickets' ), $opt_out_url ) . '</small></p>';
+					$opt_out = apply_filters( 'mt_opt_out_text', $opt_out, $opt_out_url, $event_id, 'bulk' );
+					$to      = $purchaser['email'];
+					$name    = $purchaser['name'];
+					$subject = str_replace( '{name}', $name, $subject );
+					$body    = str_replace( '{name}', $name, $body );
+					if ( 'true' === $options['mt_html_email'] ) {
+						add_filter( 'wp_mail_content_type', 'mt_html_type' );
+						$body = wpautop( $body . $opt_out );
+					} else {
+						$body = wp_strip_all_tags( $body . $opt_out );
+					}
+					$body = apply_filters( 'mt_modify_email_body', $body, 'purchaser' );
+					// Log this message.
+					add_post_meta(
+						$payment_id,
+						'_mt_send_email',
+						array(
+							'body'    => $body,
+							'subject' => $subject,
+							'date'    => mt_current_time(),
+						)
+					);
+					// For test emails, skip sending & reset values.
+					if ( isset( $_POST['mt-test-email'] ) ) {
+						++$emails_sent;
+						$subject = $orig_subj;
+						$body    = $orig_body;
+						$message = __( 'Test Email Sent', 'my-tickets' );
+					} else {
+						$sent = wp_mail( $to, $subject, $body, $headers );
+						if ( ! $sent ) {
+							// If mail sends, try without custom headers.
+							wp_mail( $to, $subject, $body );
+						}
+						++$emails_sent;
+						$subject = $orig_subj;
+						$body    = $orig_body;
+					}
+					if ( 'true' === $options['mt_html_email'] ) {
+						remove_filter( 'wp_mail_content_type', 'mt_html_type' );
+					}
+				} else {
+					++$opt_outs;
+				}
+			}
+			// send copy of message to admin.
+			if ( 'true' === $options['mt_html_email'] ) {
+				add_filter( 'wp_mail_content_type', 'mt_html_type' );
+			}
+			$sent = wp_mail( $options['mt_to'], $orig_subj, wpautop( $orig_body ), $headers );
+			if ( ! $sent ) {
+				// If mail sends, try without custom headers.
+				wp_mail( $options['mt_to'], $orig_subj, wpautop( $orig_body ) );
+			}
+			if ( 'true' === $options['mt_html_email'] ) {
+				remove_filter( 'wp_mail_content_type', 'mt_html_type' );
+			}
+			// Translators: Number of purchasers notified, total number of purchasers, number of purchasers opted out, name of event.
+			$message = ( '' !== $message ) ? $message : sprintf( __( '%1$d/%2$d purchasers of tickets for "%4$s" have been emailed. %3$d/%2$d purchasers have opted out.', 'my-tickets' ), $emails_sent, $count, $opt_outs, $event );
+			wp_admin_notice(
+				$message,
+				array(
+					'type' => 'success',
+					'id'   => 'mt_purchasers_notified_message',
+				)
+			);
 		}
-		// send copy of message to admin.
-		if ( 'true' === $options['mt_html_email'] ) {
-			add_filter( 'wp_mail_content_type', 'mt_html_type' );
-		}
-		$sent = wp_mail( $options['mt_to'], $orig_subj, wpautop( $orig_body ), $headers );
-		if ( ! $sent ) {
-			// If mail sends, try without custom headers.
-			wp_mail( $options['mt_to'], $orig_subj, wpautop( $orig_body ) );
-		}
-		if ( 'true' === $options['mt_html_email'] ) {
-			remove_filter( 'wp_mail_content_type', 'mt_html_type' );
-		}
-		// Translators: Number of purchasers notified, total number of purchasers, number of purchasers opted out, name of event.
-		$message = ( '' !== $message ) ? $message : sprintf( __( '%1$d/%2$d purchasers of tickets for "%4$s" have been emailed. %3$d/%2$d purchasers have opted out.', 'my-tickets' ), $emails_sent, $count, $opt_outs, $event );
-		wp_admin_notice(
-			$message,
-			array(
-				'type' => 'success',
-				'id'   => 'mt_purchasers_notified_message',
-			)
-		);
 	}
 }
 
@@ -1568,6 +1582,7 @@ add_action( 'init', 'mt_record_opt_out' );
  * Set a cookie when a user is opting out of emails. Used to prevent users from unsubscribing other users.
  */
 function mt_record_opt_out() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	if ( isset( $_GET['opt_out'] ) && ! isset( $_COOKIE['mt_opting_out'] ) ) {
 		$opt_out = absint( $_GET['opt_out'] );
 		$opt_out = md5( $opt_out );

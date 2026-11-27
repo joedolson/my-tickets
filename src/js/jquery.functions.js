@@ -3,7 +3,7 @@
         $('#mt-required .suggest').autocomplete({
                 minLength: 3,
                 source: function (req, response) {
-                    $.getJSON(ajaxurl + '?callback=?&action=' + mtAjax.action, req, response);
+                    $.getJSON(ajaxurl + '?callback=?&action=' + mtAjax.action + '&security=' + mtAjax.security, req, response);
                 },
                 select: function (event, ui) {
                     var label = $(this).attr('id');
@@ -16,7 +16,7 @@
         $('.mt-move-tickets-target.suggest').autocomplete({
 			minLength: 3,
 			source: function (req, response) {
-				$.getJSON(ajaxurl + '?callback=?&action=' + mtAjax.action, req, response);
+				$.getJSON(ajaxurl + '?callback=?&action=' + mtAjax.action + '&security=' + mtAjax.security, req, response);
 			},
 			select: function (event, ui) {
 				var label = $(this).attr('id');
