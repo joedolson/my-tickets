@@ -285,7 +285,7 @@ function mt_user_purchases( $atts, $content ) {
 		),
 		$atts
 	);
-	$output = mt_display_payments( $atts['count'], $atts['user_email'] );
+	$output = mt_display_payments( $atts['count'] );
 
 	return $output;
 }
