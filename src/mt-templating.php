@@ -49,7 +49,7 @@ function mt_get_logo( $args = array(), $post_ID = false ) {
 	$atts = '';
 	foreach ( $args as $att => $value ) {
 		if ( '' !== trim( $value ) ) {
-			$atts .= ' ' . esc_attr( $att ) . '=' . '"' . esc_attr( $value ) . '"';
+			$atts .= ' ' . esc_attr( $att ) . '="' . esc_attr( $value ) . '"';
 		}
 	}
 	$img = "<img src='" . plugins_url( '/images/logo.png', __FILE__ ) . "' $atts />";
@@ -114,16 +114,18 @@ function mt_get_payment_tickets() {
 }
 
 /**
- * Return receipt ID.
+ * Return receipt ID from URL if set.
  *
  * @return string
  */
 function mt_get_receipt_id() {
-	if ( isset( $_GET['receipt_id'] ) ) {
+	if ( isset( $_GET['receipt_id'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$receipt_id = sanitize_text_field( $_GET['receipt_id'] );
 
 		return $receipt_id;
 	}
+
+	return '';
 }
 
 /**
@@ -293,9 +295,10 @@ function mt_payment_details() {
 /**
  * Get ticket ID (must be used in ticket template.)
  *
- * @return string
+ * @return string|false
  */
 function mt_get_ticket_id() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	$ticket_id = ( isset( $_GET['ticket_id'] ) ) ? sanitize_text_field( $_GET['ticket_id'] ) : false;
 
 	return $ticket_id;
@@ -623,7 +626,7 @@ function mt_get_event_time( $ticket_id = false ) {
 		}
 		$event  = get_post_meta( $ticket->ID, '_mc_event_data', true );
 		$time   = isset( $event['event_time'] ) ? $event['event_time'] : '';
-		$allday = ( isset( $event['event_endtime'] ) && '23:59:59' === $event['event_endtime'] || '23:59:59' === $time ) ? true : false;
+		$allday = ( isset( $event['event_endtime'] ) && ( '23:59:59' === $event['event_endtime'] || '23:59:59' === $time ) ) ? true : false;
 		$time   = ( $allday ) ? false : $time;
 		if ( $time ) {
 			$time = date_i18n( get_option( 'time_format' ), strtotime( $time ) );
@@ -1123,7 +1126,7 @@ function mt_get_ticket_validity( $ticket = false, $format = 'full' ) {
  * @param string     $format Full validity statement or expiration only.
  */
 function mt_ticket_validity( $ticket = false, $format = 'full' ) {
-	echo mt_get_ticket_validity( $ticket, $format );
+	echo wp_kses_post( mt_get_ticket_validity( $ticket, $format ) );
 }
 
 /**

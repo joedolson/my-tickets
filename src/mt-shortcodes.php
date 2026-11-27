@@ -273,11 +273,10 @@ add_filter( 'mc_filter_shortcodes', 'mt_add_shortcode', 5, 2 );
  * Shortcode to output a user's purchases and tickets.
  *
  * @param array  $atts Array of shortcode attributes.
- * @param string $content Contained content.
  *
  * @return string
  */
-function mt_user_purchases( $atts, $content ) {
+function mt_user_purchases( $atts ) {
 	$atts   = shortcode_atts(
 		array(
 			'count'      => 10,

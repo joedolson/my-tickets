@@ -19,17 +19,15 @@ function mt_receipt() {
 	if ( $id && ( is_single( $id ) || is_page( $id ) ) ) {
 		if ( isset( $_GET['receipt_id'] ) ) {
 			$receipt     = mt_get_receipt();
-			$receipt_id  = md5( sanitize_text_field( $_GET['receipt_id'] ) . mt_get_payment_log_id( $receipt->ID ) );
+			$receipt_id  = md5( sanitize_text_field( $_GET['receipt_id'] ) . mt_get_payment_log_id( $receipt->ID ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			$time        = get_post_modified_time( 'U', true, $receipt->ID );
 			$date        = ( $receipt ) ? $time : false;
 			$is_verified = false;
-			if ( isset( $_POST['mt-verify-email'] ) ) {
-				$nonce       = isset( $_POST['_wpnonce'] ) ? $_POST['_wpnonce'] : false;
-				$verify      = wp_verify_nonce( $nonce, 'mt-verify-email' );
-				$email       = sanitize_text_field( $_POST['mt-verify-email'] );
-				$is_verified = ( $verify && get_post_meta( $receipt->ID, '_email', true ) === $email ) ? true : false;
+			if ( isset( $_POST['_wpnonce'] ) && wp_verify_nonce( $_POST['_wpnonce'], 'mt-verify-email' ) && isset( $_POST['mt-verify-email'] ) ) {
+				$email       = sanitize_text_field( wp_unslash( $_POST['mt-verify-email'] ) );
+				$is_verified = ( get_post_meta( $receipt->ID, '_email', true ) === $email ) ? true : false;
 			}
-			$cookie_receipt = ( isset( $_COOKIE['mt_purchase_receipt'] ) ) ? $_COOKIE['mt_purchase_receipt'] : false;
+			$cookie_receipt = ( isset( $_COOKIE['mt_purchase_receipt'] ) ) ? sanitize_text_field( $_COOKIE['mt_purchase_receipt'] ) : false;
 			// Allow conditions: within 10 minutes of purchase & browser has a matching cookie; current user can view reports; user has verified email.
 			if ( ( time() <= $date + 600 && $cookie_receipt === $receipt_id ) || current_user_can( 'mt-view-reports' ) || $is_verified ) {
 				$template = locate_template( 'receipt.php' );
@@ -55,6 +53,7 @@ function mt_receipt() {
  * @return bool|object
  */
 function mt_get_receipt() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	$receipt_id = isset( $_GET['receipt_id'] ) ? sanitize_text_field( $_GET['receipt_id'] ) : false;
 	$receipt    = false;
 	if ( $receipt_id ) {

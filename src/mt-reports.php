@@ -29,12 +29,12 @@ function mt_reports_page() {
 	);
 	?>
 	<div class='wrap my-tickets'>
-	<h1><?php _e( 'My Tickets Reporting', 'my-tickets' ); ?></h1>
+	<h1><?php esc_html_e( 'My Tickets Reporting', 'my-tickets' ); ?></h1>
 	<div class="postbox-container jcd-wide">
 		<div class="metabox-holder">
 			<div class="ui-sortable meta-box-sortables">
 				<div class="postbox">
-					<h2 class="hndle"><?php _e( 'Reports on Ticket Sales and Registrations', 'my-tickets' ); ?></h2>
+					<h2 class="hndle"><?php esc_html_e( 'Reports on Ticket Sales and Registrations', 'my-tickets' ); ?></h2>
 
 					<div class="inside">
 						<p>
@@ -44,8 +44,8 @@ function mt_reports_page() {
 						</p>
 						<div class="mt-tabs mt-report-selector">
 							<ul class='tabs' role='tablist'>
-								<li><button id='tab_mt_by_date' role='tab' type='button' aria-selected='true' aria-controls='mt_by_date'>By Date</button></li>
-								<li><button id='tab_mt_by_event' role='tab' type='button' aria-selected='false' aria-controls='mt_by_event'>By Event</button></li>
+								<li><button id='tab_mt_by_date' role='tab' type='button' aria-selected='true' aria-controls='mt_by_date'><?php esc_html_e( 'By Date', 'my-tickets' ); ?></button></li>
+								<li><button id='tab_mt_by_event' role='tab' type='button' aria-selected='false' aria-controls='mt_by_event'><?php esc_html_e( 'By Event', 'my-tickets' ); ?></button></li>
 							</ul>
 							<div role='tabpanel' aria-labelledby='tab_mt_by_date' class='wptab' id='mt_by_date'>
 								<?php mt_choose_report_by_date(); ?>
@@ -55,14 +55,9 @@ function mt_reports_page() {
 							</div>
 						</div>
 						<?php
-						if ( isset( $_POST['event_id'] ) && is_numeric( $_POST['event_id'] ) ) {
+						if ( isset( $_POST['mt-email-nonce'] ) && wp_verify_nonce( $_POST['mt-email-nonce'], 'mt-email-purchasers' ) && isset( $_POST['event_id'] ) && is_numeric( $_POST['event_id'] ) ) {
 							if ( ! ( '' === wp_strip_all_tags( $_POST['mt_subject'] ) || '' === wp_strip_all_tags( $_POST['mt_body'] ) ) ) {
-								$verify = wp_verify_nonce( $_POST['mt-email-nonce'], 'mt-email-purchasers' );
-								if ( $verify ) {
-									mt_mass_email();
-								} else {
-									wp_die( __( 'My Tickets email security not verified.', 'my-tickets' ) );
-								}
+								mt_mass_email();
 							}
 						}
 						if ( ! isset( $_GET['event_id'] ) ) {
@@ -275,8 +270,10 @@ function mt_set_column_headers( $headers, $type, $custom_headers = array() ) {
  */
 function mt_generate_tickets_by_event( $event_id = false, $display = false ) {
 	if ( current_user_can( 'mt-view-reports' ) || current_user_can( 'manage_options' ) ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$event_id = ( isset( $_GET['event_id'] ) ) ? (int) $_GET['event_id'] : $event_id;
 		if ( $event_id ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			$ticket_type   = isset( $_GET['mt_select_ticket_type'] ) ? sanitize_text_field( $_GET['mt_select_ticket_type'] ) : 'all';
 			$title         = get_the_title( $event_id );
 			$output        = '';
@@ -331,13 +328,16 @@ function mt_generate_tickets_by_event( $event_id = false, $display = false ) {
  */
 function mt_generate_report_by_event( $event_id = false, $return_type = false ) {
 	if ( current_user_can( 'mt-view-reports' ) || current_user_can( 'manage_options' ) ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$event_id = ( isset( $_GET['event_id'] ) ) ? (int) $_GET['event_id'] : $event_id;
 		if ( $event_id ) {
-			$title        = get_the_title( $event_id );
-			$tabs         = '';
-			$out          = '';
+			$title = get_the_title( $event_id );
+			$tabs  = '';
+			$out   = '';
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			$ticket_type  = isset( $_GET['mt_select_ticket_type'] ) ? sanitize_text_field( $_GET['mt_select_ticket_type'] ) : 'all';
-			$options      = ( isset( $_GET['options'] ) ) ? map_deep( $_GET['options'], 'sanitize_text_field' ) : array(
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$options = ( isset( $_GET['options'] ) ) ? map_deep( $_GET['options'], 'sanitize_text_field' ) : array(
 				'type'           => 'html',
 				'output'         => 'payments',
 				'include_failed' => true,
@@ -1050,6 +1050,7 @@ add_action( 'admin_init', 'mt_download_csv_tickets' );
  */
 function mt_download_csv_tickets() {
 	if ( current_user_can( 'mt-view-reports' ) || current_user_can( 'manage_options' ) ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended
 		if (
 			isset( $_GET['format'] ) && 'csv' === $_GET['format'] &&
 			isset( $_GET['page'] ) && 'mt-reports' === $_GET['page'] &&
@@ -1074,6 +1075,7 @@ function mt_download_csv_tickets() {
 			fclose( $fh );
 			exit;
 		}
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}
 }
 
@@ -1083,6 +1085,7 @@ add_action( 'admin_init', 'mt_download_csv_time' );
  */
 function mt_download_csv_time() {
 	if ( current_user_can( 'mt-view-reports' ) || current_user_can( 'manage_options' ) ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( isset( $_GET['format'] ) && 'csv' === $_GET['format'] && isset( $_GET['page'] ) && 'mt-reports' === $_GET['page'] && isset( $_GET['mt_start'] ) ) {
 			$report = mt_get_report_data_by_time();
 			$csv    = $report['csv'];
@@ -1108,6 +1111,7 @@ add_action( 'admin_init', 'mt_download_csv_customers' );
  */
 function mt_download_csv_customers() {
 	if ( current_user_can( 'mt-view-reports' ) || current_user_can( 'manage_options' ) ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( isset( $_GET['format'] ) && 'csv' === $_GET['format'] && isset( $_GET['page'] ) && 'mt-reports' === $_GET['page'] && isset( $_GET['mt-report'] ) && 'customers' === $_GET['mt-report'] ) {
 			$customers = mt_get_unique_customers();
 			$title     = 'my-tickets-customers-' . mt_date( 'Y-m-d' );

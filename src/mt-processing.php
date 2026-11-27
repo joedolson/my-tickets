@@ -44,8 +44,7 @@ function mt_add_ticket_form() {
 	$purchase_page = $options['mt_purchase_page'];
 	$receipt_page  = $options['mt_receipt_page'];
 	$tickets_page  = $options['mt_tickets_page'];
-	$current       = ( isset( $_GET['post'] ) ) ? intval( $_GET['post'] ) : false;
-	if ( ( $current === $purchase_page || $current === $receipt_page || $current === $tickets_page ) && empty( $data ) ) {
+	if ( ( $post_id === $purchase_page || $post_id === $receipt_page || $post_id === $tickets_page ) && empty( $data ) ) {
 		echo wp_kses_post( '<p>' . __( 'This is a core My Tickets page, used for processing transactions. You cannot use this page as an event.', 'my-tickets' ) . '</p>' );
 		return;
 	}
@@ -199,8 +198,6 @@ function mt_ticket_meta( $post_id ) {
 		delete_post_meta( $post_id, '_mc_event_location' );
 		delete_post_meta( $post_id, '_mt_registration_options' );
 	}
-
-	return;
 }
 
 /**
@@ -330,6 +327,7 @@ function mt_registration_fields( $form, $has_data, $data, $context = 'admin', $m
 	$shortcode = ( $registration ) ? "<label for='shortcode'>" . __( 'Add to Cart Form Shortcode', 'my-tickets' ) . "</label><br /><textarea id='shortcode' readonly='readonly' class='large-text readonly'>[ticket event='$event_id']</textarea>" : '';
 
 	// Appear on My Calendar events to toggle ticket sales.
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	$format  = ( isset( $_GET['page'] ) && 'my-calendar' === $_GET['page'] ) ? "<p><input type='checkbox' class='mt-trigger' name='mt-trigger' id='mt-trigger'$checked /> <label for='mt-trigger'>" . __( 'Sell tickets on this event.', 'my-tickets' ) . '</label></p>' : '';
 	$reports = ( $event_id && ! empty( get_post_meta( $event_id, '_ticket', false ) ) ) ? "<p class='get-report'><span class='dashicons dashicons-chart-bar' aria-hidden='true'></span> <a href='" . admin_url( "admin.php?page=mt-reports&amp;event_id=$event_id" ) . "'>" . __( 'View Tickets Purchased for this event', 'my-tickets' ) . '</a></p>' : '';
 	$form    = $reports . $format . '<div class="mt-ticket-form">' . $shortcode . $model_selector . '<div class="mt-ticket-wrapper-form" role="tabpanel" tabindex="0">' . mt_get_registration_fields( $form, $has_data, $data, $context, $model ) . '</div>';
@@ -514,8 +512,8 @@ function mt_prices_table( $registration = array(), $counting = '' ) {
 				$label_class = ( 'event' === $counting ) ? 'duet-fallback' : '';
 
 				$class       = ( 0 !== (int) $options['sold'] || 'complimentary' === sanitize_title( $options['label'] ) ) ? 'undeletable' : 'deletable';
-				$sold        = ( isset( $_GET['mode'] ) && 'copy' === $_GET['mode'] ) ? 0 : $options['sold'];
-				$close       = ( isset( $_GET['mode'] ) && 'copy' === $_GET['mode'] ) ? '' : ( isset( $options['close'] ) ? $options['close'] : '' );
+				$sold        = ( isset( $_GET['mode'] ) && 'copy' === $_GET['mode'] ) ? 0 : $options['sold']; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				$close       = ( isset( $_GET['mode'] ) && 'copy' === $_GET['mode'] ) ? '' : ( isset( $options['close'] ) ? $options['close'] : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 				$close_field = ( 'event' === $counting ) ? '--' : '<input type="date" aria-labelledby="mt_close"  name="mt_close' . $pattern . '" value="' . ( ( $close ) ? gmdate( 'Y-m-d', $close ) : '' ) . '" />';
 				$comps       = ( 'complimentary' === sanitize_title( $options['label'] ) ) ? '<br />' . __( 'Note: complimentary tickets can only be added by logged-in administrators.', 'my-tickets' ) : '';
 				$return     .= "
@@ -656,9 +654,8 @@ function mt_close_times( $labels, $times ) {
  * @param int    $post_id Post ID.
  * @param array  $post $_POST data.
  * @param object $data My Calendar event object.
- * @param int    $event_id Event ID.
  */
-function mt_save_registration_data( $post_id, $post, $data = array(), $event_id = false ) {
+function mt_save_registration_data( $post_id, $post, $data = array() ) {
 	$sell = ( isset( $post['mt-trigger'] ) ) ? 'true' : 'false';
 	if ( isset( $post['mt_label'] ) && 'true' === $sell ) {
 		$reg_data        = get_post_meta( $post_id, '_mt_registration_options', true );

@@ -964,7 +964,7 @@ function mt_register_actions() {
 	if ( function_exists( 'my_calendar' ) ) {
 		remove_filter( 'mc_event_registration', 'mc_standard_event_registration', 10 );
 		if ( ! $is_group_editing ) {
-			add_action( 'mc_update_event_post', 'mt_save_registration_data', 10, 4 );
+			add_action( 'mc_update_event_post', 'mt_save_registration_data', 10, 3 );
 		}
 	}
 	if ( ! $is_group_editing ) {
