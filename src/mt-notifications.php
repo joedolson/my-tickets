@@ -35,18 +35,18 @@ function mt_generate_notifications( $id ) {
 	$type   = get_post_type( $id );
 	$status = 'quo';
 	if ( 'mt-payments' === $type ) {
-		if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE || wp_is_post_revision( $id ) ) {
-			return;
+		if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || wp_is_post_revision( $id ) ) {
+			return $id;
 		}
 		$post = get_post( $id );
 		if ( 'publish' !== $post->post_status ) {
-			return;
+			return $id;
 		}
 		$email_sent  = get_post_meta( $id, '_notified', true );
 		$last_status = get_post_meta( $id, '_last_status', true );
 		$paid        = get_post_meta( $id, '_is_paid', true );
-		if ( ! $email_sent || isset( $_POST['_send_email'] ) || ( 'Pending' === $last_status && 'Completed' === $paid ) ) {
-			$resend           = ( isset( $_POST['_send_email'] ) && ! empty( $_POST['_send_email'] ) ) ? true : false;
+		$resend      = isset( $_POST['mt-meta-nonce'] ) && wp_verify_nonce( $_POST['mt-meta-nonce'], 'mt-meta-nonce' ) ? true : false;
+		if ( ! $email_sent || $resend || ( 'Pending' === $last_status && 'Completed' === $paid ) ) {
 			$details['email'] = get_post_meta( $id, '_email', true );
 			$details['name']  = get_the_title( $id );
 			$details['id']    = $id;
@@ -58,8 +58,6 @@ function mt_generate_notifications( $id ) {
 			mt_send_notifications( $paid, $details, $status, $resend );
 		}
 	}
-
-	return;
 }
 
 add_filter( 'mt_format_array', 'mt_format_array', 10, 5 );
@@ -295,7 +293,7 @@ function mt_format_tickets( $tickets, $type = 'text', $payment_id = false, $cont
 	$i        = 1;
 	$test_use = false;
 	if ( is_admin() && ( current_user_can( 'mt-verify-ticket' ) || current_user_can( 'manage_options' ) ) ) {
-		if ( isset( $_GET['ticket-action'] ) && isset( $_GET['ticket'] ) ) {
+		if ( isset( $_GET['_wpnonce'] ) && wp_verify_nonce( $_GET['_wpnonce'], 'mt_ticket_action' ) && isset( $_GET['ticket-action'] ) && isset( $_GET['ticket'] ) ) {
 			$ticket_id = sanitize_text_field( $_GET['ticket'] );
 			if ( 'checkin' === $_GET['ticket-action'] ) {
 				add_post_meta( $payment_id, '_tickets_used', $ticket_id );
@@ -322,8 +320,8 @@ function mt_format_tickets( $tickets, $type = 'text', $payment_id = false, $cont
 					),
 					admin_url( 'post.php' )
 				);
-				$checkin = add_query_arg( 'ticket-action', 'checkin', $action );
-				$undo    = add_query_arg( 'ticket-action', 'undo', $action );
+				$checkin = wp_nonce_url( add_query_arg( 'ticket-action', 'checkin', $action ), 'mt_ticket_action' );
+				$undo    = wp_nonce_url( add_query_arg( 'ticket-action', 'undo', $action ), 'mt_ticket_action' );
 				if ( 'admin' === $context ) {
 					$show = ( $is_used ) ? " <span class='dashicons dashicons-yes' aria-hidden='true'></span><a href='" . esc_url( $undo ) . "'>" . __( 'Checked in', 'my-tickets' ) . '</a> ' : " <span class='dashicons dashicons-edit' aria-hidden='true'></span><a href='" . esc_url( $checkin ) . "'>" . __( 'Check-in', 'my-tickets' ) . '</a>';
 					$show = '<div>' . $show . '</div>';
@@ -849,9 +847,7 @@ function mt_draw_template( $data, $template ) {
 			return '';
 		}
 		foreach ( $data as $key => $value ) {
-			if ( is_object( $value ) && ! empty( $value ) ) {
-				// non-templatable values are ignored.
-			} else {
+			if ( ! is_object( $value ) ) {
 				if ( false !== strpos( $template, '{' . $key ) ) {
 					if ( false !== strpos( $template, '{' . $key . ' ' ) ) { // only do preg_match if appropriate.
 						preg_match_all( '/{' . $key . '\b(?>\s+(?:before="([^"]*)"|after="([^"]*)"|format="([^"]*)")|[^\s]+|\s+){0,2}}/', $template, $matches, PREG_PATTERN_ORDER );

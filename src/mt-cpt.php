@@ -721,11 +721,7 @@ add_action( 'save_post', 'mt_post_meta', 10 );
  */
 function mt_post_meta( $id ) {
 	$fields = mt_default_fields();
-	if ( isset( $_POST['mt-meta-nonce'] ) ) {
-		$nonce = $_POST['mt-meta-nonce'];
-		if ( ! wp_verify_nonce( $nonce, 'mt-meta-nonce' ) ) {
-			wp_die( 'My Tickets: Invalid meta nonce' );
-		}
+	if ( isset( $_POST['mt-meta-nonce'] ) && wp_verify_nonce( $_POST['mt-meta-nonce'], 'mt-meta-nonce' ) ) {
 		if ( isset( $_POST['_inline_edit'] ) ) {
 			return;
 		}

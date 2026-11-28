@@ -132,51 +132,51 @@ function mt_payment_settings() {
 										?>
 									</p>
 									<p>
-										<label for="mt_dec_point"><?php _e( 'Decimal point', 'my-tickets' ); ?></label><br />
+										<label for="mt_dec_point"><?php esc_html_e( 'Decimal point', 'my-tickets' ); ?></label><br />
 										<input type="text" name="mt_dec_point" id="mt_dec_point" size="3" value="<?php echo stripslashes( esc_attr( $options['mt_dec_point'] ) ); ?>"/>
 									</p>
 									<p>
-										<label for="mt_thousands_sep"><?php _e( 'Separator', 'my-tickets' ); ?></label><br />
+										<label for="mt_thousands_sep"><?php esc_html_e( 'Separator', 'my-tickets' ); ?></label><br />
 										<input type="text" name="mt_thousands_sep" id="mt_thousands_sep" size="3" value="<?php echo stripslashes( esc_attr( $options['mt_thousands_sep'] ) ); ?>"/>
 									</p>
 									<p>
-										<label for="mt_symbol_first"><?php _e( 'Symbol Order', 'my-tickets' ); ?></label>
+										<label for="mt_symbol_first"><?php esc_html_e( 'Symbol Order', 'my-tickets' ); ?></label>
 										<select name="symbol_order" id="mt_symbol_first">
-											<option value="symbol-first" <?php selected( $options['symbol_order'], 'symbol-first' ); ?>><?php _e( 'Symbol first, number last', 'my-tickets' ); ?></option>
-											<option value="symbol-last" <?php selected( $options['symbol_order'], 'symbol-last' ); ?>><?php _e( 'Number first, symbol last', 'my-tickets' ); ?></option>
+											<option value="symbol-first" <?php selected( $options['symbol_order'], 'symbol-first' ); ?>><?php esc_html_e( 'Symbol first, number last', 'my-tickets' ); ?></option>
+											<option value="symbol-last" <?php selected( $options['symbol_order'], 'symbol-last' ); ?>><?php esc_html_e( 'Number first, symbol last', 'my-tickets' ); ?></option>
 										</select>
 									</p>
 								</div>
 								<p>
-									<label for="mt_members_discount"><?php _e( 'Member discount (%)', 'my-tickets' ); ?></label>
+									<label for="mt_members_discount"><?php esc_html_e( 'Member discount (%)', 'my-tickets' ); ?></label>
 									<input type="number" name="mt_members_discount" id="mt_members_discount" size="3" min='0' max='100' value="<?php echo stripslashes( esc_attr( $options['mt_members_discount'] ) ); ?>"/>
 								</p>
 								<p>
 									<input type="checkbox" name="mt_phone" id="mt_phone" value="on" <?php echo checked( $options['mt_phone'], 'on' ); ?> />
-									<label for="mt_phone"><?php _e( 'Require phone number on purchases', 'my-tickets' ); ?></label>
+									<label for="mt_phone"><?php esc_html_e( 'Require phone number on purchases', 'my-tickets' ); ?></label>
 								</p>
 								<p>
 									<input type="checkbox" name="mt_vat" id="mt_vat" value="on" <?php echo checked( $options['mt_vat'], 'on' ); ?> />
-									<label for="mt_vat"><?php _e( 'Collect VAT Number', 'my-tickets' ); ?></label>
+									<label for="mt_vat"><?php esc_html_e( 'Collect VAT Number', 'my-tickets' ); ?></label>
 								</p>
 								<p>
 									<input type="checkbox" name="mt_redirect" id="mt_redirect" value="on" <?php echo checked( $options['mt_redirect'], '1' ); ?> />
-									<label for="mt_redirect"><?php _e( 'Redirect to cart when tickets added', 'my-tickets' ); ?></label>
+									<label for="mt_redirect"><?php esc_html_e( 'Redirect to cart when tickets added', 'my-tickets' ); ?></label>
 								</p>
 								<p>
-									<label for="mt_expiration"><?php _e( 'Cart Expiration Window', 'my-tickets' ); ?></label>
+									<label for="mt_expiration"><?php esc_html_e( 'Cart Expiration Window', 'my-tickets' ); ?></label>
 									<select name="mt_expiration" id="mt_expiration" aria-describedby="mt_expiration_info">
-										<option value=""><?php _e( 'Default (1 week)', 'my-tickets' ); ?></option>
-										<option value="600"<?php selected( 600, $options['mt_expiration'] ); ?>><?php _e( '10 minutes', 'my-tickets' ); ?></option>
-										<option value="3600"<?php selected( 3600, $options['mt_expiration'] ); ?>><?php _e( '1 hour', 'my-tickets' ); ?></option>
-										<option value="<?php echo ( 3 * HOUR_IN_SECONDS ); ?>"<?php selected( ( 3 * HOUR_IN_SECONDS ), $options['mt_expiration'] ); ?>><?php _e( '3 hours', 'my-tickets' ); ?></option>
-										<option value="<?php echo ( 12 * HOUR_IN_SECONDS ); ?>"<?php selected( ( 12 * HOUR_IN_SECONDS ), $options['mt_expiration'] ); ?>><?php _e( '12 hours', 'my-tickets' ); ?></option>
-										<option value="<?php echo ( DAY_IN_SECONDS ); ?>"<?php selected( ( DAY_IN_SECONDS ), $options['mt_expiration'] ); ?>><?php _e( '1 day', 'my-tickets' ); ?></option>
-										<option value="<?php echo ( 3 * DAY_IN_SECONDS ); ?>"<?php selected( ( 3 * DAY_IN_SECONDS ), $options['mt_expiration'] ); ?>><?php _e( '3 days', 'my-tickets' ); ?></option>
-										<option value="<?php echo ( 14 * DAY_IN_SECONDS ); ?>"<?php selected( ( 14 * DAY_IN_SECONDS ), $options['mt_expiration'] ); ?>><?php _e( '2 weeks', 'my-tickets' ); ?></option>
-										<option value="<?php echo ( 30 * DAY_IN_SECONDS ); ?>"<?php selected( ( 30 * DAY_IN_SECONDS ), $options['mt_expiration'] ); ?>><?php _e( '1 month', 'my-tickets' ); ?></option>
+										<option value=""><?php esc_html_e( 'Default (1 week)', 'my-tickets' ); ?></option>
+										<option value="600"<?php selected( 600, $options['mt_expiration'] ); ?>><?php esc_html_e( '10 minutes', 'my-tickets' ); ?></option>
+										<option value="3600"<?php selected( 3600, $options['mt_expiration'] ); ?>><?php esc_html_e( '1 hour', 'my-tickets' ); ?></option>
+										<option value="<?php echo ( 3 * HOUR_IN_SECONDS ); ?>"<?php selected( ( 3 * HOUR_IN_SECONDS ), $options['mt_expiration'] ); ?>><?php esc_html_e( '3 hours', 'my-tickets' ); ?></option>
+										<option value="<?php echo ( 12 * HOUR_IN_SECONDS ); ?>"<?php selected( ( 12 * HOUR_IN_SECONDS ), $options['mt_expiration'] ); ?>><?php esc_html_e( '12 hours', 'my-tickets' ); ?></option>
+										<option value="<?php echo ( DAY_IN_SECONDS ); ?>"<?php selected( ( DAY_IN_SECONDS ), $options['mt_expiration'] ); ?>><?php esc_html_e( '1 day', 'my-tickets' ); ?></option>
+										<option value="<?php echo ( 3 * DAY_IN_SECONDS ); ?>"<?php selected( ( 3 * DAY_IN_SECONDS ), $options['mt_expiration'] ); ?>><?php esc_html_e( '3 days', 'my-tickets' ); ?></option>
+										<option value="<?php echo ( 14 * DAY_IN_SECONDS ); ?>"<?php selected( ( 14 * DAY_IN_SECONDS ), $options['mt_expiration'] ); ?>><?php esc_html_e( '2 weeks', 'my-tickets' ); ?></option>
+										<option value="<?php echo ( 30 * DAY_IN_SECONDS ); ?>"<?php selected( ( 30 * DAY_IN_SECONDS ), $options['mt_expiration'] ); ?>><?php esc_html_e( '1 month', 'my-tickets' ); ?></option>
 									</select><br />
-									<span class="aria-description" id="mt_expiration_info"><?php _e( 'How long tickets will remain in a shopping cart.', 'my-tickets' ); ?></span>
+									<span class="aria-description" id="mt_expiration_info"><?php esc_html_e( 'How long tickets will remain in a shopping cart.', 'my-tickets' ); ?></span>
 								</p>
 								<?php
 								/**
@@ -189,21 +189,22 @@ function mt_payment_settings() {
 								 *
 								 * @return string
 								 */
-								echo apply_filters( 'mt_payment_settings_fields', '', $options );
+								$fields = apply_filters( 'mt_payment_settings_fields', '', $options );
+								echo wp_kses( $fields, mt_kses_elements() );
 								?>
 							</div>
 						</div>
 					</div>
 					<div class="ui-sortable meta-box-sortables">
 						<div class="postbox">
-							<h2 class="hndle"><?php _e( 'Required Pages', 'my-tickets' ); ?></h2>
+							<h2 class="hndle"><?php esc_html_e( 'Required Pages', 'my-tickets' ); ?></h2>
 
 							<div class="inside">
 								<p>
 									<?php esc_html_e( 'These WordPress pages are used to render customer tickets, receipts, and the shopping cart.', 'my-tickets' ); ?>
 								</p>
 								<fieldset id="mt-required">
-									<legend><?php _e( 'My Tickets Payment and Ticket Handling Pages', 'my-tickets' ); ?></legend>
+									<legend><?php esc_html_e( 'My Tickets Payment and Ticket Handling Pages', 'my-tickets' ); ?></legend>
 									<?php
 									// Translators: Current purchase page, 2: post status.
 									$current_purchase_page = ( is_numeric( $options['mt_purchase_page'] ) ) ? sprintf( __( 'Currently: %1$s (%2$s)', 'my-tickets' ), "<a href='" . get_the_permalink( $options['mt_purchase_page'] ) . "'>" . get_the_title( $options['mt_purchase_page'] ) . '</a>', get_post_status( $options['mt_purchase_page'] ) ) : __( 'Not defined', 'my-tickets' );
@@ -213,25 +214,25 @@ function mt_payment_settings() {
 									$current_tickets_page = ( is_numeric( $options['mt_tickets_page'] ) ) ? sprintf( __( 'Currently: %1$s (%2$s)', 'my-tickets' ), "<a href='" . get_the_permalink( $options['mt_tickets_page'] ) . "'>" . get_the_title( $options['mt_tickets_page'] ) . '</a>', get_post_status( $options['mt_tickets_page'] ) ) : __( 'Not defined', 'my-tickets' );
 									?>
 									<p>
-										<input type="search" aria-describedby="mt_purchase_page_new" size='9' class='suggest' id="mt_purchase_page" name="mt_purchase_page" value="<?php echo stripslashes( esc_attr( $options['mt_purchase_page'] ) ); ?>" required aria-required="true" />
+										<input type="search" aria-describedby="mt_purchase_page_new" size='9' class='suggest' id="mt_purchase_page" name="mt_purchase_page" value="<?php echo esc_attr( $options['mt_purchase_page'] ); ?>" required aria-required="true" />
 										<label for="mt_purchase_page">
-											<?php _e( 'Shopping cart', 'my-tickets' ); ?><br />
+											<?php esc_html_e( 'Shopping cart', 'my-tickets' ); ?><br />
 											<em class='current'><?php echo wp_kses_post( $current_purchase_page ); ?></em>
 										</label>
 										<span class='new' aria-live="assertive" id="mt_purchase_page_new"></span>
 									</p>
 									<p>
-										<input type="search" aria-describedby="mt_receipt_page_new"  size='9' class='suggest' id="mt_receipt_page" name="mt_receipt_page" value="<?php echo stripslashes( esc_attr( $options['mt_receipt_page'] ) ); ?>" required aria-required="true"/>
+										<input type="search" aria-describedby="mt_receipt_page_new"  size='9' class='suggest' id="mt_receipt_page" name="mt_receipt_page" value="<?php echo esc_attr( $options['mt_receipt_page'] ); ?>" required aria-required="true"/>
 										<label for="mt_receipt_page">
-											<?php _e( 'Receipt page', 'my-tickets' ); ?><br />
+											<?php esc_html_e( 'Receipt page', 'my-tickets' ); ?><br />
 											<em class='current'><?php echo wp_kses_post( $current_receipt_page ); ?></em>
 										</label>
 										<span class='new' aria-live="assertive" id="mt_receipt_page"></span>
 									</p>
 									<p>
-										<input type="search" aria-describedby="mt_tickets_page_new" size='9' class='suggest' id="mt_tickets_page" name="mt_tickets_page" value="<?php echo stripslashes( esc_attr( $options['mt_tickets_page'] ) ); ?>" required aria-required="true"/>
+										<input type="search" aria-describedby="mt_tickets_page_new" size='9' class='suggest' id="mt_tickets_page" name="mt_tickets_page" value="<?php echo esc_attr( $options['mt_tickets_page'] ); ?>" required aria-required="true"/>
 										<label for="mt_tickets_page">
-											<?php _e( 'Tickets page', 'my-tickets' ); ?><br />
+											<?php esc_html_e( 'Tickets page', 'my-tickets' ); ?><br />
 											<em class='current'><?php echo wp_kses_post( $current_tickets_page ); ?></em>
 										</label>
 										<span class='new' aria-live="assertive" id="mt_tickets_page_new"></span>
@@ -240,7 +241,7 @@ function mt_payment_settings() {
 							</div>
 						</div>
 					</div>
-					<p class="mt-save-settings"><input type="submit" name="mt-payment-settings" class="button-primary" value="<?php _e( 'Save Payment Settings', 'my-tickets' ); ?>"/></p>
+					<p class="mt-save-settings"><input type="submit" name="mt-payment-settings" class="button-primary" value="<?php esc_html_e( 'Save Payment Settings', 'my-tickets' ); ?>"/></p>
 				</form>
 			</div>
 		</div>
