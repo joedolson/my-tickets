@@ -493,7 +493,7 @@ function mt_choose_report_by_date() {
 	$start  = ( isset( $_GET['mt_start'] ) ) ? sanitize_text_field( $_GET['mt_start'] ) : mt_date( 'Y-m-d', strtotime( '-1 month' ) );
 	$end    = ( isset( $_GET['mt_end'] ) ) ? sanitize_text_field( $_GET['mt_end'] ) : mt_date( 'Y-m-d' );
 	// phpcs:enable WordPress.Security.NonceVerification.Recommended
-	$form  = "
+	$form = "
 			<div class='report-by-date'>
 				<h3>" . __( 'Sales Report by Date', 'my-tickets' ) . "</h3>
 				<form method='GET' action='" . admin_url( 'admin.php?page=mt-reports' ) . "'>
@@ -532,12 +532,12 @@ function mt_email_purchasers() {
 	$event_id = ( isset( $_GET['event_id'] ) ) ? (int) $_GET['event_id'] : false; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	$body     = '';
 	$subject  = '';
-	if ( isset( $_POST['mt-email-nonce'] ) ) {
-		$body     = ( isset( $_POST['mt_body'] ) ) ? wp_kses_post( wp_unslash( $_POST['mt_body'] ) ) : '';
-		$body     = ( '' !== $body ) ? mt_kses_replacement( $body, $_POST['mt_body'] ) : '';
-		$subject  = ( isset( $_POST['mt_subject'] ) ) ? sanitize_text_field( wp_unslash( $_POST['mt_subject'] ) ) : '';
+	if ( isset( $_POST['mt-email-nonce'] ) && wp_verify_nonce( $_POST['mt-email-nonce'], 'mt-email-purchasers' ) ) {
+		$body    = ( isset( $_POST['mt_body'] ) ) ? wp_kses_post( wp_unslash( $_POST['mt_body'] ) ) : '';
+		$body    = ( '' !== $body ) ? mt_kses_replacement( $body, $_POST['mt_body'] ) : '';
+		$subject = ( isset( $_POST['mt_subject'] ) ) ? sanitize_text_field( wp_unslash( $_POST['mt_subject'] ) ) : '';
 	}
-	$email    = get_post_meta( $event_id, '_mass_email', false );
+	$email = get_post_meta( $event_id, '_mass_email', false );
 	if ( ! empty( $email ) ) {
 		if ( isset( $_GET['message'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			$strip = intval( $_GET['message'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
