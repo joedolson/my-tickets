@@ -30,6 +30,7 @@ function mt_show_debug_data() {
 	if ( is_array( $debug_log ) ) {
 		foreach ( $debug_log as $key => $entry ) {
 			$datetime = get_option( 'date_format' ) . ' @ ' . get_option( 'time_format' );
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
 			$records .= "<li><button type='button' class='toggle-debug button-secondary' aria-expanded='false'><strong>" . $entry['subject'] . ' / ' . date_i18n( $datetime, $entry['timestamp'] ) . "</strong></button><pre class='mt-debug-details'>" . print_r( $entry['data'], 1 ) . '</pre></li>';
 		}
 	}

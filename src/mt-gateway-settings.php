@@ -21,11 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return string
  */
 function mt_update_gateway_settings( $post ) {
-	if ( isset( $post['mt-payment-settings'] ) ) {
-		$nonce = sanitize_text_field( $post['_wpnonce'] );
-		if ( ! wp_verify_nonce( $nonce, 'my-tickets' ) ) {
-			return '';
-		}
+	if ( isset( $post['mt-payment-settings'] ) && isset( $post['_wpnonce'] ) && wp_verify_nonce( $post['_wpnonce'], 'my-tickets' ) ) {
 		$mt_ssl             = ( isset( $post['mt_ssl'] ) ) ? 'true' : 'false';
 		$mt_use_sandbox     = ( isset( $post['mt_use_sandbox'] ) ) ? 'true' : 'false';
 		$mt_default_gateway = ( isset( $post['mt_default_gateway'] ) ) ? $post['mt_default_gateway'] : 'offline';
@@ -88,11 +84,16 @@ function mt_gateway_settings() {
 	$alert        = '';
 	$testing_mode = ( 'true' === $options['mt_use_sandbox'] ) ? true : false;
 	if ( $testing_mode ) {
-		$alert = "<div class='notice updated'><p>" . __( 'Currently in testing mode. Use sandbox accounts when testing payment gateways.', 'my-tickets' ) . '</p></div>';
+		$alert = wp_get_admin_notice(
+			__( 'Currently in testing mode. Use sandbox accounts when testing payment gateways.', 'my-tickets' ),
+			array(
+				'type' => 'notice',
+			)
+		);
 	}
 	?>
 	<div class="wrap my-tickets" id="mt_gateway_settings">
-		<h1><?php _e( 'Payment Gateway Settings', 'my-tickets' ); ?></h1>
+		<h1><?php esc_html_e( 'Payment Gateway Settings', 'my-tickets' ); ?></h1>
 		<?php echo wp_kses_post( $response ); ?>
 		<?php echo wp_kses_post( $alert ); ?>
 		<div class="postbox-container jcd-wide">
@@ -102,7 +103,7 @@ function mt_gateway_settings() {
 					</div>
 					<div class="ui-sortable meta-box-sortables">
 						<div class="postbox">
-							<h2 class="hndle"><?php _e( 'Payment Gateways', 'my-tickets' ); ?></h2>
+							<h2 class="hndle"><?php esc_html_e( 'Payment Gateways', 'my-tickets' ); ?></h2>
 
 							<div class="inside">
 								<?php
@@ -142,16 +143,16 @@ function mt_gateway_settings() {
 												$checked = ( 'checkbox' === $input_type && ( isset( $options['mt_gateways'][ $gateway ][ $key ] ) && $options['mt_gateways'][ $gateway ][ $key ] === $label['value'] ) ) ? 'checked="checked"' : '';
 												if ( 'checkbox' === $input_type ) {
 													// Checkboxes with empty values will stay unchecked on save.
-													$pg_settings .= "<li class='$input_type'><div><input type='$input_type' name='mt_gateways[$gateway][$key]' id='mt_$gateway-$key' size='60' value='" . stripslashes( esc_attr( $value ) ) . "' $checked $describedby /> <label for='mt_$gateway-$key'>$text_label</label></div>$describing</li>";
+													$pg_settings .= "<li class='$input_type'><div><input type='$input_type' name='mt_gateways[$gateway][$key]' id='mt_$gateway-$key' size='60' value='" . esc_attr( wp_unslash( $value ) ) . "' $checked $describedby /> <label for='mt_$gateway-$key'>$text_label</label></div>$describing</li>";
 												} elseif ( 'textarea' === $input_type ) {
-													$pg_settings .= "<li class='$input_type'><div><label for='mt_$gateway-$key'>$text_label</label> <textarea cols='60' rows='4' class='widefat' name='mt_gateways[$gateway][$key]' id='mt_$gateway-$key' size='60' $describedby >" . stripslashes( esc_textarea( $value ) ) . "</textarea></div>$describing</li>";
+													$pg_settings .= "<li class='$input_type'><div><label for='mt_$gateway-$key'>$text_label</label> <textarea cols='60' rows='4' class='widefat' name='mt_gateways[$gateway][$key]' id='mt_$gateway-$key' size='60' $describedby >" . esc_textarea( wp_unslash( $value ) ) . "</textarea></div>$describing</li>";
 												} else {
-													$pg_settings .= "<li class='$input_type'><div><label for='mt_$gateway-$key'>$text_label</label> <input class='widefat' type='$input_type' name='mt_gateways[$gateway][$key]' id='mt_$gateway-$key' size='60' value='" . stripslashes( esc_attr( $value ) ) . "' $describedby /></div>$describing</li>";
+													$pg_settings .= "<li class='$input_type'><div><label for='mt_$gateway-$key'>$text_label</label> <input class='widefat' type='$input_type' name='mt_gateways[$gateway][$key]' id='mt_$gateway-$key' size='60' value='" . esc_attr( wp_unslash( $value ) ) . "' $describedby /></div>$describing</li>";
 												}
 											} else {
 												$value        = ( ! empty( $options['mt_gateways'][ $gateway ][ $key ] ) ) ? $options['mt_gateways'][ $gateway ][ $key ] : '';
 												$input_type   = ( str_contains( $key, '_secret' ) || str_contains( $key, 'key' ) && '' !== trim( $value ) ) ? 'password' : 'text';
-												$pg_settings .= "<li class='textfield'><div><label for='mt_$gateway-$key'>$label</label> <input type='$input_type' name='mt_gateways[$gateway][$key]' id='mt_$gateway-$key' size='60' value='" . stripslashes( esc_attr( $value ) ) . "' /></div></li>";
+												$pg_settings .= "<li class='textfield'><div><label for='mt_$gateway-$key'>" . esc_html( $label ) . "</label> <input type='$input_type' name='mt_gateways[$gateway][$key]' id='mt_$gateway-$key' size='60' value='" . esc_attr( wp_unslash( $value ) ) . "' /></div></li>";
 											}
 										}
 									}
