@@ -243,8 +243,8 @@ function mt_handle_custom_field( $saved, $submit ) {
 /**
  * Display saved data in shopping cart and add hidden input field to pass into payment creation.
  *
- * @param string   $content Shopping cart html.
- * @param int      $event_id Event ID.
+ * @param string $content Shopping cart html.
+ * @param int    $event_id Event ID.
  *
  * @return string
  */

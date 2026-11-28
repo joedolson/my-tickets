@@ -1246,7 +1246,7 @@ function mt_save_profile() {
 	// Verify nonce before saving capabilities.
 	if ( isset( $_POST['mt_user_profile_nonce'] ) && wp_verify_nonce( $_POST['mt_user_profile_nonce'], 'mt_user_profile' ) ) {
 		$edit_id = ( isset( $_POST['user_id'] ) ) ? (int) $_POST['user_id'] : $user_ID; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$user = get_user_by( 'id', $edit_id );
+		$user    = get_user_by( 'id', $edit_id );
 		if ( isset( $_POST['mt_capabilities'] ) && current_user_can( 'manage_options' ) ) {
 			$caps = array(
 				'mt-verify-ticket',
