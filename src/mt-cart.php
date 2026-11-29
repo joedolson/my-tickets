@@ -45,6 +45,14 @@ function mt_handle_response_message() {
 	}
 }
 
+/**
+ * Register short cart widget.
+ */
+function mt_register_widgets() {
+	register_widget( 'Mt_Short_Cart_Widget' );
+}
+add_action( 'widgets_init', 'mt_register_widgets' );
+
 add_filter( 'mt_content_before_cart', 'mt_response_messages' );
 /**
  * Display response messages from cart on purchase page.

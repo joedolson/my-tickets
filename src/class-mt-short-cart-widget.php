@@ -14,14 +14,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 } // Exit if accessed directly.
 
 /**
- * Register short cart widget.
- */
-function mt_register_widgets() {
-	register_widget( 'Mt_Short_Cart_Widget' );
-}
-add_action( 'widgets_init', 'mt_register_widgets' );
-
-/**
  * My Tickets Short Cart widget class
  *
  * @category  Widgets
@@ -69,8 +61,8 @@ class Mt_Short_Cart_Widget extends WP_Widget {
 		$title = isset( $instance['title'] ) ? esc_attr( $instance['title'] ) : '';
 		?>
 		<p>
-			<label for="<?php echo $this->get_field_id( 'title' ); ?>"><?php _e( 'Title', 'my-tickets' ); ?>:</label><br />
-			<input class="widefat" type="text" id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name( 'title' ); ?>" value="<?php echo $title; ?>"/>
+			<label for="<?php echo esc_attr( $this->get_field_id( 'title' ) ); ?>"><?php esc_html_e( 'Title', 'my-tickets' ); ?>:</label><br />
+			<input class="widefat" type="text" id="<?php echo esc_attr( $this->get_field_id( 'title' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'title' ) ); ?>" value="<?php echo esc_attr( wp_unslash( $title ) ); ?>"/>
 		</p>
 		<?php
 	}
