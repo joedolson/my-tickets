@@ -35,23 +35,6 @@ function mt_offline_shipping_fields( $form, $gateway ) {
 	return $form;
 }
 
-add_filter( 'mt_format_transaction', 'mt_format_offline_transaction', 10, 2 );
-/**
- * Optional filter to modify return from PayPal.
- *
- * @param array  $transaction Transaction data.
- * @param string $gateway Selected gateway.
- *
- * @return array
- */
-function mt_format_offline_transaction( $transaction, $gateway ) {
-	if ( 'offline' === $gateway ) {
-		// alter return value if desired.
-	}
-
-	return $transaction;
-}
-
 add_filter( 'mt_setup_gateways', 'mt_setup_offline', 10, 1 );
 /**
  * Setup Offline settings fields.
@@ -93,6 +76,7 @@ function mt_gateway_offline( $form, $gateway, $args ) {
 		$total          = $args['total'] + $handling;
 		$shipping_price = ( 'postal' === $args['method'] ) ? number_format( $options['mt_shipping'], 2 ) : 0;
 		$currency       = $options['mt_currency'];
+		$nonce_field    = wp_nonce_field( 'mt_offline_payment', 'mt_offline_nonce', true, false );
 		// Translators: Site name.
 		$purchase = sprintf( __( '%s Order', 'my-tickets' ), get_option( 'blogname' ) );
 		$form     = "
@@ -102,7 +86,7 @@ function mt_gateway_offline( $form, $gateway, $args ) {
 		<input type='hidden' name='mt_amount' value='" . esc_attr( $total ) . "' />
 		<input type='hidden' name='mt_shipping' value='" . esc_attr( $shipping_price ) . "' />
 		<input type='hidden' name='mt_currency' value='" . esc_attr( $currency ) . "' />
-		<input type='hidden' name='mt_gateway_offline' value='true' />";
+		<input type='hidden' name='mt_gateway_offline' value='true' />" . $nonce_field;
 		$form    .= mt_render_field( 'address', 'offline' );
 		$form    .= "<input type='submit' name='submit' class='button' value='" . esc_attr( apply_filters( 'mt_gateway_button_text', __( 'Complete Reservation', 'my-tickets' ), $gateway ) ) . "' />";
 		$form    .= apply_filters( 'mt_offline_form', '', $gateway, $args );
@@ -117,7 +101,7 @@ add_action( 'wp_loaded', 'mt_offline_processor' );
  *  Process posted data from Offline payment.
  */
 function mt_offline_processor() {
-	if ( isset( $_POST['mt_gateway_offline'] ) && 'true' === $_POST['mt_gateway_offline'] ) {
+	if ( isset( $_POST['mt_gateway_offline'] ) && 'true' === $_POST['mt_gateway_offline'] && isset( $_POST['mt_offline_nonce'] ) && wp_verify_nonce( $_POST['mt_offline_nonce'], 'mt_offline_payment' ) ) {
 		$options       = mt_get_settings();
 		$response      = 'VERIFIED';
 		$response_code = 200;
@@ -175,6 +159,4 @@ function mt_offline_processor() {
 		wp_safe_redirect( $redirect );
 		exit;
 	}
-
-	return;
 }
