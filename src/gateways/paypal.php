@@ -20,6 +20,7 @@ add_action( 'mt_receive_ipn', 'mt_paypal_ipn' );
  * @return null
  */
 function mt_paypal_ipn() {
+	// phpcs:disable WordPress.Security.NonceVerification -- IPN requests cannot include a nonce for verification.
 	if ( isset( $_REQUEST['mt_paypal_ipn'] ) && 'true' === $_REQUEST['mt_paypal_ipn'] ) {
 		if ( isset( $_POST['payment_status'] ) ) {
 			$options  = mt_get_settings();
@@ -28,7 +29,7 @@ function mt_paypal_ipn() {
 
 			$req = 'cmd=_notify-validate';
 			foreach ( $_POST as $key => $value ) {
-				$req .= "&$key=" . urlencode( stripslashes( $value ) ); // These values are sent back to PayPal for verification. Must match original values sent.
+				$req .= "&$key=" . rawurlencode( stripslashes( $value ) ); // These values are sent back to PayPal for verification. Must match original values sent.
 			}
 
 			$args   = wp_parse_args( $req, array() );
@@ -58,12 +59,6 @@ function mt_paypal_ipn() {
 			$parent           = isset( $_POST['parent_txn_id'] ) ? sanitize_text_field( $_POST['parent_txn_id'] ) : '';
 			$ipn              = wp_remote_post( $url, $params );
 
-			if ( is_wp_error( $ipn ) ) {
-				// send an email notification about this error.
-				wp_mail( $options['mt_to'], __( 'My Tickets could not contact PayPal', 'my-tickets' ), print_r( $ipn, 1 ) );
-				status_header( 503 );
-				die;
-			}
 			$response      = $ipn['body'];
 			$response_code = $ipn['response']['code'];
 
@@ -153,8 +148,7 @@ function mt_paypal_ipn() {
 			die;
 		}
 	}
-
-	return;
+	// phpcs:enable WordPress.Security.NonceVerification
 }
 
 add_action( 'http_api_curl', 'mt_paypal_http_api_curl' );
@@ -164,6 +158,7 @@ add_action( 'http_api_curl', 'mt_paypal_http_api_curl' );
  * @param object $handle cURL object.
  */
 function mt_paypal_http_api_curl( $handle ) {
+	// phpcs:ignore WordPress.WP.AlternativeFunctions.curl_setopt
 	curl_setopt( $handle, CURLOPT_SSLVERSION, 6 );
 }
 
@@ -192,23 +187,6 @@ function mt_paypal_shipping_fields( $form, $gateway ) {
 	}
 
 	return $form;
-}
-
-add_filter( 'mt_format_transaction', 'mt_paypal_transaction', 10, 2 );
-/**
- * Optional filter to modify return from PayPal.
- *
- * @param array  $transaction Transaction data.
- * @param string $gateway Selected gateway.
- *
- * @return array
- */
-function mt_paypal_transaction( $transaction, $gateway ) {
-	if ( 'paypal' === $gateway ) {
-		// alter return value if desired.
-	}
-
-	return $transaction;
 }
 
 add_filter( 'mt_setup_gateways', 'mt_setup_paypal', 10, 1 );
