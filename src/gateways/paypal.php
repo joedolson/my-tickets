@@ -245,6 +245,7 @@ function mt_gateway_paypal( $form, $gateway, $args ) {
 			),
 			mt_get_cart_url()
 		);
+		$return_url = wp_nonce_url( $return_url, 'mt_payment_action', 'k' );
 		$form       = "
 		<form action='" . ( 'true' !== $use_sandbox ? 'https://www.paypal.com/cgi-bin/webscr' : 'https://www.sandbox.paypal.com/cgi-bin/webscr' ) . "' method='POST'>
 		<input type='hidden' name='cmd' value='_xclick' />

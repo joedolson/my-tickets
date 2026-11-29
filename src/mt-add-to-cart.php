@@ -237,9 +237,8 @@ function mt_add_to_cart_form( $content, $event = false, $view = '', $time = '', 
 		if ( is_array( $registration ) ) {
 			$pricing = $registration['prices'];
 			$nonce   = wp_nonce_field( 'mt-cart-nonce', '_wpnonce', true, false );
-			if ( isset( $_GET['mc_id'] ) ) {
-				$mc_id     = (int) $_GET['mc_id'];
-				$permalink = add_query_arg( 'mc_id', $mc_id, get_the_permalink() );
+			if ( function_exists( 'mc_is_single_event' ) && mc_is_single_event() ) {
+				$permalink = mc_get_permalink( mc_get_mc_id() );
 			} else {
 				// This permalink is to the current page, not to the event permalink.
 				$permalink = get_the_permalink();
@@ -363,7 +362,7 @@ function mt_add_to_cart_form( $content, $event = false, $view = '', $time = '', 
 		$output .= apply_filters( 'mt_ticket_sales_closed_content', '', $event_id, $registration );
 	}
 	$close_value = mt_get_ticket_close_value( $event_id );
-	if ( true === $sold_out && $tickets_sold > 0 || $tickets_remaining <= $close_value ) {
+	if ( ( true === $sold_out && $tickets_sold > 0 ) || ( $tickets_remaining <= $close_value ) ) {
 		if ( $tickets_remaining <= $close_value ) {
 			/**
 			 * Append additional content to the tickets only available at the box office notification.
@@ -1219,6 +1218,7 @@ add_action( 'init', 'mt_add_to_cart' );
  * @uses function mt_register_message.
  */
 function mt_add_to_cart() {
+	// phpcs:disable WordPress.Security.NonceVerification -- Add to Cart can come from manually created links, and can't require nonce.
 	if ( ! isset( $_REQUEST['mt_add_to_cart'] ) ) {
 		return;
 	} else {
@@ -1264,6 +1264,7 @@ function mt_add_to_cart() {
 	} else {
 		mt_register_message( 'add_to_cart', 'error' );
 	}
+	// phpcs:enable WordPress.Security.NonceVerification
 }
 
 /**
@@ -1362,6 +1363,7 @@ add_filter( 'the_content', 'mt_display_message' );
  * @return string
  */
 function mt_display_message( $content ) {
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing
 	if ( isset( $_POST['my-tickets'] ) && is_main_query() ) {
 		global $mt_message;
 

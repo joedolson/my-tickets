@@ -287,10 +287,26 @@ function mt_render_field( $field, $argument = false, $context = 'input' ) {
 		'code'    => '',
 	);
 	$confirm      = array();
-	$payment_id   = false;
-	if ( isset( $_GET['payment'] ) || mt_get_data( 'payment' ) ) {
-		$payment_id = ( isset( $_GET['payment'] ) ) ? (int) $_GET['payment'] : mt_get_data( 'payment' );
+	$payment_id   = mt_get_data( 'payment' );
+	// Get POST data.
+	$show_shipping = mt_always_collect_shipping();
+	$user_address  = ( is_user_logged_in() ) ? get_user_meta( $current_user->ID, '_mt_shipping_address', true ) : $defaults;
+	$user_fname    = ( is_user_logged_in() ) ? $current_user->user_firstname : '';
+	$user_lname    = ( is_user_logged_in() ) ? $current_user->user_lastname : '';
+	$user_email    = ( is_user_logged_in() ) ? $current_user->user_email : '';
+	$user_phone    = ( is_user_logged_in() ) ? get_user_meta( $current_user->ID, 'mt_phone', true ) : '';
+	$user_vat      = ( is_user_logged_in() ) ? get_user_meta( $current_user->ID, 'mt_vat', true ) : '';
+	if ( isset( $_POST['_wpnonce'] ) && wp_verify_nonce( $_POST['_wpnonce'], 'mt_cart_nonce' ) ) {
+		// Whether to show shipping address fields because they are required.
+		$show_shipping = ( isset( $_POST['ticketing_method'] ) && 'postal' === $_POST['ticketing_method'] ) || mt_always_collect_shipping();
+		$address       = ( isset( $_POST['mt_shipping']['address'] ) ) ? $_POST['mt_shipping']['address'] : (array) $user_address;
+		$fname         = ( isset( $_POST['mt_fname'] ) ) ? sanitize_text_field( wp_unslash( $_POST['mt_fname'] ) ) : $user_fname;
+		$lname         = ( isset( $_POST['mt_lname'] ) ) ? sanitize_text_field( wp_unslash( $_POST['mt_lname'] ) ) : $user_lname;
+		$email         = ( isset( $_POST['mt_email'] ) ) ? sanitize_text_field( wp_unslash( $_POST['mt_email'] ) ) : $user_email;
+		$phone         = ( isset( $_POST['mt_phone'] ) ) ? sanitize_text_field( wp_unslash( $_POST['mt_phone'] ) ) : $user_phone;
+		$vat           = ( isset( $_POST['mt_vat'] ) ) ? sanitize_text_field( wp_unslash( $_POST['mt_vat'] ) ) : $user_vat;
 	}
+
 	switch ( $field ) {
 		case 'address':
 			/**
@@ -301,8 +317,6 @@ function mt_render_field( $field, $argument = false, $context = 'input' ) {
 			 * @param bool $show Whether to show the shipping address fields despite other settings. Default false.
 			 */
 			$show_addresses = apply_filters( 'mt_show_shipping_address', false );
-			// Whether to show shipping address fields because they are required.
-			$show_shipping = ( isset( $_POST['ticketing_method'] ) && 'postal' === $_POST['ticketing_method'] ) || mt_always_collect_shipping();
 			/**
 			 * Filter the legend text for the shipping address fieldset.
 			 *
@@ -313,14 +327,12 @@ function mt_render_field( $field, $argument = false, $context = 'input' ) {
 			 */
 			$address_legend = apply_filters( 'mt_address_legend', __( 'Shipping Address', 'my-tickets' ), $show_shipping, $context );
 			if ( $show_addresses || $show_shipping ) {
-				$user_address = ( is_user_logged_in() ) ? get_user_meta( $current_user->ID, '_mt_shipping_address', true ) : $defaults;
 				if ( get_user_meta( $current_user->ID, '_mt_shipping_address', true ) ) {
 					$save_address_label = __( 'Update Address', 'my-tickets' );
 				} else {
 					$save_address_label = __( 'Save Address', 'my-tickets' );
 				}
 				$save_address = ( is_user_logged_in() ) ? '<p><button type="button" class="mt_save_shipping">' . $save_address_label . "<span class='mt-processing'><img src='" . admin_url( 'images/spinner-2x.gif' ) . "' alt='" . __( 'Working', 'my-tickets' ) . "' /></span></button></p>" : '';
-				$address      = ( isset( $_POST['mt_shipping']['address'] ) ) ? $_POST['mt_shipping']['address'] : (array) $user_address;
 				$address      = array_merge( $defaults, $address );
 
 				$required      = ( $show_shipping ) ? ' <span class="mt-required">' . __( '(required)', 'my-tickets' ) . '</span>' : '';
@@ -373,10 +385,6 @@ function mt_render_field( $field, $argument = false, $context = 'input' ) {
 			$output = apply_filters( 'mt_shipping_fields', $output, $argument );
 			break;
 		case 'name':
-			$user_fname = ( is_user_logged_in() ) ? $current_user->user_firstname : '';
-			$user_lname = ( is_user_logged_in() ) ? $current_user->user_lastname : '';
-			$fname      = ( isset( $_POST['mt_fname'] ) ) ? sanitize_text_field( wp_unslash( $_POST['mt_fname'] ) ) : $user_fname;
-			$lname      = ( isset( $_POST['mt_lname'] ) ) ? sanitize_text_field( wp_unslash( $_POST['mt_lname'] ) ) : $user_lname;
 			if ( $payment_id ) {
 				$fname = get_post_meta( $payment_id, '_first_name', true );
 				$lname = get_post_meta( $payment_id, '_last_name', true );
@@ -393,8 +401,6 @@ function mt_render_field( $field, $argument = false, $context = 'input' ) {
 			$output = '<div class="mt-names mt-field-row"><p><label for="mt_fname">' . __( 'First Name (required)', 'my-tickets' ) . '</label> <input type="text" name="mt_fname" id="mt_fname" value="' . esc_attr( stripslashes( $fname ) ) . '" autocomplete="given-name" required aria-required="true" /></p><p><label for="mt_lname">' . __( 'Last Name (required)', 'my-tickets' ) . '</label> <input type="text" name="mt_lname" id="mt_lname" value="' . esc_attr( stripslashes( $lname ) ) . '" autocomplete="family-name" required aria-required="true" /></p></div>';
 			break;
 		case 'email':
-			$user_email = ( is_user_logged_in() ) ? $current_user->user_email : '';
-			$email      = ( isset( $_POST['mt_email'] ) ) ? sanitize_text_field( wp_unslash( $_POST['mt_email'] ) ) : $user_email;
 			if ( $payment_id ) {
 				$email = get_post_meta( $payment_id, '_email', true );
 			}
@@ -406,8 +412,6 @@ function mt_render_field( $field, $argument = false, $context = 'input' ) {
 			$output = '<div class="mt-emails mt-field-row"><p><label for="mt_email">' . __( 'E-mail (required)', 'my-tickets' ) . '</label> <input type="email" name="mt_email" id="mt_email" value="' . esc_attr( stripslashes( $email ) ) . '" autocomplete="email" required aria-required="true"  /><span class="mt_email_check" aria-live="polite" id="mt_email_check"><span class="ok"><i class="dashicons dashicons-yes" aria-hidden="true"></i>' . __( 'Email address is valid', 'my-tickets' ) . '</span><span class="notemail"><i class="dashicons dashicons-no" aria-hidden="true"></i>' . __( 'Not a valid email address', 'my-tickets' ) . '</span></span></p></div>';
 			break;
 		case 'phone':
-			$user_phone = ( is_user_logged_in() ) ? get_user_meta( $current_user->ID, 'mt_phone', true ) : '';
-			$phone      = ( isset( $_POST['mt_phone'] ) ) ? sanitize_text_field( wp_unslash( $_POST['mt_phone'] ) ) : $user_phone;
 			if ( $payment_id ) {
 				$phone = get_post_meta( $payment_id, '_phone', true );
 			}
@@ -419,8 +423,6 @@ function mt_render_field( $field, $argument = false, $context = 'input' ) {
 			$output = '<div class="mt-phone mt-field-row"><p><label for="mt_phone">' . __( 'Phone (required)', 'my-tickets' ) . '</label> <input type="text" name="mt_phone" id="mt_phone" value="' . esc_attr( stripslashes( $phone ) ) . '" autocomplete="tel" required aria-required="true"  /></p></div>';
 			break;
 		case 'vat':
-			$user_vat = ( is_user_logged_in() ) ? get_user_meta( $current_user->ID, 'mt_vat', true ) : '';
-			$vat      = ( isset( $_POST['mt_vat'] ) ) ? sanitize_text_field( wp_unslash( $_POST['mt_vat'] ) ) : $user_vat;
 			if ( $payment_id ) {
 				$vat = get_post_meta( $payment_id, '_vat', true );
 			}

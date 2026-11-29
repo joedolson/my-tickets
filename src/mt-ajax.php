@@ -36,19 +36,16 @@ function mt_ajax_cart() {
 		// generate and submit cart data.
 		$saved   = mt_update_cart( $post );
 		$saved   = apply_filters( 'mt_update_cart_field_handler', $saved, $post );
-		$success = wp_json_encode(
-			array(
-				'success'  => 1,
-				'response' => __( 'Cart updated', 'my-tickets' ),
-			)
+		$success = array(
+			'success'  => 1,
+			'response' => __( 'Cart updated', 'my-tickets' ),
 		);
-		$failure = wp_json_encode(
-			array(
-				'success'  => 0,
-				'response' => __( 'Cart not updated', 'my-tickets' ),
-			)
+		$failure = array(
+			'success'  => 0,
+			'response' => __( 'Cart not updated', 'my-tickets' ),
 		);
-		echo ( $saved ) ? $success : $failure;
+		$result = ( $saved ) ? $success : $failure;
+		wp_send_json( $result );
 		die;
 	}
 }

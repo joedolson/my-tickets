@@ -18,28 +18,27 @@ function mt_handle_cart() {
 	if ( ! isset( $_POST['mt_submit'] ) ) {
 		return;
 	} else {
-		$nonce = $_POST['_wpnonce'];
-		if ( ! wp_verify_nonce( $nonce, 'mt_cart_nonce' ) ) {
-			die;
-		}
-		// add filter here to handle required custom fields in cart TODO.
-		$email_valid = ( isset( $_POST['mt_email'] ) ) ? is_email( $_POST['mt_email'] ) : false;
-		if ( ! $email_valid || ! isset( $_POST['mt_fname'] ) || '' === $_POST['mt_fname'] || ! isset( $_POST['mt_lname'] ) || '' === $_POST['mt_lname'] || ! isset( $_POST['mt_email'] ) || '' === $_POST['mt_email'] ) {
-			$url = add_query_arg( 'response_code', 'required-fields', get_permalink( $options['mt_purchase_page'] ) );
-			wp_safe_redirect( $url );
-			exit;
-		}
-		$post    = map_deep( $_POST, 'sanitize_text_field' );
-		$payment = mt_create_payment( $post );
-		if ( $payment ) {
-			// Handle custom fields added to cart form.
-			do_action( 'mt_handle_custom_cart_data', $payment, $post );
-			if ( ! ( mt_get_data( 'payment' ) ) ) {
-				mt_debug( print_r( $post, 1 ), 'Data passed from client at payment creation', $payment );
-				mt_save_data( $payment, 'payment' );
+		if ( isset( $_POST['_wpnonce'] ) && wp_verify_nonce( $_POST['_wpnonce'], 'mt_cart_nonce' ) ) {
+			// add filter here to handle required custom fields in cart TODO.
+			$email_valid = ( isset( $_POST['mt_email'] ) ) ? is_email( $_POST['mt_email'] ) : false;
+			if ( ! $email_valid || ! isset( $_POST['mt_fname'] ) || '' === $_POST['mt_fname'] || ! isset( $_POST['mt_lname'] ) || '' === $_POST['mt_lname'] || ! isset( $_POST['mt_email'] ) || '' === $_POST['mt_email'] ) {
+				$url = add_query_arg( 'response_code', 'required-fields', get_permalink( $options['mt_purchase_page'] ) );
+				wp_safe_redirect( $url );
+				exit;
 			}
-		} else {
-			mt_register_message( 'payment', 'error' );
+			$post    = map_deep( $_POST, 'sanitize_text_field' );
+			$payment = mt_create_payment( $post );
+			if ( $payment ) {
+				// Handle custom fields added to cart form.
+				do_action( 'mt_handle_custom_cart_data', $payment, $post );
+				if ( ! ( mt_get_data( 'payment' ) ) ) {
+					// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
+					mt_debug( print_r( $post, 1 ), 'Data passed from client at payment creation', $payment );
+					mt_save_data( $payment, 'payment' );
+				}
+			} else {
+				mt_register_message( 'payment', 'error' );
+			}
 		}
 	}
 }
@@ -144,8 +143,9 @@ function mt_create_payment( $post ) {
 	}
 	update_post_meta( $payment_id, '_gateway', $gateway );
 	update_post_meta( $payment_id, '_purchase_data', $purchased );
-	// Debugging.
+	// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
 	mt_debug( print_r( $purchased, 1 ), 'Purchase Data saved at nav to payment screen', $payment_id );
+	// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
 	mt_debug( print_r( $post, 1 ), 'Data passed from client at nav to payment screen', $payment_id );
 	update_post_meta( $payment_id, '_ticketing_method', $post['ticketing_method'] );
 	/**
@@ -306,7 +306,7 @@ function mt_check_inventory( $event_id, $type = '', $virtual = 'auto' ) {
 	$options      = mt_get_settings();
 	$registration = get_post_meta( $event_id, '_mt_registration_options', true );
 	// If sales are closed for this event or this event type, return real inventory instead of virtual.
-	if ( mt_event_expired( $event_id ) || $type && mt_ticket_type_expired( $event_id, $type ) ) {
+	if ( mt_event_expired( $event_id ) || ( $type && mt_ticket_type_expired( $event_id, $type ) ) ) {
 		$virtual = false;
 	}
 	if ( ! is_array( $registration ) ) {
