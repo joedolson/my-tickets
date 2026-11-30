@@ -250,7 +250,7 @@ function mt_add_inner_box() {
 		$cart_id           = false;
 		$cart_transient_id = false;
 		if ( isset( $_GET['_wpnonce'] ) && wp_verify_nonce( $_GET['_wpnonce'], 'create-admin-payment' ) ) {
-			if ( isset( $_GET['cart'] ) && is_numeric( $_GET['cart'] )) {
+			if ( isset( $_GET['cart'] ) && is_numeric( $_GET['cart'] ) ) {
 				$cart_id = (int) $_GET['cart'];
 			}
 			if ( isset( $_GET['cart_id'] ) ) {
@@ -296,8 +296,8 @@ function mt_add_inner_box() {
  * Create interface for viewing payment fields that can't be edited.
  */
 function mt_add_uneditable() {
-	global $post_id;
-	if ( isset( $_GET['post'] ) && isset( $_GET['action'] ) ) {
+	global $post_id, $current_screen;
+	if ( 'post' === $current_screen->base && 'add' !== $current_screen->action ) {
 		$data = mt_payment_data( $post_id );
 		echo wp_kses( $data, mt_kses_elements() );
 	}
@@ -502,16 +502,15 @@ function mt_setup_tickets( $purchase, $payment_id, $return_type = 'links', $bypa
  * @return array
  */
 function mt_ticket_list( $ticket_ids, $return_type = 'links' ) {
-	$options        = mt_get_settings();
-	$payment_screen = ( isset( $_GET['post_type'] ) && 'mt-payments' === $_GET['post_type'] ) ? true : false;
-	$ticket_array   = array();
+	$options      = mt_get_settings();
+	$ticket_array = array();
 	// Reassemble data.
 	if ( ! is_array( $ticket_ids ) ) {
 		return $ticket_array;
 	}
 	foreach ( $ticket_ids as $ticket ) {
 		// If ticket has a valid type, display.
-		if ( $payment_screen || mt_get_ticket_type( $ticket ) ) {
+		if ( mt_get_ticket_type( $ticket ) ) {
 			if ( 'links' === $return_type ) {
 				$ticket_array[ $ticket ] = add_query_arg( 'ticket_id', $ticket, get_permalink( $options['mt_tickets_page'] ) );
 			} else {
@@ -527,7 +526,7 @@ add_filter( 'mt_format_transaction', 'mt_offline_transaction', 5, 1 );
 /**
  * Format transaction data shown in Payment history.
  *
- * @param array  $transaction Transaction details.
+ * @param array $transaction Transaction details.
  *
  * @return string
  */
@@ -535,12 +534,12 @@ function mt_offline_transaction( $transaction ) {
 	// this is the default format.
 	$output   = '';
 	$shipping = '';
+	global $post_id;
 	if ( is_array( $transaction ) ) {
 		foreach ( $transaction as $key => $value ) {
 			if ( 'shipping' === $key ) {
 				foreach ( $value as $label => $field ) {
-					if ( 'status' === $label && isset( $_GET['post_id'] ) ) {
-						$post_id = (int) $_GET['post_id'];
+					if ( 'status' === $label ) {
 						$field   = mt_get_payment_status( $post_id );
 					}
 					$shipping .= '<li><strong>' . ucfirst( $label ) . "</strong> $field</li>";
@@ -1154,9 +1153,10 @@ add_action( 'restrict_manage_posts', 'filter_mt_dropdown' );
 function filter_mt_dropdown() {
 	global $typenow;
 	if ( 'mt-payments' === $typenow ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$mt_filter = isset( $_GET['mt_filter'] ) ? $_GET['mt_filter'] : '';
 		?>
-		<label for="mt_filter" class="screen-reader-text"><?php _e( 'Filter Payments', 'my-tickets' ); ?></label>
+		<label for="mt_filter" class="screen-reader-text"><?php esc_html_e( 'Filter Payments', 'my-tickets' ); ?></label>
 		<select class="postform" id="mt_filter" name="mt_filter">
 			<option value="all"><?php esc_html_e( 'All Payments', 'my-tickets' ); ?></option>
 			<option value="Completed"<?php selected( 'Completed', $mt_filter ); ?>><?php esc_html_e( 'Completed', 'my-tickets' ); ?></option>
@@ -1225,9 +1225,10 @@ add_action( 'admin_notices', 'mt_bulk_admin_notices' );
  */
 function mt_bulk_admin_notices() {
 	global $post_type, $pagenow;
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended
 	if ( 'edit.php' === $pagenow && 'mt-payments' === $post_type && isset( $_REQUEST['completed'] ) && (int) $_REQUEST['completed'] ) {
 		// Translators: Number of payments edited.
-		$message = sprintf( _n( '%s payment completed & ticket notification sent.', '%s payments completed and ticket notifications sent.', $_REQUEST['completed'], 'my-tickets' ), number_format_i18n( $_REQUEST['completed'] ) );
+		$message = sprintf( _n( '%s payment completed & ticket notification sent.', '%s payments completed and ticket notifications sent.', absint( $_REQUEST['completed'] ), 'my-tickets' ), number_format_i18n( $_REQUEST['completed'] ) );
 		wp_admin_notice(
 			$message,
 			array(
@@ -1236,6 +1237,7 @@ function mt_bulk_admin_notices() {
 			)
 		);
 	}
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
 }
 
 add_filter( 'wp_list_pages_excludes', 'mt_exclude_pages', 10, 2 );

@@ -17,7 +17,7 @@ function mt_handle_cart() {
 	$options = mt_get_settings();
 	if ( ! isset( $_POST['mt_submit'] ) ) {
 		return;
-	} else if ( isset( $_POST['_wpnonce'] ) && wp_verify_nonce( $_POST['_wpnonce'], 'mt_cart_nonce' ) ) {
+	} elseif ( isset( $_POST['_wpnonce'] ) && wp_verify_nonce( $_POST['_wpnonce'], 'mt_cart_nonce' ) ) {
 		// add filter here to handle required custom fields in cart TODO.
 		$email_valid = ( isset( $_POST['mt_email'] ) ) ? is_email( $_POST['mt_email'] ) : false;
 		if ( ! $email_valid || ! isset( $_POST['mt_fname'] ) || '' === $_POST['mt_fname'] || ! isset( $_POST['mt_lname'] ) || '' === $_POST['mt_lname'] || ! isset( $_POST['mt_email'] ) || '' === $_POST['mt_email'] ) {
@@ -25,7 +25,7 @@ function mt_handle_cart() {
 			wp_safe_redirect( $url );
 			exit;
 		}
-		$post    = map_deep( $_POST, 'sanitize_text_field' );
+		$post    = map_deep( wp_unslash( $_POST ), 'sanitize_text_field' );
 		$payment = mt_create_payment( $post );
 		if ( $payment ) {
 			// Handle custom fields added to cart form.

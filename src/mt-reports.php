@@ -1584,7 +1584,7 @@ add_action( 'init', 'mt_record_opt_out' );
 function mt_record_opt_out() {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	if ( isset( $_GET['opt_out'] ) && ! isset( $_COOKIE['mt_opting_out'] ) ) {
-		$opt_out = absint( $_GET['opt_out'] );
+		$opt_out = absint( $_GET['opt_out'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$opt_out = md5( $opt_out );
 		$options = array(
 			'expires'  => time() + 60 * 60 * 24 * 7,

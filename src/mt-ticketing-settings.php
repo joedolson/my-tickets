@@ -314,7 +314,7 @@ function mt_ticketing_settings() {
 												<input type="hidden" name='defaults[<?php echo esc_attr( $model ); ?>][counting_method]' value='<?php echo esc_attr( $method ); ?>' />
 											</div>
 										</div>
-										<?php echo mt_prices_table( $displayed, $model ); ?>
+										<?php echo wp_kses( mt_prices_table( $displayed, $model ), mt_kses_elements() ); ?>
 									</div>
 									<?php
 								}

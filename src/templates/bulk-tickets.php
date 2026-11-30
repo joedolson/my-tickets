@@ -16,7 +16,10 @@
 	<title><?php bloginfo( 'blogname' ); ?> &bull; <?php esc_html_e( 'Tickets', 'my-tickets' ); ?> &bull; <?php esc_html_e( 'Bulk Ticket Check-in', 'my-tickets' ); ?></title>
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<style>
-		<?php echo mt_generate_css(); ?>
+		<?php
+		$css = mt_generate_css();
+		echo wp_strip_all_tags( $css );
+		?>
 		body {
 			font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif
 		}

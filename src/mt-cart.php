@@ -773,7 +773,7 @@ function mt_gateways() {
  */
 function mt_generate_expiration() {
 	// If this is a post-payment page, remove data and don't display message.
-	if ( isset( $_GET['payment_id'] ) ) {
+	if ( isset( $_GET['payment_id'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		mt_delete_data( 'cart' );
 		return '';
 	}
@@ -1290,8 +1290,12 @@ function mt_generate_gateway( $cart ) {
 	$total        = mt_total_cart( $cart, $payment );
 	$count        = mt_count_cart( $cart );
 	if ( $count > 0 ) {
-		$mt_gateway     = ( isset( $_POST['mt_gateway'] ) ) ? sanitize_text_field( $_POST['mt_gateway'] ) : 'offline';
-		$ticket_method  = ( isset( $_POST['ticketing_method'] ) ) ? sanitize_text_field( $_POST['ticketing_method'] ) : 'willcall';
+		$mt_gateway    = 'offline';
+		$ticket_method = 'willcall';
+		if ( isset( $_POST['_wpnonce'] ) && wp_verify_nonce( $_POST['_wpnonce'], 'mt_cart_nonce' ) ) {
+			$mt_gateway    = ( isset( $_POST['mt_gateway'] ) ) ? sanitize_text_field( $_POST['mt_gateway'] ) : 'offline';
+			$ticket_method = ( isset( $_POST['ticketing_method'] ) ) ? sanitize_text_field( $_POST['ticketing_method'] ) : 'willcall';
+		}
 		$shipping_total = ( 'postal' === $ticket_method && is_numeric( $options['mt_shipping'] ) ) ? $options['mt_shipping'] : 0;
 		$handling_total = mt_get_cart_handling( $options, $mt_gateway );
 		$shipping       = ( $shipping_total ) ? "<div class='mt_cart_shipping mt_cart_label'>" . __( 'Shipping:', 'my-tickets' ) . " <span class='mt_shipping_number mt_cart_value'>" . mt_money_format( $shipping_total ) . '</span></div>' : '';

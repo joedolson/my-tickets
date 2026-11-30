@@ -89,17 +89,25 @@ function mt_update_payment_settings( $post ) {
  * Payment settings form.
  */
 function mt_payment_settings() {
-	$notes = isset( $_POST['mt_gateways']['offline']['notes'] ) ? wp_kses_post( $_POST['mt_gateways']['offline']['notes'] ) : '';
-	$post  = map_deep( $_POST, 'sanitize_textarea_field' );
-	// The notes field supports HTML, so uses a separate sanitization.
-	$post['mt_gateways']['offline']['notes'] = $notes;
+	$response = '';
+	if ( isset( $_POST['_wpnonce'] ) && wp_verify_nonce( $_POST['_wpnonce'], 'my-tickets' ) ) {
+		$notes = isset( $_POST['mt_gateways']['offline']['notes'] ) ? wp_kses_post( $_POST['mt_gateways']['offline']['notes'] ) : '';
+		$post  = map_deep( $_POST, 'sanitize_textarea_field' );
+		// The notes field supports HTML, so uses a separate sanitization.
+		$post['mt_gateways']['offline']['notes'] = $notes;
 
-	$response     = mt_update_payment_settings( $post );
+		$response = mt_update_payment_settings( $post );
+	}
 	$options      = mt_get_settings();
 	$alert        = '';
 	$testing_mode = ( 'true' === $options['mt_use_sandbox'] ) ? true : false;
 	if ( $testing_mode ) {
-		$alert = "<div class='notice updated'><p>" . __( 'Currently in testing mode. Use sandbox accounts when testing payment gateways.', 'my-tickets' ) . '</p></div>';
+		wp_admin_notice(
+			__( 'Currently in testing mode. Use sandbox accounts when testing payment gateways.', 'my-tickets' ),
+			array(
+				'type' => 'warning',
+			)
+		);
 	}
 	?>
 	<div class="wrap my-tickets" id="mt_settings">
@@ -109,8 +117,7 @@ function mt_payment_settings() {
 		<div class="postbox-container jcd-wide">
 			<div class="metabox-holder">
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin.php?page=mt-payment' ) ); ?>">
-					<div><input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( 'my-tickets' ) ); ?>"/>
-					</div>
+					<div><?php wp_nonce_field( 'my-tickets' ); ?></div>
 					<div class="ui-sortable meta-box-sortables">
 						<div class="postbox">
 							<h2 class="hndle"><?php esc_html_e( 'Shopping Cart Settings', 'my-tickets' ); ?></h2>

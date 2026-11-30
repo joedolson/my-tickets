@@ -1210,7 +1210,7 @@ function mt_user_profile() {
 
 	if ( current_user_can( 'manage_options' ) ) {
 		echo '<div class="mt-user-settings"><fieldset><legend style="font-size:1rem;font-weight:600">' . esc_html__( 'My Tickets Permissions', 'my-tickets' ) . '</legend>';
-		echo wp_nonce_field( 'mt_user_profile', 'mt_user_profile_nonce', true, false );;
+		wp_nonce_field( 'mt_user_profile', 'mt_user_profile_nonce', true );
 		$caps    = array(
 			'mt-verify-ticket' => __( 'Can verify tickets', 'my-tickets' ),
 			'mt-order-expired' => __( 'Can place orders after expiration dates.', 'my-tickets' ),
