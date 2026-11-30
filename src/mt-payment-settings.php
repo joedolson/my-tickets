@@ -113,13 +113,13 @@ function mt_payment_settings() {
 					</div>
 					<div class="ui-sortable meta-box-sortables">
 						<div class="postbox">
-							<h2 class="hndle"><?php _e( 'Shopping Cart Settings', 'my-tickets' ); ?></h2>
+							<h2 class="hndle"><?php esc_html_e( 'Shopping Cart Settings', 'my-tickets' ); ?></h2>
 
 							<div class="inside">
 								<div class="mt-flex">
-									<p class="mt-money-format"><strong><?php _e( 'Current format', 'my-tickets' ); ?></strong><br /><?php echo sanitize_text_field( mt_money_format( '25097.87' ) ); ?></p>
+									<p class="mt-money-format"><strong><?php esc_html_e( 'Current format', 'my-tickets' ); ?></strong><br /><?php echo wp_kses_post( mt_money_format( '25097.87' ) ); ?></p>
 									<p>
-										<label for="mt_currency"><?php _e( 'Currency:', 'my-tickets' ); ?></label><br />
+										<label for="mt_currency"><?php esc_html_e( 'Currency:', 'my-tickets' ); ?></label><br />
 										<?php
 										$mt_currency_codes = mt_currency();
 										$select            = "<select name='mt_currency' id='mt_currency'>";
@@ -133,11 +133,11 @@ function mt_payment_settings() {
 									</p>
 									<p>
 										<label for="mt_dec_point"><?php esc_html_e( 'Decimal point', 'my-tickets' ); ?></label><br />
-										<input type="text" name="mt_dec_point" id="mt_dec_point" size="3" value="<?php echo stripslashes( esc_attr( $options['mt_dec_point'] ) ); ?>"/>
+										<input type="text" name="mt_dec_point" id="mt_dec_point" size="3" value="<?php echo esc_html( stripslashes( esc_attr( $options['mt_dec_point'] ) ) ); ?>"/>
 									</p>
 									<p>
 										<label for="mt_thousands_sep"><?php esc_html_e( 'Separator', 'my-tickets' ); ?></label><br />
-										<input type="text" name="mt_thousands_sep" id="mt_thousands_sep" size="3" value="<?php echo stripslashes( esc_attr( $options['mt_thousands_sep'] ) ); ?>"/>
+										<input type="text" name="mt_thousands_sep" id="mt_thousands_sep" size="3" value="<?php echo esc_html( stripslashes( esc_attr( $options['mt_thousands_sep'] ) ) ); ?>"/>
 									</p>
 									<p>
 										<label for="mt_symbol_first"><?php esc_html_e( 'Symbol Order', 'my-tickets' ); ?></label>

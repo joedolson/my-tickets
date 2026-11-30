@@ -128,12 +128,3 @@ function mt_log( $response, $response_code, $data, $post ) {
 		add_post_meta( $payment_id, '_error_log', array( $response, $response_code, $data, $post ) );
 	}
 }
-
-/**
- * Delete error logs for a given payment.
- *
- * @param int $payment_id Payment ID.
- */
-function mt_delete_log( $payment_id ) {
-	delete_post_meta( $payment_id, '_error_log' );
-}

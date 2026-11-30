@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 function mt_check_license( $key = false, $product = '', $store = '' ) {
 	// listen for our activate button to be clicked.
-	if ( isset( $_POST['mt_license_keys'] ) ) {
+	if ( isset( $_POST['mt_license_keys'] ) && isset( $_POST['_wpnonce_tickets'] ) && wp_verify_nonce( $_POST['_wpnonce_tickets'], 'my-tickets-licensing' ) ) {
 		// retrieve the license from the database.
 		$license = trim( sanitize_text_field( $key ) );
 		// data to send in our API request.
@@ -37,7 +37,7 @@ function mt_check_license( $key = false, $product = '', $store = '' ) {
 		if ( is_numeric( $product ) ) {
 			$api_params['item_id'] = absint( $product );
 		} else {
-			$api_params['item_name'] = urlencode( $product );
+			$api_params['item_name'] = rawurlencode( $product );
 		}
 
 		// Call the custom API.
@@ -74,10 +74,16 @@ function mt_check_license( $key = false, $product = '', $store = '' ) {
  */
 function mt_verify_key( $option, $id, $store, $name = '' ) {
 	$message = '';
-
-	$key      = sanitize_text_field( $_POST[ $option ] );
-	$prev_key = get_option( $option, $key );
-	update_option( $option, $key );
+	$key     = '';
+	if ( current_user_can( 'manage_options' ) && isset( $_POST['mt_license_keys'] ) && isset( $_POST['_wpnonce_tickets'] ) && wp_verify_nonce( $_POST['_wpnonce_tickets'], 'my-tickets-licensing' ) ) {
+		$key      = sanitize_text_field( wp_unslash( $_POST[ $option ] ) );
+		$options  = array( 'mta_license_field', 'mtdi_license_field', 'mtd_license_field', 'mt_stripe_license_field', 'mtwl_license_field', 'mt_paypal_pro_license_field' );
+		$option   = in_array( $option, $options, true ) ? $option : false;
+		if ( $option ) {
+			$prev_key = get_option( $option, $key );
+			update_option( $option, $key );
+		}
+	}
 
 	$name = ( $name ) ? $name : __( 'My Tickets Add-on', 'my-tickets' );
 

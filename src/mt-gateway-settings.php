@@ -74,8 +74,12 @@ function mt_update_gateway_settings( $post ) {
  * Payment settings form.
  */
 function mt_gateway_settings() {
-	$notes = isset( $_POST['mt_gateways']['offline']['notes'] ) ? wp_kses_post( $_POST['mt_gateways']['offline']['notes'] ) : '';
-	$post  = map_deep( $_POST, 'sanitize_textarea_field' );
+	$post  = array();
+	$notes = '';
+	if ( isset( $_POST['_wpnonce'] ) && wp_verify_nonce( $_POST['_wpnonce'], 'my-tickets' ) ) {
+		$notes = isset( $_POST['mt_gateways']['offline']['notes'] ) ? wp_kses_post( $_POST['mt_gateways']['offline']['notes'] ) : '';
+		$post  = map_deep( $_POST, 'sanitize_textarea_field' );
+	}
 	// The notes field supports HTML, so uses a separate sanitization.
 	$post['mt_gateways']['offline']['notes'] = $notes;
 
@@ -151,7 +155,7 @@ function mt_gateway_settings() {
 												}
 											} else {
 												$value        = ( ! empty( $options['mt_gateways'][ $gateway ][ $key ] ) ) ? $options['mt_gateways'][ $gateway ][ $key ] : '';
-												$input_type   = ( str_contains( $key, '_secret' ) || str_contains( $key, 'key' ) && '' !== trim( $value ) ) ? 'password' : 'text';
+												$input_type   = ( str_contains( $key, '_secret' ) || ( str_contains( $key, 'key' ) && '' !== trim( $value ) ) ) ? 'password' : 'text';
 												$pg_settings .= "<li class='textfield'><div><label for='mt_$gateway-$key'>" . esc_html( $label ) . "</label> <input type='$input_type' name='mt_gateways[$gateway][$key]' id='mt_$gateway-$key' size='60' value='" . esc_attr( wp_unslash( $value ) ) . "' /></div></li>";
 											}
 										}
@@ -191,17 +195,17 @@ function mt_gateway_settings() {
 								?>
 								<p>
 									<input type="checkbox" id="mt_use_sandbox" name="mt_use_sandbox" <?php checked( true, mt_is_checked( 'mt_use_sandbox', 'true', $options ) ); ?> />
-									<label for="mt_use_sandbox"><?php _e( 'Testing mode (no payments will be processed)', 'my-tickets' ); ?></label>
+									<label for="mt_use_sandbox"><?php esc_html_e( 'Testing mode (no payments will be processed)', 'my-tickets' ); ?></label>
 								</p>
 								<p>
 									<input type="checkbox" id="mt_ssl" name="mt_ssl" value="true" aria-describedby="mt_ssl_note" <?php checked( true, mt_is_checked( 'mt_ssl', 'true', $options ) ); ?> />
-									<label for="mt_ssl"><?php _e( 'Use SSL for Payment pages.', 'my-tickets' ); ?></label><br/>
-									<span id="mt_ssl_note"><?php _e( 'You must have an SSL certificate to use this option', 'my-tickets' ); ?></span>
+									<label for="mt_ssl"><?php esc_html_e( 'Use SSL for Payment pages.', 'my-tickets' ); ?></label><br/>
+									<span id="mt_ssl_note"><?php esc_html_e( 'You must have an SSL certificate to use this option', 'my-tickets' ); ?></span>
 								</p>
 							</div>
 						</div>
 					</div>
-					<p class="mt-save-settings"><input type="submit" name="mt-payment-settings" class="button-primary" value="<?php _e( 'Save Payment Settings', 'my-tickets' ); ?>"/></p>
+					<p class="mt-save-settings"><input type="submit" name="mt-payment-settings" class="button-primary" value="<?php esc_html_e( 'Save Payment Settings', 'my-tickets' ); ?>"/></p>
 				</form>
 			</div>
 		</div>

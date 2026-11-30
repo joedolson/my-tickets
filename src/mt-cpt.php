@@ -18,7 +18,8 @@ add_action( 'add_meta_boxes', 'mt_add_meta_boxes' );
 function mt_add_meta_boxes() {
 	add_meta_box( 'mt_purchase_options', __( 'Purchase Options', 'my-tickets' ), 'mt_add_inner_box', 'mt-payments', 'normal', 'high' );
 	add_meta_box( 'mt_purchase_info', __( 'Purchase Information', 'my-tickets' ), 'mt_add_uneditable', 'mt-payments', 'side', 'high' );
-	if ( isset( $_GET['post'] ) && isset( $_GET['action'] ) ) {
+	global $current_screen;
+	if ( 'post' === $current_screen->base && 'add' !== $current_screen->action ) {
 		global $post_id;
 		add_meta_box( 'mt_send_email', __( 'Contact Purchaser', 'my-tickets' ), 'mt_email_purchaser', 'mt-payments', 'normal', 'default' );
 		if ( get_post_meta( $post_id, '_error_log', true ) !== '' && current_user_can( 'manage_options' ) ) {
@@ -35,8 +36,8 @@ function mt_error_data() {
 	$logs   = get_post_meta( $post_id, '_error_log', false );
 	$output = '';
 	foreach ( $logs as $log ) {
-		$data    = ( is_array( $log[2] ) ) ? '<pre>' . print_r( array_map( 'sanitize_text_field', $log[2] ), 1 ) . '</pre>' : '';
-		$submit  = ( is_array( $log[3] ) ) ? '<pre>' . print_r( array_map( 'sanitize_text_field', $log[3] ), 1 ) . '</pre>' : '';
+		$data    = ( is_array( $log[2] ) ) ? '<pre>' . print_r( array_map( 'sanitize_text_field', $log[2] ), 1 ) . '</pre>' : ''; // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
+		$submit  = ( is_array( $log[3] ) ) ? '<pre>' . print_r( array_map( 'sanitize_text_field', $log[3] ), 1 ) . '</pre>' : ''; // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
 		$row     = sprintf( '<tr><td scope="row">%1$s</td><td>%2$s</td><td>%3$s</td><td>%4$s</td></tr>', $log[0], $log[1], $data, $submit );
 		$output .= $row;
 	}
@@ -53,7 +54,7 @@ function mt_error_data() {
  */
 function mt_get_payment_log_id( $post_ID ) {
 	$log      = get_post_meta( $post_ID, '_error_log', true );
-	$log_data = serialize( $log );
+	$log_data = serialize( $log ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r -- serialized data not used other than to generate a key.
 	$log_id   = md5( $log_data );
 
 	return $log_id;
@@ -84,18 +85,6 @@ function mt_email_purchaser() {
 	echo wp_kses( '<div class="mt_post_fields panels">' . $nonce . $form . $prior . '</div>', mt_kses_elements() );
 }
 
-add_action( 'save_post', 'mt_delete_error_log', 10 );
-/**
- * Delete error logs.
- *
- * @param int $id Payment ID.
- */
-function mt_delete_error_log( $id ) {
-	if ( isset( $_POST['mt_delete_log'] ) ) {
-		mt_delete_log( $id );
-	}
-}
-
 add_action( 'save_post', 'mt_cpt_email_purchaser', 10 );
 /**
  * Send email notification when post is saved.
@@ -103,13 +92,9 @@ add_action( 'save_post', 'mt_cpt_email_purchaser', 10 );
  * @param int $id Purchaser ID.
  */
 function mt_cpt_email_purchaser( $id ) {
-	if ( isset( $_POST['mt-email-nonce'] ) ) {
+	if ( isset( $_POST['mt-email-nonce'] ) && wp_verify_nonce( $_POST['mt-email-nonce'], 'mt-email-nonce' ) ) {
 		$options  = mt_get_settings();
 		$blogname = get_option( 'blogname' );
-		$nonce    = $_POST['mt-email-nonce'];
-		if ( ! wp_verify_nonce( $nonce, 'mt-email-nonce' ) ) {
-			wp_die( 'My Tickets: Invalid email nonce' );
-		}
 		if ( isset( $_POST['_inline_edit'] ) ) {
 			return;
 		}
