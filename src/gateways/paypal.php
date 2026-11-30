@@ -16,8 +16,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 add_action( 'mt_receive_ipn', 'mt_paypal_ipn' );
 /**
  * Process notification from PayPal following payment.
- *
- * @return null
  */
 function mt_paypal_ipn() {
 	// phpcs:disable WordPress.Security.NonceVerification -- IPN requests cannot include a nonce for verification.
@@ -117,8 +115,12 @@ function mt_paypal_ipn() {
 				foreach ( $error_msg as $msg ) {
 					$messages .= "\n\n" . $msg;
 				}
-				// Translators: purchase ID.
-				wp_mail( $options['mt_to'], __( 'Payment Conditions Error', 'my-tickets' ), sprintf( __( 'There were errors processing payment on purchase ID %s:', 'my-tickets' ), $item_number ) . $messages . "\n" . print_r( $data, 1 ) );
+				wp_mail(
+					$options['mt_to'],
+					__( 'Payment Conditions Error', 'my-tickets' ),
+					// Translators: purchase ID.
+					sprintf( __( 'There were errors processing payment on purchase ID %s:', 'my-tickets' ), $item_number ) . $messages . "\n" . print_r( $data, 1 ) // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
+				);
 				status_header( 200 ); // Why 200? Because that's the only way to stop PayPal.
 				die;
 			}
@@ -158,7 +160,7 @@ add_action( 'http_api_curl', 'mt_paypal_http_api_curl' );
  * @param object $handle cURL object.
  */
 function mt_paypal_http_api_curl( $handle ) {
-	// phpcs:ignore WordPress.WP.AlternativeFunctions.curl_setopt
+	// phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt
 	curl_setopt( $handle, CURLOPT_SSLVERSION, 6 );
 }
 

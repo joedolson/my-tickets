@@ -103,7 +103,7 @@ function mt_payment_settings() {
 	}
 	?>
 	<div class="wrap my-tickets" id="mt_settings">
-		<h1><?php _e( 'Payment & Cart Settings', 'my-tickets' ); ?></h1>
+		<h1><?php esc_html_e( 'Payment & Cart Settings', 'my-tickets' ); ?></h1>
 		<?php echo wp_kses_post( $response ); ?>
 		<?php echo wp_kses_post( $alert ); ?>
 		<div class="postbox-container jcd-wide">
@@ -149,7 +149,7 @@ function mt_payment_settings() {
 								</div>
 								<p>
 									<label for="mt_members_discount"><?php esc_html_e( 'Member discount (%)', 'my-tickets' ); ?></label>
-									<input type="number" name="mt_members_discount" id="mt_members_discount" size="3" min='0' max='100' value="<?php echo stripslashes( esc_attr( $options['mt_members_discount'] ) ); ?>"/>
+									<input type="number" name="mt_members_discount" id="mt_members_discount" size="3" min='0' max='100' value="<?php echo esc_attr( wp_unslash( $options['mt_members_discount'] ) ); ?>"/>
 								</p>
 								<p>
 									<input type="checkbox" name="mt_phone" id="mt_phone" value="on" <?php echo checked( $options['mt_phone'], 'on' ); ?> />
@@ -169,12 +169,12 @@ function mt_payment_settings() {
 										<option value=""><?php esc_html_e( 'Default (1 week)', 'my-tickets' ); ?></option>
 										<option value="600"<?php selected( 600, $options['mt_expiration'] ); ?>><?php esc_html_e( '10 minutes', 'my-tickets' ); ?></option>
 										<option value="3600"<?php selected( 3600, $options['mt_expiration'] ); ?>><?php esc_html_e( '1 hour', 'my-tickets' ); ?></option>
-										<option value="<?php echo ( 3 * HOUR_IN_SECONDS ); ?>"<?php selected( ( 3 * HOUR_IN_SECONDS ), $options['mt_expiration'] ); ?>><?php esc_html_e( '3 hours', 'my-tickets' ); ?></option>
-										<option value="<?php echo ( 12 * HOUR_IN_SECONDS ); ?>"<?php selected( ( 12 * HOUR_IN_SECONDS ), $options['mt_expiration'] ); ?>><?php esc_html_e( '12 hours', 'my-tickets' ); ?></option>
-										<option value="<?php echo ( DAY_IN_SECONDS ); ?>"<?php selected( ( DAY_IN_SECONDS ), $options['mt_expiration'] ); ?>><?php esc_html_e( '1 day', 'my-tickets' ); ?></option>
-										<option value="<?php echo ( 3 * DAY_IN_SECONDS ); ?>"<?php selected( ( 3 * DAY_IN_SECONDS ), $options['mt_expiration'] ); ?>><?php esc_html_e( '3 days', 'my-tickets' ); ?></option>
-										<option value="<?php echo ( 14 * DAY_IN_SECONDS ); ?>"<?php selected( ( 14 * DAY_IN_SECONDS ), $options['mt_expiration'] ); ?>><?php esc_html_e( '2 weeks', 'my-tickets' ); ?></option>
-										<option value="<?php echo ( 30 * DAY_IN_SECONDS ); ?>"<?php selected( ( 30 * DAY_IN_SECONDS ), $options['mt_expiration'] ); ?>><?php esc_html_e( '1 month', 'my-tickets' ); ?></option>
+										<option value="<?php echo absint( 3 * HOUR_IN_SECONDS ); ?>"<?php selected( ( 3 * HOUR_IN_SECONDS ), $options['mt_expiration'] ); ?>><?php esc_html_e( '3 hours', 'my-tickets' ); ?></option>
+										<option value="<?php echo absint( 12 * HOUR_IN_SECONDS ); ?>"<?php selected( ( 12 * HOUR_IN_SECONDS ), $options['mt_expiration'] ); ?>><?php esc_html_e( '12 hours', 'my-tickets' ); ?></option>
+										<option value="<?php echo absint( DAY_IN_SECONDS ); ?>"<?php selected( ( DAY_IN_SECONDS ), $options['mt_expiration'] ); ?>><?php esc_html_e( '1 day', 'my-tickets' ); ?></option>
+										<option value="<?php echo absint( 3 * DAY_IN_SECONDS ); ?>"<?php selected( ( 3 * DAY_IN_SECONDS ), $options['mt_expiration'] ); ?>><?php esc_html_e( '3 days', 'my-tickets' ); ?></option>
+										<option value="<?php echo absint( 14 * DAY_IN_SECONDS ); ?>"<?php selected( ( 14 * DAY_IN_SECONDS ), $options['mt_expiration'] ); ?>><?php esc_html_e( '2 weeks', 'my-tickets' ); ?></option>
+										<option value="<?php echo absint( 30 * DAY_IN_SECONDS ); ?>"<?php selected( ( 30 * DAY_IN_SECONDS ), $options['mt_expiration'] ); ?>><?php esc_html_e( '1 month', 'my-tickets' ); ?></option>
 									</select><br />
 									<span class="aria-description" id="mt_expiration_info"><?php esc_html_e( 'How long tickets will remain in a shopping cart.', 'my-tickets' ); ?></span>
 								</p>

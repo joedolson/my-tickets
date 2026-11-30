@@ -17,28 +17,26 @@ function mt_handle_cart() {
 	$options = mt_get_settings();
 	if ( ! isset( $_POST['mt_submit'] ) ) {
 		return;
-	} else {
-		if ( isset( $_POST['_wpnonce'] ) && wp_verify_nonce( $_POST['_wpnonce'], 'mt_cart_nonce' ) ) {
-			// add filter here to handle required custom fields in cart TODO.
-			$email_valid = ( isset( $_POST['mt_email'] ) ) ? is_email( $_POST['mt_email'] ) : false;
-			if ( ! $email_valid || ! isset( $_POST['mt_fname'] ) || '' === $_POST['mt_fname'] || ! isset( $_POST['mt_lname'] ) || '' === $_POST['mt_lname'] || ! isset( $_POST['mt_email'] ) || '' === $_POST['mt_email'] ) {
-				$url = add_query_arg( 'response_code', 'required-fields', get_permalink( $options['mt_purchase_page'] ) );
-				wp_safe_redirect( $url );
-				exit;
+	} else if ( isset( $_POST['_wpnonce'] ) && wp_verify_nonce( $_POST['_wpnonce'], 'mt_cart_nonce' ) ) {
+		// add filter here to handle required custom fields in cart TODO.
+		$email_valid = ( isset( $_POST['mt_email'] ) ) ? is_email( $_POST['mt_email'] ) : false;
+		if ( ! $email_valid || ! isset( $_POST['mt_fname'] ) || '' === $_POST['mt_fname'] || ! isset( $_POST['mt_lname'] ) || '' === $_POST['mt_lname'] || ! isset( $_POST['mt_email'] ) || '' === $_POST['mt_email'] ) {
+			$url = add_query_arg( 'response_code', 'required-fields', get_permalink( $options['mt_purchase_page'] ) );
+			wp_safe_redirect( $url );
+			exit;
+		}
+		$post    = map_deep( $_POST, 'sanitize_text_field' );
+		$payment = mt_create_payment( $post );
+		if ( $payment ) {
+			// Handle custom fields added to cart form.
+			do_action( 'mt_handle_custom_cart_data', $payment, $post );
+			if ( ! ( mt_get_data( 'payment' ) ) ) {
+				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
+				mt_debug( print_r( $post, 1 ), 'Data passed from client at payment creation', $payment );
+				mt_save_data( $payment, 'payment' );
 			}
-			$post    = map_deep( $_POST, 'sanitize_text_field' );
-			$payment = mt_create_payment( $post );
-			if ( $payment ) {
-				// Handle custom fields added to cart form.
-				do_action( 'mt_handle_custom_cart_data', $payment, $post );
-				if ( ! ( mt_get_data( 'payment' ) ) ) {
-					// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
-					mt_debug( print_r( $post, 1 ), 'Data passed from client at payment creation', $payment );
-					mt_save_data( $payment, 'payment' );
-				}
-			} else {
-				mt_register_message( 'payment', 'error' );
-			}
+		} else {
+			mt_register_message( 'payment', 'error' );
 		}
 	}
 }
@@ -252,11 +250,9 @@ function mt_update_inventory( $event_id, $type, $count ) {
 		$current                    = $virtual_inventory[ $type ];
 		$new                        = ( ( $current + $count ) < 0 ) ? 0 : $current + $count;
 		$virtual_inventory[ $type ] = $new;
-	} else {
+	} elseif ( $count > 0 ) {
 		// Can't initialize store with negative values.
-		if ( $count > 0 ) {
-			$virtual_inventory[ $type ] = absint( $count );
-		}
+		$virtual_inventory[ $type ] = absint( $count );
 	}
 	update_post_meta( $event_id, '_mt_virtual_inventory', $virtual_inventory );
 }

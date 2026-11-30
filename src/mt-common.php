@@ -76,9 +76,9 @@ function mt_verify_key( $option, $id, $store, $name = '' ) {
 	$message = '';
 	$key     = '';
 	if ( current_user_can( 'manage_options' ) && isset( $_POST['mt_license_keys'] ) && isset( $_POST['_wpnonce_tickets'] ) && wp_verify_nonce( $_POST['_wpnonce_tickets'], 'my-tickets-licensing' ) ) {
-		$key      = sanitize_text_field( wp_unslash( $_POST[ $option ] ) );
-		$options  = array( 'mta_license_field', 'mtdi_license_field', 'mtd_license_field', 'mt_stripe_license_field', 'mtwl_license_field', 'mt_paypal_pro_license_field' );
-		$option   = in_array( $option, $options, true ) ? $option : false;
+		$key     = sanitize_text_field( wp_unslash( $_POST[ $option ] ) );
+		$options = array( 'mta_license_field', 'mtdi_license_field', 'mtd_license_field', 'mt_stripe_license_field', 'mtwl_license_field', 'mt_paypal_pro_license_field' );
+		$option  = in_array( $option, $options, true ) ? $option : false;
 		if ( $option ) {
 			$prev_key = get_option( $option, $key );
 			update_option( $option, $key );

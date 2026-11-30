@@ -190,11 +190,10 @@ function mt_get_default_available( $registration = array() ) {
  * @param string          $view Type of view for context.
  * @param string          $time Time view being displayed.
  * @param bool            $override Don't display.
- * @param bool|array      $group If grouped display, array with first and last IDs.
  *
  * @return string
  */
-function mt_add_to_cart_form( $content, $event = false, $view = '', $time = '', $override = false, $group = false ) {
+function mt_add_to_cart_form( $content, $event = false, $view = '', $time = '', $override = false ) {
 	$options  = mt_get_settings();
 	$use_id   = ( strlen( $view . $time ) > 0 ) ? '-' . $view . '-' . $time : '';
 	$event_id = ( is_object( $event ) ) ? $event->event_post : $event;

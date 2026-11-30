@@ -54,7 +54,7 @@ function mt_error_data() {
  */
 function mt_get_payment_log_id( $post_ID ) {
 	$log      = get_post_meta( $post_ID, '_error_log', true );
-	$log_data = serialize( $log ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r -- serialized data not used other than to generate a key.
+	$log_data = serialize( $log ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize
 	$log_id   = md5( $log_data );
 
 	return $log_id;
@@ -238,22 +238,24 @@ function mt_default_fields() {
  * Display inner box of metabox.
  */
 function mt_add_inner_box() {
-	global $post_id;
+	global $post_id, $current_screen;
 	$fields = mt_default_fields();
 	$format = sprintf(
 		'<input type="hidden" name="%1$s" id="%1$s" value="%2$s" />',
 		'mt-meta-nonce',
 		wp_create_nonce( 'mt-meta-nonce' )
 	);
-	if ( ! isset( $_GET['post'] ) ) {
+	if ( 'post' === $current_screen->base && 'add' === $current_screen->action ) {
 		// for new payments only; imports user's cart.
 		$cart_id           = false;
 		$cart_transient_id = false;
-		if ( isset( $_GET['cart'] ) && is_numeric( $_GET['cart'] ) ) {
-			$cart_id = (int) $_GET['cart'];
-		}
-		if ( isset( $_GET['cart_id'] ) ) {
-			$cart_transient_id = sanitize_text_field( $_GET['cart_id'] );
+		if ( isset( $_GET['_wpnonce'] ) && wp_verify_nonce( $_GET['_wpnonce'], 'create-admin-payment' ) ) {
+			if ( isset( $_GET['cart'] ) && is_numeric( $_GET['cart'] )) {
+				$cart_id = (int) $_GET['cart'];
+			}
+			if ( isset( $_GET['cart_id'] ) ) {
+				$cart_transient_id = sanitize_text_field( $_GET['cart_id'] );
+			}
 		}
 		$cart = mt_get_cart( $cart_id, $cart_transient_id );
 		// Translators: link to public web site.
@@ -521,16 +523,15 @@ function mt_ticket_list( $ticket_ids, $return_type = 'links' ) {
 	return $ticket_array;
 }
 
-add_filter( 'mt_format_transaction', 'mt_offline_transaction', 5, 2 );
+add_filter( 'mt_format_transaction', 'mt_offline_transaction', 5, 1 );
 /**
  * Format transaction data shown in Payment history.
  *
  * @param array  $transaction Transaction details.
- * @param string $gateway Selected gateway.
  *
  * @return string
  */
-function mt_offline_transaction( $transaction, $gateway ) {
+function mt_offline_transaction( $transaction ) {
 	// this is the default format.
 	$output   = '';
 	$shipping = '';
@@ -648,8 +649,8 @@ function mt_create_field( $key, $label, $type, $post_id, $choices = false, $mult
 			$value = '<label for="_' . $key . '">' . $label . ' <em>(' . $notes . ')</em></label><textarea class="widefat" cols="60" rows="4" name="_' . $key . '" id="_' . $key . '">' . $custom . '</textarea>';
 			break;
 		case 'checkbox':
-			// the mt_return_tickets should only be visible if a payment is failed.
-			if ( ( 'mt_return_tickets' === $key && 'Failed' === get_post_meta( $post_id, '_is_paid', true ) || 'Refunded' === get_post_meta( $post_id, '_is_paid', true ) || 'Turned Back' === get_post_meta( $post_id, '_is_paid', true ) ) || 'mt_return_tickets' !== $key ) {
+			// the mt_return_tickets should only be visible if a payment has a non-completed status.
+			if ( ( 'mt_return_tickets' === $key && ( ( 'Failed' === get_post_meta( $post_id, '_is_paid', true ) || 'Refunded' === get_post_meta( $post_id, '_is_paid', true ) || 'Turned Back' === get_post_meta( $post_id, '_is_paid', true ) ) ) ) || 'mt_return_tickets' !== $key ) {
 				if ( 'mt_return_tickets' === $key && 'true' === get_post_meta( $post_id, '_returned', true ) ) {
 					$notes = __( 'Tickets from this purchase have been returned to the purchase pool', 'my-tickets' );
 				}
@@ -658,7 +659,7 @@ function mt_create_field( $key, $label, $type, $post_id, $choices = false, $mult
 			}
 			break;
 		case 'select':
-			$value = '<label for="_' . $key . '">' . $label . '</label> ' . '<select name="_' . $key . '" id="_' . $key . '">' . mt_create_options( $choices, $custom ) . '</select>';
+			$value = '<label for="_' . $key . '">' . $label . '</label> <select name="_' . $key . '" id="_' . $key . '">' . mt_create_options( $choices, $custom ) . '</select>';
 			break;
 		case 'hidden':
 			$value = '<input type="hidden" name="_' . $key . '" value="' . esc_attr( $custom ) . '" />';
@@ -954,11 +955,10 @@ function mt_column( $cols ) {
  * @param string  $status Current post status.
  * @param WP_POST $post Post object.
  * @param string  $column Column ID.
- * @param string  $mode Excerpt or list mode.
  *
  * @return string
  */
-function mt_column_date_status( $status, $post, $column, $mode ) {
+function mt_column_date_status( $status, $post, $column ) {
 	if ( 'mt-payments' === $post->post_type && 'date' === $column ) {
 		$pd       = get_post_meta( $post->ID, '_is_paid', true );
 		$pd_class = esc_attr( strtolower( $pd ) );
@@ -1002,18 +1002,16 @@ function mt_is_event_column( $column_name, $id ) {
 	}
 }
 
-add_filter( 'mc_event_classes', 'mt_is_mc_ticketed', 10, 4 );
+add_filter( 'mc_event_classes', 'mt_is_mc_ticketed', 10, 2 );
 /**
  * Add class to My Calendar events if have tickets
  *
  * @param array  $classes Array of my calendar classes.
  * @param object $event My Calendar event object.
- * @param int    $uid Unique ID.
- * @param string $type Display type.
  *
  * @return array
  */
-function mt_is_mc_ticketed( $classes, $event, $uid, $type ) {
+function mt_is_mc_ticketed( $classes, $event ) {
 	if ( ! is_object( $event ) ) {
 		return $classes;
 	}
@@ -1083,7 +1081,7 @@ function mt_custom_column( $column_name, $id ) {
 			}
 			$num_used = count( $used );
 			$total    = count( $tickets );
-			echo "$num_used/$total";
+			echo esc_html( "$num_used/$total" );
 			break;
 	}
 }
@@ -1134,7 +1132,7 @@ function filter_mt_payments( $query ) {
 			return;
 		}
 		if ( isset( $_GET['mt_filter'] ) ) {
-			$value = esc_html( $_GET['mt_filter'] );
+			$value = sanitize_text_field( $_GET['mt_filter'] );
 			$query->set(
 				'meta_query',
 				array(
@@ -1160,11 +1158,11 @@ function filter_mt_dropdown() {
 		?>
 		<label for="mt_filter" class="screen-reader-text"><?php _e( 'Filter Payments', 'my-tickets' ); ?></label>
 		<select class="postform" id="mt_filter" name="mt_filter">
-			<option value="all"><?php _e( 'All Payments', 'my-tickets' ); ?></option>
-			<option value="Completed"<?php selected( 'Completed', $mt_filter ); ?>><?php _e( 'Completed', 'my-tickets' ); ?></option>
-			<option value="Pending"<?php selected( 'Pending', $mt_filter ); ?>><?php _e( 'Pending', 'my-tickets' ); ?></option>
-			<option value="Refunded"<?php selected( 'Refunded', $mt_filter ); ?>><?php _e( 'Refunded', 'my-tickets' ); ?></option>
-			<option value="Failed"<?php selected( 'Failed', $mt_filter ); ?>><?php _e( 'Failed', 'my-tickets' ); ?></option>
+			<option value="all"><?php esc_html_e( 'All Payments', 'my-tickets' ); ?></option>
+			<option value="Completed"<?php selected( 'Completed', $mt_filter ); ?>><?php esc_html_e( 'Completed', 'my-tickets' ); ?></option>
+			<option value="Pending"<?php selected( 'Pending', $mt_filter ); ?>><?php esc_html_e( 'Pending', 'my-tickets' ); ?></option>
+			<option value="Refunded"<?php selected( 'Refunded', $mt_filter ); ?>><?php esc_html_e( 'Refunded', 'my-tickets' ); ?></option>
+			<option value="Failed"<?php selected( 'Failed', $mt_filter ); ?>><?php esc_html_e( 'Failed', 'my-tickets' ); ?></option>
 		</select>
 		<?php
 	}

@@ -44,7 +44,7 @@ function mt_ajax_cart() {
 			'success'  => 0,
 			'response' => __( 'Cart not updated', 'my-tickets' ),
 		);
-		$result = ( $saved ) ? $success : $failure;
+		$result  = ( $saved ) ? $success : $failure;
 		wp_send_json( $result );
 		die;
 	}

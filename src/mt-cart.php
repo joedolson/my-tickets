@@ -748,6 +748,7 @@ function mt_gateways() {
 	} else {
 		$labels = mt_setup_gateways();
 		foreach ( $enabled as $gate ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			$current_gate = ( isset( $_GET['mt_gateway'] ) && in_array( $_GET['mt_gateway'], $enabled, true ) ) ? $_GET['mt_gateway'] : $options['mt_default_gateway'];
 			if ( isset( $labels[ $gate ] ) ) {
 				$checked = ( $gate === $current_gate ) ? ' class="active"' : '';
@@ -783,6 +784,7 @@ function mt_generate_expiration() {
 	}
 	if ( ( $expiration - time() ) > 24 * HOUR_IN_SECONDS ) {
 		// No message if more than a day.
+		$output = '';
 	} elseif ( ( $expiration - time() ) > 60 * MINUTE_IN_SECONDS ) {
 		// translators: amount of time remaining before the cart expires.
 		$output = '<div class="mt-expiration-notice"><p>' . sprintf( __( 'Your shopping cart will be saved for another %s.', 'my-tickets' ), human_time_diff( time(), $expiration ) ) . '</p></div>';
@@ -826,14 +828,17 @@ function mt_generate_path( $gateway ) {
  */
 function mt_generate_cart( $user_ID = false ) {
 	// if submitted successfully & payment required, toggle to payment form.
+	if ( isset( $_POST['_wpnonce'] ) && wp_verify_nonce( $_POST['_wpnonce'], 'mt_cart_nonce' ) ) {
+		$post = map_deep( wp_unslash( $_POST ), 'sanitize_text_field' );
+	}
 	$options     = mt_get_settings();
-	$gateway     = isset( $_POST['mt_gateway'] ) ? sanitize_text_field( $_POST['mt_gateway'] ) : false;
+	$gateway     = isset( $post['mt_gateway'] ) ? sanitize_text_field( $post['mt_gateway'] ) : false;
 	$expiration  = mt_generate_expiration();
 	$breadcrumbs = ( isset( $_GET['response_code'] ) ) ? '' : mt_generate_path( $gateway );
 	// TODO: If gateway is offline, mt_generate_gateway is never run. Use mt_generate_gateway to create button in both cases.
 	// Need to handle the case where multiple gateways are available, however; can't display the gateway until after gateway is selected.
 	if ( $gateway ) {
-		$response = mt_update_cart( map_deep( $_POST['mt_cart_order'], 'sanitize_textarea_field' ) );
+		$response = mt_update_cart( map_deep( $post['mt_cart_order'], 'sanitize_textarea_field' ) );
 		$cart     = $response['cart'];
 		$output   = mt_generate_gateway( $cart );
 	} else {
@@ -1008,7 +1013,8 @@ function mt_copy_cart() {
 	if ( current_user_can( 'mt-copy-cart' ) || current_user_can( 'manage_options' ) ) {
 		$unique_id = mt_get_unique_id();
 		if ( $unique_id ) {
-			return "<p class='create-admin-payment'><a id='create-admin-payment' href='" . esc_url( admin_url( "post-new.php?post_type=mt-payments&amp;cart=$unique_id" ) ) . "'>" . __( 'Create new admin payment with this cart', 'my-tickets' ) . '</a> <span class="dashicons dashicons-tickets" aria-hidden="true"></span></p>';
+			$url = wp_nonce_url( admin_url( "post-new.php?post_type=mt-payments&amp;cart=$unique_id" ), 'create-admin-payment' );
+			return "<p class='create-admin-payment'><a id='create-admin-payment' href='" . esc_url( $url ) . "'>" . __( 'Create new admin payment with this cart', 'my-tickets' ) . '</a> <span class="dashicons dashicons-tickets" aria-hidden="true"></span></p>';
 		}
 	}
 
