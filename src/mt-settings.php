@@ -174,7 +174,7 @@ function mt_get_settings( $setting = '' ) {
  * Export settings
  */
 function mt_export_settings() {
-	if ( isset( $_GET['mt-export-settings'] ) ) {
+	if ( isset( $_GET['mt-export-settings'] ) && current_user_can( 'manage_options' ) ) {
 		$nonce = wp_verify_nonce( $_GET['mt-export-settings'], 'mt-export-settings' );
 		if ( $nonce ) {
 			$date     = gmdate( 'Y-m-d', current_time( 'timestamp' ) ); // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested
@@ -955,7 +955,7 @@ add_action( 'wp_ajax_mt_post_lookup', 'mt_post_lookup' );
  * AJAX post lookup.
  */
 function mt_post_lookup() {
-	if ( check_ajax_referer( 'mt-post-lookup', 'security' ) ) {
+	if ( current_user_can( 'manage_options' ) && check_ajax_referer( 'mt-post-lookup', 'security' ) ) {
 		if ( isset( $_REQUEST['term'] ) ) {
 			$posts       = get_posts(
 				array(
@@ -985,7 +985,7 @@ add_action( 'wp_ajax_mt_event_lookup', 'mt_event_lookup' );
  * AJAX event lookup.
  */
 function mt_event_lookup() {
-	if ( check_ajax_referer( 'mt-event-lookup', 'security' ) ) {
+	if ( current_user_can( 'manage_options' ) && check_ajax_referer( 'mt-event-lookup', 'security' ) ) {
 		$options    = mt_get_settings();
 		$post_types = $options['mt_post_types'];
 		if ( isset( $_REQUEST['term'] ) ) {
