@@ -75,6 +75,7 @@ Read the <a href="http://docs.joedolson.com/my-tickets/">My Tickets online docum
 
 = 2.3.3 =
 
+* Bug fix: Function to return tickets after refund or deletion failed.
 * Add Filter: `mt_shipping_note` to customize a text note when collecting shipping addresses.
 * Add Filter: `mt_address_legend` to customize the legend element for shipping addresses.
 * Add Filter: `mt_show_shipping_address` to force the shipping address fields to be visible when shipping is not required.
@@ -82,6 +83,7 @@ Read the <a href="http://docs.joedolson.com/my-tickets/">My Tickets online docum
 * Add Action: `mt_admin_email_sent` to execute an action when the admin is sent an email notification.
 * Add Filter: `mt_status_types` to pass custom email status types into the email configuration settings.
 * Feature: Add `date` and `time` template tags for email notifications.
+* Hardening: Improve nonce handling & add some additional capability checks.
 
 = 2.3.2 =
 
