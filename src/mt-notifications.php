@@ -837,7 +837,7 @@ function mt_draw_template( $data, $template ) {
 	if ( function_exists( 'mc_draw_template' ) ) {
 		return mc_draw_template( $data, $template );
 	} else {
-		$template = wp_unslash( $template );
+		$template = wp_kses_post( wp_unslash( $template ) );
 		// If there are no brace characters, there is nothing to replace.
 		if ( strpos( $template, '{' ) === false ) {
 			return trim( $template );
@@ -850,7 +850,7 @@ function mt_draw_template( $data, $template ) {
 			if ( ! is_object( $value ) ) {
 				if ( false !== strpos( $template, '{' . $key ) ) {
 					if ( false !== strpos( $template, '{' . $key . ' ' ) ) { // only do preg_match if appropriate.
-						preg_match_all( '/{' . $key . '\b(?>\s+(?:before="([^"]*)"|after="([^"]*)"|format="([^"]*)")|[^\s]+|\s+){0,2}}/', $template, $matches, PREG_PATTERN_ORDER );
+						preg_match_all( '/{' . $key . '\b(?>\s+(?:before="([^"]*)"|after="([^"]*)"|format="([^"]*)")|[^\s}]+|\s+){0,3}}/', $template, $matches, PREG_PATTERN_ORDER );
 						if ( $matches ) {
 							$number = count( $matches[0] );
 							for ( $i = 0; $i < $number; $i++ ) {
@@ -874,7 +874,7 @@ function mt_draw_template( $data, $template ) {
 			}
 		}
 
-		return stripslashes( trim( $template ) );
+		return wp_kses( wp_unslash( trim( $template ) ), mt_kses_elements() );
 	}
 }
 
