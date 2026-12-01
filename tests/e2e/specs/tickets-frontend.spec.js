@@ -132,6 +132,10 @@ test.describe( 'My Tickets front end', () => {
 		await expect( submitButton ).toBeVisible();
 		await submitButton.click();
 
+		const completeButton = page.locator( 'input[name="submit"]' ).last();
+		await expect( completeButton ).toBeVisible();
+		await completeButton.click();
+
 		// Should see thank you message and NOT be redirected to ticket page.
 		await page.waitForURL( /response_code=thanks/ );
 		const thankYouMessage = page.locator( 'body' );
