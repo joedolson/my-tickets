@@ -1382,6 +1382,9 @@ function mt_kses_elements() {
 			'id'               => array(),
 			'aria-pressed'     => array(),
 			'data-model'       => array(),
+			'data-id'          => array(),
+			'data-type'        => array(),
+			'rel'              => array(),
 		),
 		'ul'               => array(
 			'class' => array(),
@@ -1399,6 +1402,7 @@ function mt_kses_elements() {
 			'itemtype'    => array(),
 			'aria-live'   => array(),
 			'aria-hidden' => array(),
+			'data-limit'  => array(),
 		),
 		'strong'           => array(
 			'id'    => array(),
@@ -1461,6 +1465,7 @@ function mt_kses_elements() {
 			'aria-describedby' => true,
 			'href'             => true,
 			'class'            => true,
+			'id'               => true,
 		),
 		'pre'              => array(),
 	);

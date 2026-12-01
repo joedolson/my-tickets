@@ -27,6 +27,7 @@ function mt_handle_cart() {
 			exit;
 		}
 		$post    = map_deep( wp_unslash( $_POST ), 'sanitize_text_field' );
+		$post    = mt_verify_cart_data( $post );
 		$payment = mt_create_payment( $post );
 		if ( $payment ) {
 			// Handle custom fields added to cart form.
@@ -40,6 +41,53 @@ function mt_handle_cart() {
 			mt_register_message( 'payment', 'error' );
 		}
 	}
+}
+
+/**
+ * Verify cart data before creating payment. Checks that ticket types exist and counts are valid.
+ *
+ * @param array $post POST data.
+ *
+ * @return array Verified and sanitized POST data.
+ */
+function mt_verify_cart_data( $post ) {
+	$cart = isset( $post['mt_cart_order'] ) ? $post['mt_cart_order'] : array();
+	
+	foreach ( $cart as $event_id => $event_tickets ) {
+		if ( ! is_array( $event_tickets ) ) {
+			continue;
+		}
+		
+		// Get valid ticket types for this event.
+		$prices = mt_get_prices( $event_id );
+		$valid_types = ( is_array( $prices ) ) ? array_keys( $prices ) : array();
+		
+		foreach ( $event_tickets as $type => $ticket_data ) {
+			if ( ! is_array( $ticket_data ) ) {
+				continue;
+			}
+			
+			// Check if ticket type exists in event's ticket types.
+			if ( ! in_array( $type, $valid_types, true ) ) {
+				unset( $cart[ $event_id ][ $type ] );
+				continue;
+			}
+			
+			// Verify count is a whole number.
+			if ( isset( $ticket_data['count'] ) ) {
+				$count = $ticket_data['count'];
+				// Check if it's a decimal number and unset it.
+				if ( is_numeric( $count ) && ( (string) $count !== (string) absint( $count ) ) ) {
+					unset( $cart[ $event_id ][ $type ] );
+				} else {
+					$cart[ $event_id ][ $type ]['count'] = absint( $count );
+				}
+			}
+		}
+	}
+	$post['mt_cart_order'] = $cart;
+
+	return $post;
 }
 
 /**
@@ -486,8 +534,6 @@ function mt_release_db_lock( $lock_name ) {
  * @return true|WP_Error
  */
 function mt_claim_stock_for_purchase( $event_id, $purchase ) {
-	global $wpdb;
-
 	if ( ! is_array( $purchase ) ) {
 		return new WP_Error( 'mt_invalid_purchase', __( 'Purchase data is not valid for stock claim.', 'my-tickets' ) );
 	}
@@ -509,12 +555,20 @@ function mt_claim_stock_for_purchase( $event_id, $purchase ) {
 		$requested_total = 0;
 
 		foreach ( $purchase as $type => $ticket ) {
-			$count = isset( $ticket['count'] ) ? absint( $ticket['count'] ) : 0;
+			if ( isset( $ticket['count'] ) ) {
+				// If count is set, but is not a whole number, treat it as 1 ticket.
+				$count = ( is_numeric( $ticket['count'] ) && str_contains( $ticket['count'], '.' ) ) ? 1 : absint( $ticket['count'] );
+			} else {
+				$count = 0;
+			}
 			if ( 0 >= $count ) {
 				continue;
+			} else {
+				unset( $purchase[ $type ] );
 			}
 
 			if ( ! isset( $registration['prices'][ $type ] ) ) {
+				unset( $purchase[ $type ] );
 				return new WP_Error( 'mt_invalid_ticket_type', __( 'Requested ticket type is not valid for this event.', 'my-tickets' ) );
 			}
 
@@ -528,13 +582,13 @@ function mt_claim_stock_for_purchase( $event_id, $purchase ) {
 					continue;
 				}
 
-				$sold  = absint( $registration['prices'][ $type ]['sold'] );
-				$total = absint( $registration['prices'][ $type ]['tickets'] );
+				$sold  = absint( $registration['prices'][ sanitize_key( $type ) ]['sold'] );
+				$total = absint( $registration['prices'][ sanitize_key( $type ) ]['tickets'] );
 				if ( $sold + $count > $total ) {
 					return new WP_Error( 'mt_out_of_stock', __( 'Not enough tickets remain for this ticket type.', 'my-tickets' ) );
 				}
 
-				$registration['prices'][ $type ]['sold'] = $sold + $count;
+				$registration['prices'][ sanitize_key( $type ) ]['sold'] = $sold + $count;
 			}
 		} elseif ( 'continuous' === $method ) {
 			$current_sold = 0;
@@ -552,8 +606,8 @@ function mt_claim_stock_for_purchase( $event_id, $purchase ) {
 				if ( 0 >= $count ) {
 					continue;
 				}
-				$sold                                    = absint( $registration['prices'][ $type ]['sold'] );
-				$registration['prices'][ $type ]['sold'] = $sold + $count;
+				$sold                                    = absint( $registration['prices'][ sanitize_key( $type ) ]['sold'] );
+				$registration['prices'][ sanitize_key( $type ) ]['sold'] = $sold + $count;
 			}
 		} else {
 			foreach ( $purchase as $type => $ticket ) {
@@ -561,8 +615,8 @@ function mt_claim_stock_for_purchase( $event_id, $purchase ) {
 				if ( 0 >= $count ) {
 					continue;
 				}
-				$sold                                    = absint( $registration['prices'][ $type ]['sold'] );
-				$registration['prices'][ $type ]['sold'] = $sold + $count;
+				$sold                                    = absint( $registration['prices'][ sanitize_key( $type ) ]['sold'] );
+				$registration['prices'][ sanitize_key( $type ) ]['sold'] = $sold + $count;
 			}
 		}
 
@@ -769,12 +823,14 @@ function mt_calculate_cart_cost( $purchased, $payment_id ) {
 			$prices = mt_get_prices( $event_id, $payment_id );
 			if ( $prices ) {
 				foreach ( $tickets as $type => $ticket ) {
-					if ( (int) $ticket['count'] > 0 ) {
+					// if a value is passed that is not an integer, treat it as 1 ticket.
+					$count = ( is_numeric( $ticket['count'] ) && str_contains( $ticket['count'], '.' ) ) ? 1 : absint( $ticket['count'] );
+					if ( $count > 0 ) {
 						$price = ( isset( $prices[ $type ] ) ) ? $prices[ $type ]['price'] : '';
 						if ( $price ) {
 							$price = mt_handling_price( $price, $event_id );
 						}
-						$total = $total + ( $price * $ticket['count'] );
+						$total = $total + ( $price * $count );
 					}
 				}
 			}

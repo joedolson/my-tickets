@@ -185,7 +185,8 @@ function mt_format_purchase( $purchase, $format = false, $payment_id = false ) {
 				$handling_notice = '';
 				$tickets_list    = '';
 				foreach ( $tickets as $type => $ticket ) {
-					if ( $ticket['count'] > 0 ) {
+					$count = absint( $ticket['count'] );
+					if ( $count > 0 ) {
 						$price = (float) $ticket['price'];
 						$orig  = mt_get_original_ticket_price( $event_id, $type );
 						if ( 'event' === $counting ) {
@@ -213,10 +214,10 @@ function mt_format_purchase( $purchase, $format = false, $payment_id = false ) {
 						}
 						if ( $is_html ) {
 							// translators: Type of tickets, cost of tickets, price of tickets.
-							$tickets_list .= sprintf( _n( '%1$s: %3$d ticket at %2$s', '%1$s: %3$d tickets at %2$s', $ticket['count'], 'my-tickets' ), '<strong>' . $type . '</strong>', $display_price, $ticket['count'] ) . $handling_notice . $sep;
+							$tickets_list .= sprintf( _n( '%1$s: %3$d ticket at %2$s', '%1$s: %3$d tickets at %2$s', $ticket['count'], 'my-tickets' ), '<strong>' . esc_html( $type ) . '</strong>', $display_price, $ticket['count'] ) . $handling_notice . $sep;
 						} else {
 							// translators: type of tickets, cost of tickets, price of tickets.
-							$tickets_list .= sprintf( _n( '%1$s: %3$d ticket at %2$s', '%1$s: %3$d tickets at %2$s', $ticket['count'], 'my-tickets' ), $type, $display_price, $ticket['count'] ) . $handling_notice . $sep;
+							$tickets_list .= sprintf( _n( '%1$s: %3$d ticket at %2$s', '%1$s: %3$d tickets at %2$s', $ticket['count'], 'my-tickets' ), esc_html( $type ), $display_price, $ticket['count'] ) . $handling_notice . $sep;
 						}
 					}
 				}
@@ -242,7 +243,7 @@ function mt_format_purchase( $purchase, $format = false, $payment_id = false ) {
 		}
 	}
 
-	return $output;
+	return wp_kses_post( $output );
 }
 
 /**
@@ -266,7 +267,7 @@ function mt_format_address( $address ) {
 		return ( 'true' === $options['mt_html_email'] ) ? wpautop( $output ) : PHP_EOL . $output . PHP_EOL;
 	}
 
-	return $output;
+	return wp_kses_post( $output );
 }
 
 /**

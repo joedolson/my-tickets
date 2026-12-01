@@ -28,7 +28,7 @@ function my_tickets_cart( $content ) {
 		$content        = $content_before . $cart . $content_after;
 	}
 
-	return $content;
+	return wp_kses( $content, mt_kses_elements() );
 }
 
 add_action( 'init', 'mt_handle_response_message' );
@@ -185,9 +185,9 @@ function mt_required_fields( $cart, $custom_fields, $context = 'input' ) {
  */
 function mt_invite_login_or_register() {
 	if ( ! is_user_logged_in() && '1' === get_option( 'users_can_register' ) ) {
-		$login = apply_filters( 'mt_login_html', "<a href='" . wp_login_url() . "'>" . __( 'Log in', 'my-tickets' ) . '</a>' );
+		$login = apply_filters( 'mt_login_html', '<a href="' . wp_login_url() . '">' . __( 'Log in', 'my-tickets' ) . '</a>' );
 		if ( '1' === get_option( 'users_can_register' ) ) {
-			$register = apply_filters( 'mt_register_html', "<a href='" . wp_registration_url() . "'>" . __( 'Create an account', 'my-tickets' ) . '</a>' );
+			$register = apply_filters( 'mt_register_html', '<a href="' . wp_registration_url() . '">' . __( 'Create an account', 'my-tickets' ) . '</a>' );
 		} else {
 			$register = '';
 		}
@@ -262,7 +262,7 @@ function mt_render_type( $type ) {
 			$return = '';
 	}
 
-	return "<input type='hidden' name='ticketing_method' value='$type' />" . apply_filters( 'mt_render_ticket_type_message', "<p class='ticket-type-message'>" . $return . '</p>', $type );
+	return '<input type="hidden" name="ticketing_method" value="' . $type . '" />' . apply_filters( 'mt_render_ticket_type_message', '<p class="ticket-type-message">' . $return . '</p>', $type );
 }
 
 /**
@@ -814,7 +814,7 @@ function mt_generate_path( $gateway ) {
 	} else {
 		$path .= '<span class="inactive"><strong>' . __( 'Payment', 'my-tickets' ) . '</strong></span>';
 	}
-	return "<div class='mt_purchase_path'>" . $path . '</div>';
+	return '<div class="mt_purchase_path">' . $path . '</div>';
 }
 
 /**
@@ -827,8 +827,10 @@ function mt_generate_path( $gateway ) {
  */
 function mt_generate_cart( $user_ID = false ) {
 	// if submitted successfully & payment required, toggle to payment form.
+	$post = array();
 	if ( isset( $_POST['_wpnonce'] ) && wp_verify_nonce( $_POST['_wpnonce'], 'mt_cart_nonce' ) ) {
 		$post = map_deep( wp_unslash( $_POST ), 'sanitize_text_field' );
+		$post = mt_verify_cart_data( $post );
 	}
 	$options     = mt_get_settings();
 	$gateway     = isset( $post['mt_gateway'] ) ? sanitize_text_field( $post['mt_gateway'] ) : false;
@@ -850,7 +852,7 @@ function mt_generate_cart( $user_ID = false ) {
 		$current_gate   = ( ! $total ) ? 'offline' : $current_gate; // Must be offline gateway if price is free.
 		$handling_total = mt_get_cart_handling( $options, $current_gate );
 		$handling       = mt_money_format( $handling_total );
-		$gateway        = "<input type='hidden' name='mt_gateway' value='" . esc_attr( $current_gate ) . "' />";
+		$gateway        = '<input type="hidden" name="mt_gateway" value="' . esc_attr( $current_gate ) . '" />';
 		$cart_page      = mt_get_cart_url();
 		if ( is_array( $cart ) && ! empty( $cart ) && $count > 0 ) {
 			$text = ( 'offline' === $current_gate ) ? __( 'Review cart and confirm reservation', 'my-tickets' ) : __( 'Review cart and make payment', 'my-tickets' );
@@ -868,8 +870,8 @@ function mt_generate_cart( $user_ID = false ) {
 			$output      = '
 		<div class="mt_cart">
 			<div class="mt-response" aria-live="assertive"></div>
-			<form action="' . esc_url( $cart_page ) . '" method="POST">' . "
-			<input class='screen-reader-text' type='submit' name='mt_submit' value='" . esc_attr( $submit_text ) . "' />" . '
+			<form action="' . esc_url( $cart_page ) . '" method="POST">
+			<input class="screen-reader-text" type="submit" name="mt_submit" value="' . esc_attr( $submit_text ) . '" />' . '
 				' . $nonce . '
 				' . $gateway;
 			$output     .= mt_generate_cart_table( $cart );
@@ -931,8 +933,8 @@ function mt_generate_cart( $user_ID = false ) {
 			 * @param string $current_gate Active gateway.
 			 */
 			$total_text = apply_filters( 'mt_cart_ticket_total_text', __( 'Ticket Total:', 'my-tickets' ), $current_gate );
-			$button     = "<p class='mt_submit'><input type='submit' name='mt_submit' value='" . esc_attr( $submit_text ) . "' /></p>";
-			$output    .= "<div class='mt_cart_total' aria-live='assertive'>" . $total_content . $total_text . " <span class='mt_total_number'>" . mt_money_format( $total ) . "</span></div>\n" . mt_invite_login_or_register() . "\n" . $custom_before . "\n" . mt_required_fields( $cart, $custom_output ) . "\n" . mt_gateways() . "$button\n<input type='hidden' name='my-tickets' value='true' />" . apply_filters( 'mt_cart_hidden_fields', '' ) . '</form>' . mt_copy_cart() . '</div>';
+			$button     = '<p class="mt_submit"><input type="submit" name="mt_submit" value="' . esc_attr( $submit_text ) . '" /></p>';
+			$output    .= '<div class="mt_cart_total" aria-live="assertive">' . $total_content . $total_text . " <span class=\"mt_total_number\">" . mt_money_format( $total ) . "</span></div>\n" . mt_invite_login_or_register() . "\n" . $custom_before . "\n" . mt_required_fields( $cart, $custom_output ) . "\n" . mt_gateways() . "$button\n" . '<input type="hidden" name="my-tickets" value="true" />' . apply_filters( 'mt_cart_hidden_fields', '' ) . '</form>' . mt_copy_cart() . '</div>';
 		} else {
 			do_action( 'mt_cart_is_empty' );
 			$expiration = '';
@@ -975,7 +977,7 @@ function mt_generate_cart( $user_ID = false ) {
 					 * @return string
 					 */
 					$append = apply_filters( 'mt_confirmed_transaction', '', $receipt, $purchase, $post_id );
-					$output = $prepend . "<div class='transaction-purchase panel'><div class='inner'><p>" . __( 'Receipt ID:', 'my-tickets' ) . " <code><a href='$link'>$receipt</a></code></p>" . mt_format_purchase( $purchase, 'html', $post_id ) . $append . '</div></div>';
+					$output = $prepend . '<div class="transaction-purchase panel"><div class="inner"><p>' . __( 'Receipt ID:', 'my-tickets' ) . " <code><a href='$link'>$receipt</a></code></p>" . mt_format_purchase( $purchase, 'html', $post_id ) . $append . '</div></div>';
 					/**
 					 * Purchase is now completed.
 					 *
@@ -1013,7 +1015,7 @@ function mt_copy_cart() {
 		$unique_id = mt_get_unique_id();
 		if ( $unique_id ) {
 			$url = wp_nonce_url( admin_url( "post-new.php?post_type=mt-payments&amp;cart=$unique_id" ), 'create-admin-payment' );
-			return "<p class='create-admin-payment'><a id='create-admin-payment' href='" . esc_url( $url ) . "'>" . __( 'Create new admin payment with this cart', 'my-tickets' ) . '</a> <span class="dashicons dashicons-tickets" aria-hidden="true"></span></p>';
+			return '<p class="create-admin-payment"><a id="create-admin-payment" href="' . esc_url( $url ) . '">' . __( 'Create new admin payment with this cart', 'my-tickets' ) . '</a> <span class="dashicons dashicons-tickets" aria-hidden="true"></span></p>';
 		}
 	}
 
@@ -1039,7 +1041,7 @@ function mt_core_link_title( $event_title, $event ) {
 		$link = mt_get_event_link( $event->ID );
 	}
 	if ( $link ) {
-		return "<a href='$link'>$event_title</a>";
+		return '<a href="' . esc_url( $link ) . '">' . $event_title . '</a>';
 	} else {
 		return $event_title;
 	}
@@ -1124,7 +1126,7 @@ function mt_generate_cart_table( $cart, $payment = false, $format = 'cart' ) {
 					$date = ( $general ) ? sprintf( __( 'Tickets valid until %s', 'my-tickets' ), $valid_til ) : $data['event_begin'] . ' ' . $data['event_time'];
 				}
 				$dt_format = apply_filters( 'mt_cart_datetime', get_option( 'date_format' ) . ' @ ' . get_option( 'time_format' ) );
-				$datetime  = "<span class='mt-datetime'>" . ( ( $general ) ? $date : date_i18n( $dt_format, strtotime( $date ) ) ) . '</span>';
+				$datetime  = '<span class="mt-datetime">' . ( ( $general ) ? $date : date_i18n( $dt_format, strtotime( $date ) ) ) . '</span>';
 				if ( is_array( $order ) && ! empty( $order ) ) {
 					foreach ( $order as $type => $count ) {
 						if ( ! mt_can_order( $type ) || ! $count ) {
@@ -1151,17 +1153,16 @@ function mt_generate_cart_table( $cart, $payment = false, $format = 'cart' ) {
 									$count = $max;
 								}
 								if ( 'event' === $sales_type ) {
-									$datetime = "<span class='mt-datetime'>" . date_i18n( $dt_format, strtotime( $label ) ) . '</span>';
+									$datetime = '<span class="mt-datetime">' . date_i18n( $dt_format, strtotime( $label ) ) . '</span>';
 									$label    = '';
 								} else {
 									$label = ': <em>' . $label . '</em>';
 								}
 								if ( 'cart' === $format || is_admin() ) {
-									$hidden = "
-											<input type='hidden' class='mt_count' name='mt_cart_order[$event_id][$type][count]' value='$count' />
-											<input type='hidden' name='mt_cart_order[$event_id][$type][price]' value='$price' />";
+									$hidden = '<input type="hidden" class="mt_count" name="mt_cart_order[' . $event_id . '][' . $type . '][count]" value="' . $count . '" />
+											<input type="hidden" name="mt_cart_order[' . $event_id . '][' . $type . '][price]" value="' . $price . '" />';
 									if ( isset( $prices[ $type ]['orig_price'] ) ) {
-										$hidden .= "<input type='hidden' name='mt_cart_order[$event_id][$type][orig_price]' value='$orig_price' />";
+										$hidden .= '<input type="hidden" name="mt_cart_order[' . $event_id . '][' . $type . '][orig_price]" value="' . $orig_price . '" />';
 									}
 								} else {
 									$hidden = '';
@@ -1183,16 +1184,16 @@ function mt_generate_cart_table( $cart, $payment = false, $format = 'cart' ) {
 								 */
 								$custom = apply_filters( 'mt_show_in_cart_fields', '', $event_id, $payment, $type, $count, $format );
 								// Translators: (number of tickets) at (price per ticket).
-								$cart_message = sprintf( __( '%1$s at %2$s', 'my-tickets' ), "<span class='count' data-limit='$max'>$count</span>", mt_money_format( $price ) );
-								$output      .= "
-											<tr id='mt_cart_order_$event_id" . '_' . "$type' class='mt_row_$event_id'>
-												<th scope='row'><div class='mt-title-wrapper'>$image<div class='mt-title-content'>$title$label<br />$datetime$hidden$custom</div></div></th>
-												<td class='mt-order' aria-live='assertive'>" . $cart_message . '</td>';
+								$cart_message = sprintf( __( '%1$s at %2$s', 'my-tickets' ), '<span class="count" data-limit="' . $max . '">' . $count . '</span>', mt_money_format( $price ) );
+								$output      .= '
+											<tr id="mt_cart_order_' . $event_id . '_' . $type . '" class="mt_row_' . $event_id . '">
+												<th scope="row"><div class="mt-title-wrapper">' . $image . '<div class="mt-title-content">' . $title . $label . '<br />' . $datetime . $hidden . $custom . '</div></div></th>
+												<td class="mt-order" aria-live="assertive">' . $cart_message . '</td>';
 								if ( 'cart' === $format && apply_filters( 'mt_include_update_column', true ) ) {
 									if ( 'true' === $registration['multiple'] ) {
-										$output .= "<td class='mt-update-column'><div class='mt-update-buttons'><button data-id='$event_id' data-type='$type' rel='#mt_cart_order_$event_id" . '_' . "$type' class='more'><span aria-hidden='true' class='dashicons dashicons-plus'></span><span class='screen-reader-text'> " . __( 'Add a ticket', 'my-tickets' ) . "</span></button> <button data-id='$event_id' data-type='$type' rel='#mt_cart_order_$event_id" . '_' . "$type' class='less'><span aria-hidden='true' class='dashicons dashicons-minus'></span><span class='screen-reader-text'> " . __( 'Remove a ticket', 'my-tickets' ) . "</span></button> <button data-id='$event_id' data-type='$type' rel='#mt_cart_order_$event_id" . '_' . "$type' class='remove'><span aria-hidden='true' class='dashicons dashicons-no'></span><span class='screen-reader-text'> " . __( 'Remove from cart', 'my-tickets' ) . '</span></button></div></td>';
+										$output .= '<td class="mt-update-column"><div class="mt-update-buttons"><button data-id="' . $event_id . '" data-type="' . $type . '" rel="#mt_cart_order_' . $event_id . '_' . $type . '" class="more"><span aria-hidden="true" class="dashicons dashicons-plus"></span><span class="screen-reader-text"> ' . __( 'Add a ticket', 'my-tickets' ) . '</span></button> <button data-id="' . $event_id . '" data-type="' . $type . '" rel="#mt_cart_order_' . $event_id . '_' . $type . '" class="less"><span aria-hidden="true" class="dashicons dashicons-minus"></span><span class="screen-reader-text"> ' . __( 'Remove a ticket', 'my-tickets' ) . '</span></button> <button data-id="' . $event_id . '" data-type="' . $type . '" rel="#mt_cart_order_' . $event_id . '_' . $type . '" class="remove"><span aria-hidden="true" class="dashicons dashicons-no"></span><span class="screen-reader-text"> ' . __( 'Remove from cart', 'my-tickets' ) . '</span></button></div></td>';
 									} else {
-										$output .= "<td class='mt-update-column'><div class='mt-update-buttons'><button data-id='$event_id' data-type='$type' rel='#mt_cart_order_$event_id" . '_' . "$type' class='remove'><span aria-hidden='true' class='dashicons dashicons-no'></span><span class='screen-reader-text'> " . __( 'Remove from cart', 'my-tickets' ) . '</span></button>' . apply_filters( 'mt_no_multiple_registration', '' ) . '</div></td>';
+										$output .= '<td class="mt-update-column"><div class="mt-update-buttons"><button data-id="' . $event_id . '" data-type="' . $type . '" rel="#mt_cart_order_' . $event_id . '_' . $type . '" class="remove"><span aria-hidden="true" class="dashicons dashicons-no"></span><span class="screen-reader-text"> ' . __( 'Remove from cart', 'my-tickets' ) . '</span></button>' . apply_filters( 'mt_no_multiple_registration', '' ) . '</div></td>';
 									}
 								}
 								$output .= '</tr>';
@@ -1297,8 +1298,8 @@ function mt_generate_gateway( $cart ) {
 		}
 		$shipping_total = ( 'postal' === $ticket_method && is_numeric( $options['mt_shipping'] ) ) ? $options['mt_shipping'] : 0;
 		$handling_total = mt_get_cart_handling( $options, $mt_gateway );
-		$shipping       = ( $shipping_total ) ? "<div class='mt_cart_shipping mt_cart_label'>" . __( 'Shipping:', 'my-tickets' ) . " <span class='mt_shipping_number mt_cart_value'>" . mt_money_format( $shipping_total ) . '</span></div>' : '';
-		$handling       = ( $handling_total ) ? "<div class='mt_cart_handling mt_cart_label'>" . __( 'Handling:', 'my-tickets' ) . " <span class='mt_handling_number mt_cart_value'>" . mt_money_format( $handling_total ) . '</span></div>' : '';
+		$shipping       = ( $shipping_total ) ? '<div class="mt_cart_shipping mt_cart_label">' . __( 'Shipping:', 'my-tickets' ) . " <span class='mt_shipping_number mt_cart_value'>" . mt_money_format( $shipping_total ) . '</span></div>' : '';
+		$handling       = ( $handling_total ) ? '<div class="mt_cart_handling mt_cart_label">' . __( 'Handling:', 'my-tickets' ) . " <span class='mt_handling_number mt_cart_value'>" . mt_money_format( $handling_total ) . '</span></div>' : '';
 		$tick_handling  = mt_handling_notice();
 		$other_charges  = apply_filters( 'mt_custom_charges', 0, $cart, $mt_gateway );
 		$other_notices  = apply_filters( 'mt_custom_notices', '', $cart, $mt_gateway );
@@ -1308,7 +1309,7 @@ function mt_generate_gateway( $cart ) {
 			$mt_gateway = 'offline';
 		}
 
-		$report_total = "<div class='mt_cart_total'><p>" . apply_filters( 'mt_cart_total_text', __( 'Total:', 'my-tickets' ), $mt_gateway ) . " <span class='mt_total_number'>" . mt_money_format( $total + $shipping_total + $handling_total + $other_charges ) . '</span></p></div>';
+		$report_total = '<div class="mt_cart_total"><p>' . apply_filters( 'mt_cart_total_text', __( 'Total:', 'my-tickets' ), $mt_gateway ) . " <span class='mt_total_number'>" . mt_money_format( $total + $shipping_total + $handling_total + $other_charges ) . '</span></p></div>';
 		$args         = apply_filters(
 			'mt_payment_form_args',
 			array(

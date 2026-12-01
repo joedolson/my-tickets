@@ -716,6 +716,7 @@ function mt_post_meta( $id ) {
 		// create new ticket purchase.
 		if ( isset( $_POST['mt_cart_order'] ) ) {
 			$purchased = map_deep( $_POST['mt_cart_order'], 'sanitize_text_field' );
+			$purchased = mt_verify_cart_data( $purchased );
 			mt_create_tickets( $id, $purchased );
 			// handle custom fields in custom orders.
 			do_action( 'mt_save_payment_fields', $id, $_POST, $purchased );
