@@ -1054,7 +1054,7 @@ function mt_download_csv_event() {
 						fputcsv( $fh, mt_csv_escape_row( $row ) );
 					}
 				}
-				fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+				fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 			}
 			exit;
 		}
@@ -1093,7 +1093,7 @@ function mt_download_csv_tickets() {
 				foreach ( $report as $row ) {
 					fputcsv( $fh, mt_csv_escape_row( $row ) );
 				}
-				fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+				fclose( $fh ); // WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 			}
 			exit;
 		}
@@ -1125,7 +1125,7 @@ function mt_download_csv_time() {
 				foreach ( $csv as $row ) {
 					fputcsv( $fh, mt_csv_escape_row( $row ) );
 				}
-				fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+				fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 			}
 			exit;
 		}
@@ -1154,7 +1154,7 @@ function mt_download_csv_customers() {
 				foreach ( $customers as $customer ) {
 					fputcsv( $fh, mt_csv_escape_row( array( $customer['email'], $customer['first_name'], $customer['last_name'], $customer['payments'], $customer['total'], $customer['last_date'] ) ) );
 				}
-				fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+				fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 			}
 			exit;
 		}
