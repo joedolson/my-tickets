@@ -68,6 +68,7 @@ test.describe( 'My Tickets front end', () => {
 		setMtSetting( 'mt_default_gateway', 'offline' );
 		setMtSetting( 'mt_phone', 'on' );
 		setMtSetting( 'mt_vat', 'on' );
+		setMtSetting( 'mt_collect_shipping', 'false' );
 		setMtSetting( 'mt_ticketing', { printable: 'on' } );
 
 		// Create event with multiple ticket types.
@@ -152,6 +153,7 @@ test.describe( 'My Tickets front end', () => {
 		setMtSetting( 'mt_ticketing', { eticket: 'on' } );
 		setMtSetting( 'mt_phone', 'off' );
 		setMtSetting( 'mt_vat', 'off' );
+		setMtSetting( 'mt_collect_shipping', 'false' );
 
 		// Create event with multiple ticket types.
 		const event = await createTicketedEvent(
