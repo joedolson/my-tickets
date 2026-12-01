@@ -189,8 +189,10 @@ function mt_get_settings( $setting = '', $bypass_cache = false ) {
  * @param mixed $new_value New option value.
  */
 function mt_clear_settings_cache_on_update( $old_value, $new_value ) {
-	global $mt_settings_cache_valid;
-	$mt_settings_cache_valid = false;
+	if ( $old_value !== $new_value ) {
+		global $mt_settings_cache_valid;
+		$mt_settings_cache_valid = false;
+	}
 }
 
 add_action( 'update_option_mt_settings', 'mt_clear_settings_cache_on_update', 10, 2 );
