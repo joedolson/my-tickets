@@ -32,10 +32,10 @@ test.describe( 'My Tickets accessibility', () => {
 		setMtSetting( 'mt_gateway', [ 'offline' ] );
 		setMtSetting( 'mt_default_gateway', 'offline' );
 		setMtSetting( 'mt_ticketing', {
-			printable: 'Printable',
-			eticket: 'E-ticket',
-			postal: 'Postal mail',
-			willcall: 'Will call',
+			printable: 'on',
+			eticket: 'on',
+			postal: 'on',
+			willcall: 'on',
 		} );
 
 		const event = await createTicketedEvent( requestUtils, 'My Tickets A11y Cart Test' );
@@ -63,6 +63,7 @@ test.describe( 'My Tickets accessibility', () => {
 		await cart.locator( '#mt_email' ).fill( 'ada@example.com' );
 		await cart.locator( '#mt_phone' ).fill( '555-0100' );
 		await cart.locator( '#mt_vat' ).fill( 'GB123456789' );
+		await cart.locator( 'select[name="ticketing_method"]' ).selectOption( 'willcall' );
 		await cart.locator( 'p.mt_submit input[type="submit"]' ).click();
 
 		// Payment view: confirmation of entered data plus the offline gateway form with address fields.
