@@ -814,20 +814,20 @@ add_action( 'wp_ajax_delete_ticket', 'mt_ajax_delete_ticket' );
  * Delete a single occurrence of an event from the event manager.
  */
 function mt_ajax_delete_ticket() {
-	$event_id   = (int) $_REQUEST['event_id'];
-	$payment_id = (int) $_REQUEST['payment_id'];
-	$ticket     = sanitize_text_field( $_REQUEST['ticket'] );
-
-	if ( ! check_ajax_referer( 'mt-move-ticket', 'security', false ) ) {
-		wp_send_json(
-			array(
-				'success'  => 0,
-				'response' => __( 'Invalid Security Check', 'my-tickets' ),
-			)
-		);
-	}
-
 	if ( current_user_can( 'mt-view-reports' ) ) {
+		$event_id   = (int) $_REQUEST['event_id'];
+		$payment_id = (int) $_REQUEST['payment_id'];
+		$ticket     = sanitize_text_field( $_REQUEST['ticket'] );
+
+		if ( ! check_ajax_referer( 'mt-move-ticket', 'security', false ) ) {
+			wp_send_json(
+				array(
+					'success'  => 0,
+					'response' => __( 'Invalid Security Check', 'my-tickets' ),
+				)
+			);
+		}
+
 		$ticket_data = get_post_meta( $event_id, '_' . $ticket, true );
 		$removed     = mt_remove_ticket( $event_id, $ticket, $ticket_data, $payment_id );
 		if ( $removed ) {
@@ -869,40 +869,40 @@ add_action( 'wp_ajax_move_ticket', 'mt_ajax_move_ticket' );
  * Delete a single occurrence of an event from the event manager.
  */
 function mt_ajax_move_ticket() {
-	$event_id   = (int) $_REQUEST['event_id'];
-	$target     = (int) $_REQUEST['target'];
-	$type       = sanitize_text_field( $_REQUEST['type'] );
-	$payment_id = (int) $_REQUEST['payment_id'];
-	$ticket     = sanitize_text_field( $_REQUEST['ticket'] );
-
-	if ( ! check_ajax_referer( 'mt-move-ticket', 'security', false ) ) {
-		wp_send_json(
-			array(
-				'success'  => 0,
-				'response' => __( 'Invalid Security Check', 'my-tickets' ),
-			)
-		);
-	}
-
-	if ( $event_id === $target ) {
-		wp_send_json(
-			array(
-				'success'  => 0,
-				'response' => __( 'The new event provided is the same as the current event.', 'my-tickets' ),
-			)
-		);
-	}
-
-	if ( ! $event_id || ! ( $target || $type ) || ! $ticket ) {
-		wp_send_json(
-			array(
-				'success'  => 0,
-				'response' => __( 'Please provide an ID for a post configured to sell tickets.', 'my-tickets' ),
-			)
-		);
-	}
-
 	if ( current_user_can( 'mt-view-reports' ) ) {
+		$event_id   = (int) $_REQUEST['event_id'];
+		$target     = (int) $_REQUEST['target'];
+		$type       = sanitize_text_field( $_REQUEST['type'] );
+		$payment_id = (int) $_REQUEST['payment_id'];
+		$ticket     = sanitize_text_field( $_REQUEST['ticket'] );
+
+		if ( ! check_ajax_referer( 'mt-move-ticket', 'security', false ) ) {
+			wp_send_json(
+				array(
+					'success'  => 0,
+					'response' => __( 'Invalid Security Check', 'my-tickets' ),
+				)
+			);
+		}
+
+		if ( $event_id === $target ) {
+			wp_send_json(
+				array(
+					'success'  => 0,
+					'response' => __( 'The new event provided is the same as the current event.', 'my-tickets' ),
+				)
+			);
+		}
+
+		if ( ! $event_id || ! ( $target || $type ) || ! $ticket ) {
+			wp_send_json(
+				array(
+					'success'  => 0,
+					'response' => __( 'Please provide an ID for a post configured to sell tickets.', 'my-tickets' ),
+				)
+			);
+		}
+
 		// If 'none', this is not a type change.
 		if ( $type && 'none' !== $type ) {
 			$result = mt_change_ticket_type( $payment_id, $event_id, $ticket, $type );
