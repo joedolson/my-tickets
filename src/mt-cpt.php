@@ -1127,24 +1127,25 @@ function filter_mt_payments( $query ) {
 	if ( ! is_admin() || ( is_admin() && ! isset( $_GET['mt_filter'] ) ) ) {
 		return;
 	}
-
-	$qv = &$query->query_vars;
-	if ( 'edit.php' === $pagenow && ! empty( $qv['post_type'] ) && 'mt-payments' === $qv['post_type'] ) {
-		if ( empty( $_GET['mt_filter'] ) || 'all' === $_GET['mt_filter'] ) {
-			return;
-		}
-		if ( isset( $_GET['mt_filter'] ) ) {
-			$value = sanitize_text_field( $_GET['mt_filter'] );
-			$query->set(
-				'meta_query',
-				array(
+	if ( isset( $_GET['nonce'] ) && wp_verify_nonce( $_GET['nonce'], 'filter-mt-payments' ) ) {
+		$qv = &$query->query_vars;
+		if ( 'edit.php' === $pagenow && ! empty( $qv['post_type'] ) && 'mt-payments' === $qv['post_type'] ) {
+			if ( empty( $_GET['mt_filter'] ) || 'all' === $_GET['mt_filter'] ) {
+				return;
+			}
+			if ( isset( $_GET['mt_filter'] ) ) {
+				$value = sanitize_text_field( $_GET['mt_filter'] );
+				$query->set(
+					'meta_query',
 					array(
-						'key'     => '_is_paid',
-						'value'   => $value,
-						'compare' => '=',
-					),
-				)
-			);
+						array(
+							'key'     => '_is_paid',
+							'value'   => $value,
+							'compare' => '=',
+						),
+					)
+				);
+			}
 		}
 	}
 }
@@ -1158,6 +1159,7 @@ function filter_mt_dropdown() {
 	if ( 'mt-payments' === $typenow ) {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$mt_filter = isset( $_GET['mt_filter'] ) ? $_GET['mt_filter'] : '';
+		wp_nonce_field( 'filter-mt-payments', 'nonce' );
 		?>
 		<label for="mt_filter" class="screen-reader-text"><?php esc_html_e( 'Filter Payments', 'my-tickets' ); ?></label>
 		<select class="postform" id="mt_filter" name="mt_filter">

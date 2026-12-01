@@ -39,7 +39,7 @@ add_action( 'init', 'mt_handle_response_message' );
  */
 function mt_handle_response_message() {
 	// if we've got a thank you message, we don't need this cart any more.
-	if ( isset( $_GET['response_code'] ) && 'thanks' === $_GET['response_code'] ) {
+	if ( isset( $_GET['response_code'] ) && 'thanks' === $_GET['response_code'] && isset( $_GET['k'] ) && wp_verify_nonce( $_GET['k'], 'mt_payment_action' ) ) {
 		mt_delete_data( 'cart' );
 		mt_delete_data( 'payment' );
 	}
@@ -63,7 +63,7 @@ function mt_response_messages() {
 	$message       = '';
 	$response_code = '';
 	$payment_id    = false;
-	if ( isset( $_GET['response_code'] ) ) {
+	if ( isset( $_GET['response_code'] ) && isset( $_GET['k'] ) && wp_verify_nonce( $_GET['k'], 'mt_payment_action' ) ) {
 		$response_code = sanitize_text_field( $_GET['response_code'] );
 		if ( 'cancel' === $response_code ) {
 			$message = __( "We're sorry you were unable to complete your purchase! Please contact us if you had any issues in the purchase process.", 'my-tickets' );
@@ -75,7 +75,7 @@ function mt_response_messages() {
 				$gateway    = get_post_meta( $payment_id, '_gateway', true );
 				if ( 'offline' === $gateway ) {
 					wp_publish_post( $payment_id );
-					$message = __( 'Thanks for your order!', 'my-tickets' );
+					$message = __( 'Thanks for your order! Payment will be due at the door.', 'my-tickets' );
 				}
 			}
 		}
@@ -87,7 +87,6 @@ function mt_response_messages() {
 			if ( ! $message ) {
 				$message = ( isset( $_GET['response_reason_text'] ) ) ? sanitize_text_field( $_GET['response_reason_text'] ) : '';
 			}
-			$message = sanitize_text_field( $message );
 		}
 		/**
 		 * Filter the message displayed to customers after handling a purchase. Output should be text only.
