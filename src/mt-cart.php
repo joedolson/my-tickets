@@ -384,6 +384,8 @@ function mt_render_field( $field, $argument = false, $context = 'input' ) {
 			$output = apply_filters( 'mt_shipping_fields', $output, $argument );
 			break;
 		case 'name':
+			$fname = '';
+			$lname = '';
 			if ( $payment_id ) {
 				$fname = get_post_meta( $payment_id, '_first_name', true );
 				$lname = get_post_meta( $payment_id, '_last_name', true );
@@ -402,6 +404,8 @@ function mt_render_field( $field, $argument = false, $context = 'input' ) {
 		case 'email':
 			if ( $payment_id ) {
 				$email = get_post_meta( $payment_id, '_email', true );
+			} else {
+				$email = '';
 			}
 			$confirm['email'] = array(
 				'label' => __( 'Email Address', 'my-tickets' ),
@@ -413,24 +417,28 @@ function mt_render_field( $field, $argument = false, $context = 'input' ) {
 		case 'phone':
 			if ( $payment_id ) {
 				$phone = get_post_meta( $payment_id, '_phone', true );
+			} else {
+				$phone = '';
 			}
 			$confirm['phone'] = array(
 				'label' => __( 'Phone', 'my-tickets' ),
 				'input' => $phone,
 			);
 
-			$output = '<div class="mt-phone mt-field-row"><p><label for="mt_phone">' . __( 'Phone (required)', 'my-tickets' ) . '</label> <input type="text" name="mt_phone" id="mt_phone" value="' . esc_attr( stripslashes( $phone ) ) . '" autocomplete="tel" required aria-required="true"  /></p></div>';
+			$output = '<div class="mt-phone mt-field-row"><p><label for="mt_phone">' . __( 'Phone (required)', 'my-tickets' ) . '</label> <input type="text" name="mt_phone" id="mt_phone" value="' . esc_attr( $phone ) . '" autocomplete="tel" required aria-required="true"  /></p></div>';
 			break;
 		case 'vat':
 			if ( $payment_id ) {
 				$vat = get_post_meta( $payment_id, '_vat', true );
+			} else {
+				$vat = '';
 			}
 			$confirm['vat'] = array(
 				'label' => __( 'VAT Number', 'my-tickets' ),
 				'input' => $vat,
 			);
 
-			$output = '<div class="mt-vat mt-field-row"><p><label for="mt_vat">' . __( 'VAT Number', 'my-tickets' ) . '</label> <input type="text" name="mt_vat" id="mt_vat" value="' . esc_attr( stripslashes( $vat ) ) . '" required aria-required="true"  /></p></div>';
+			$output = '<div class="mt-vat mt-field-row"><p><label for="mt_vat">' . __( 'VAT Number', 'my-tickets' ) . '</label> <input type="text" name="mt_vat" id="mt_vat" value="' . esc_attr( $vat ) . '" required aria-required="true"  /></p></div>';
 			break;
 	}
 	$output         = apply_filters( 'mt_render_field', $output, $field );
