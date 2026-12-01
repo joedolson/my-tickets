@@ -15,6 +15,8 @@ class Tests_My_Tickets_Check_Early_Returns extends WP_UnitTestCase {
 	public function set_up() {
 		parent::set_up();
 		wp_cache_flush();
+		// Force settings cache refresh by calling with bypass_cache.
+		mt_get_settings( '', true );
 	}
 
 	/**

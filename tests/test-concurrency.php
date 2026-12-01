@@ -29,6 +29,8 @@ class Tests_My_Tickets_Concurrency extends WP_UnitTestCase {
 	public function set_up(): void {
 		parent::set_up();
 		wp_cache_flush();
+		// Force settings cache refresh.
+		mt_get_settings( '', true );
 
 		$this->event_id = self::factory()->post->create(
 			array(

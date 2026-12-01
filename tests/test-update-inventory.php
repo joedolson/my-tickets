@@ -17,6 +17,8 @@ class Tests_My_Tickets_Update_Inventory extends WP_UnitTestCase {
 		parent::set_up();
 		// Clear any cached settings.
 		wp_cache_flush();
+		// Force settings cache refresh.
+		mt_get_settings( '', true );
 	}
 
 	/**
