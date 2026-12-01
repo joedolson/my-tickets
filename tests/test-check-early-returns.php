@@ -10,6 +10,22 @@
  */
 class Tests_My_Tickets_Check_Early_Returns extends WP_UnitTestCase {
 	/**
+	 * Set up before each test.
+	 */
+	public function set_up() {
+		parent::set_up();
+		wp_cache_flush();
+	}
+
+	/**
+	 * Clean up after each test.
+	 */
+	public function tear_down() {
+		parent::tear_down();
+		wp_cache_flush();
+	}
+
+	/**
 	 * Create a valid event with ticket configuration.
 	 *
 	 * @return int Event ID.
@@ -91,7 +107,12 @@ class Tests_My_Tickets_Check_Early_Returns extends WP_UnitTestCase {
 	 * Test mt_check_early_returns() returns false when no pricing information exists.
 	 */
 	public function test_check_early_returns_fails_with_no_pricing() {
-		$event_id = self::factory()->post->create( array( 'post_status' => 'publish' ) );
+		$event_id = self::factory()->post->create(
+			array(
+				'post_status' => 'publish',
+				'post_type'   => 'post',
+			)
+		);
 
 		update_post_meta(
 			$event_id,
@@ -102,6 +123,11 @@ class Tests_My_Tickets_Check_Early_Returns extends WP_UnitTestCase {
 				'prices'          => array(),
 			)
 		);
+
+		// Disable singular-only setting to avoid page type check failures.
+		$options                = mt_get_settings( '', true );
+		$options['mt_singular'] = 'false';
+		update_option( 'mt_settings', $options );
 
 		$result = mt_check_early_returns( $event_id, false );
 
@@ -114,7 +140,12 @@ class Tests_My_Tickets_Check_Early_Returns extends WP_UnitTestCase {
 	 * Test mt_check_early_returns() returns false with no total set.
 	 */
 	public function test_check_early_returns_fails_with_no_total() {
-		$event_id = self::factory()->post->create( array( 'post_status' => 'publish' ) );
+		$event_id = self::factory()->post->create(
+			array(
+				'post_status' => 'publish',
+				'post_type'   => 'post',
+			)
+		);
 
 		update_post_meta(
 			$event_id,
@@ -131,6 +162,11 @@ class Tests_My_Tickets_Check_Early_Returns extends WP_UnitTestCase {
 			)
 		);
 
+		// Disable singular-only setting to avoid page type check failures.
+		$options                = mt_get_settings( '', true );
+		$options['mt_singular'] = 'false';
+		update_option( 'mt_settings', $options );
+
 		$result = mt_check_early_returns( $event_id, false );
 
 		$this->assertIsArray( $result );
@@ -141,7 +177,12 @@ class Tests_My_Tickets_Check_Early_Returns extends WP_UnitTestCase {
 	 * Test mt_check_early_returns() returns false with empty total.
 	 */
 	public function test_check_early_returns_fails_with_empty_total() {
-		$event_id = self::factory()->post->create( array( 'post_status' => 'publish' ) );
+		$event_id = self::factory()->post->create(
+			array(
+				'post_status' => 'publish',
+				'post_type'   => 'post',
+			)
+		);
 
 		update_post_meta(
 			$event_id,
@@ -158,6 +199,11 @@ class Tests_My_Tickets_Check_Early_Returns extends WP_UnitTestCase {
 				),
 			)
 		);
+
+		// Disable singular-only setting to avoid page type check failures.
+		$options                = mt_get_settings( '', true );
+		$options['mt_singular'] = 'false';
+		update_option( 'mt_settings', $options );
 
 		$result = mt_check_early_returns( $event_id, false );
 
@@ -199,7 +245,12 @@ class Tests_My_Tickets_Check_Early_Returns extends WP_UnitTestCase {
 	 * Test mt_check_early_returns() returns false when counting_method is inherit but no tickets defined.
 	 */
 	public function test_check_early_returns_fails_with_inherit_and_no_tickets() {
-		$event_id = self::factory()->post->create( array( 'post_status' => 'publish' ) );
+		$event_id = self::factory()->post->create(
+			array(
+				'post_status' => 'publish',
+				'post_type'   => 'post',
+			)
+		);
 
 		update_post_meta(
 			$event_id,
@@ -216,6 +267,11 @@ class Tests_My_Tickets_Check_Early_Returns extends WP_UnitTestCase {
 				),
 			)
 		);
+
+		// Disable singular-only setting to avoid page type check failures.
+		$options                = mt_get_settings( '', true );
+		$options['mt_singular'] = 'false';
+		update_option( 'mt_settings', $options );
 
 		$result = mt_check_early_returns( $event_id, false );
 
@@ -240,7 +296,12 @@ class Tests_My_Tickets_Check_Early_Returns extends WP_UnitTestCase {
 	 * Test mt_check_early_returns() with general counting method.
 	 */
 	public function test_check_early_returns_succeeds_with_general_counting() {
-		$event_id = self::factory()->post->create( array( 'post_status' => 'publish' ) );
+		$event_id = self::factory()->post->create(
+			array(
+				'post_status' => 'publish',
+				'post_type'   => 'post',
+			)
+		);
 
 		update_post_meta(
 			$event_id,
@@ -257,6 +318,11 @@ class Tests_My_Tickets_Check_Early_Returns extends WP_UnitTestCase {
 				),
 			)
 		);
+
+		// Disable singular-only setting to avoid page type check failures.
+		$options                = mt_get_settings( '', true );
+		$options['mt_singular'] = 'false';
+		update_option( 'mt_settings', $options );
 
 		$result = mt_check_early_returns( $event_id, false );
 

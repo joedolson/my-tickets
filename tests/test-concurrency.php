@@ -28,6 +28,7 @@ class Tests_My_Tickets_Concurrency extends WP_UnitTestCase {
 	 */
 	public function set_up(): void {
 		parent::set_up();
+		wp_cache_flush();
 
 		$this->event_id = self::factory()->post->create(
 			array(
@@ -50,6 +51,7 @@ class Tests_My_Tickets_Concurrency extends WP_UnitTestCase {
 	 * Clean up lock filters after each test.
 	 */
 	public function tear_down(): void {
+		wp_cache_flush();
 		remove_all_filters( 'mt_acquire_db_lock' );
 		remove_all_filters( 'mt_release_db_lock' );
 		parent::tear_down();

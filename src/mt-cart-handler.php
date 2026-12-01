@@ -563,9 +563,8 @@ function mt_claim_stock_for_purchase( $event_id, $purchase ) {
 				$count = 0;
 			}
 			if ( 0 >= $count ) {
-				continue;
-			} else {
 				unset( $purchase[ $type ] );
+				continue;
 			}
 
 			if ( ! isset( $registration['prices'][ $type ] ) ) {

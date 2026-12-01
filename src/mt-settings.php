@@ -13,6 +13,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 } // Exit if accessed directly
 
+global $mt_settings_cache_valid;
+$mt_settings_cache_valid = false;
+
 /**
  * Custom sanitization for My Tickets templates. Sanitizes with wp_kses_post,
  * then restores single quote attribute wrappers.
@@ -146,14 +149,17 @@ function mt_export_settings_url() {
  * @return array
  */
 function mt_get_settings( $setting = '', $bypass_cache = false ) {
+	global $mt_settings_cache_valid;
 	static $options = null;
-	if ( $options && ! $bypass_cache ) {
+
+	if ( $options && ! $bypass_cache && $mt_settings_cache_valid ) {
 		if ( ! empty( $setting ) && isset( $options[ $setting ] ) ) {
 			return $options[ $setting ];
 		}
 
 		return $options;
 	}
+
 	$options  = ( ! is_array( get_option( 'mt_settings' ) ) ) ? array() : get_option( 'mt_settings' );
 	$defaults = mt_default_settings();
 	// Update settings structure for ticketing models if needed.
@@ -164,12 +170,30 @@ function mt_get_settings( $setting = '', $bypass_cache = false ) {
 		$options['defaults']          = $models;
 	}
 	$options = array_merge( $defaults, $options );
+
+	if ( ! $bypass_cache ) {
+		$mt_settings_cache_valid = true;
+	}
+
 	if ( ! empty( $setting ) && isset( $options[ $setting ] ) ) {
 		return $options[ $setting ];
 	}
 
 	return $options;
 }
+
+/**
+ * Clear the settings cache when settings are updated.
+ *
+ * @param mixed $old_value Old option value.
+ * @param mixed $new_value New option value.
+ */
+function mt_clear_settings_cache_on_update( $old_value, $new_value ) {
+	global $mt_settings_cache_valid;
+	$mt_settings_cache_valid = false;
+}
+
+add_action( 'update_option_mt_settings', 'mt_clear_settings_cache_on_update', 10, 2 );
 
 /**
  * Export settings
