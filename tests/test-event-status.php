@@ -219,7 +219,7 @@ class Tests_My_Tickets_Event_Status extends WP_UnitTestCase {
 		$event_id = $this->create_valid_event();
 
 		// Update settings to set purchase page.
-		$options = mt_get_settings();
+		$options                     = mt_get_settings();
 		$options['mt_purchase_page'] = $page_id;
 		update_option( 'mt_settings', $options );
 
@@ -239,7 +239,7 @@ class Tests_My_Tickets_Event_Status extends WP_UnitTestCase {
 		$event_id = $this->create_valid_event();
 
 		// Update settings to set receipt page.
-		$options = mt_get_settings();
+		$options                    = mt_get_settings();
 		$options['mt_receipt_page'] = $page_id;
 		update_option( 'mt_settings', $options );
 
@@ -259,7 +259,7 @@ class Tests_My_Tickets_Event_Status extends WP_UnitTestCase {
 		$event_id = $this->create_valid_event();
 
 		// Update settings to set tickets page.
-		$options = mt_get_settings();
+		$options                    = mt_get_settings();
 		$options['mt_tickets_page'] = $page_id;
 		update_option( 'mt_settings', $options );
 

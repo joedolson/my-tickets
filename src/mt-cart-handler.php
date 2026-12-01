@@ -52,32 +52,31 @@ function mt_handle_cart() {
  */
 function mt_verify_cart_data( $post ) {
 	$cart = isset( $post['mt_cart_order'] ) ? $post['mt_cart_order'] : array();
-	
 	foreach ( $cart as $event_id => $event_tickets ) {
 		if ( ! is_array( $event_tickets ) ) {
 			continue;
 		}
-		
+
 		// Get valid ticket types for this event.
-		$prices = mt_get_prices( $event_id );
+		$prices      = mt_get_prices( $event_id );
 		$valid_types = ( is_array( $prices ) ) ? array_keys( $prices ) : array();
-		
+
 		foreach ( $event_tickets as $type => $ticket_data ) {
 			if ( ! is_array( $ticket_data ) ) {
 				continue;
 			}
-			
+
 			// Check if ticket type exists in event's ticket types.
 			if ( ! in_array( $type, $valid_types, true ) ) {
 				unset( $cart[ $event_id ][ $type ] );
 				continue;
 			}
-			
+
 			// Verify count is a whole number.
 			if ( isset( $ticket_data['count'] ) ) {
 				$count = $ticket_data['count'];
 				// Check if it's a decimal number and unset it.
-				if ( is_numeric( $count ) && ( (string) $count !== (string) absint( $count ) ) ) {
+				if ( is_numeric( $count ) && ( (string) absint( $count ) ) !== (string) $count ) {
 					unset( $cart[ $event_id ][ $type ] );
 				} else {
 					$cart[ $event_id ][ $type ]['count'] = absint( $count );
@@ -606,8 +605,9 @@ function mt_claim_stock_for_purchase( $event_id, $purchase ) {
 				if ( 0 >= $count ) {
 					continue;
 				}
-				$sold                                    = absint( $registration['prices'][ sanitize_key( $type ) ]['sold'] );
-				$registration['prices'][ sanitize_key( $type ) ]['sold'] = $sold + $count;
+				$type                                    = sanitize_key( $type );
+				$sold                                    = absint( $registration['prices'][ $type ]['sold'] );
+				$registration['prices'][ $type ]['sold'] = $sold + $count;
 			}
 		} else {
 			foreach ( $purchase as $type => $ticket ) {
@@ -615,8 +615,9 @@ function mt_claim_stock_for_purchase( $event_id, $purchase ) {
 				if ( 0 >= $count ) {
 					continue;
 				}
-				$sold                                    = absint( $registration['prices'][ sanitize_key( $type ) ]['sold'] );
-				$registration['prices'][ sanitize_key( $type ) ]['sold'] = $sold + $count;
+				$type                                    = sanitize_key( $type );
+				$sold                                    = absint( $registration['prices'][ $type ]['sold'] );
+				$registration['prices'][ $type ]['sold'] = $sold + $count;
 			}
 		}
 

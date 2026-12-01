@@ -48,7 +48,7 @@ class Tests_My_Tickets_Check_Early_Returns extends WP_UnitTestCase {
 		);
 
 		// Disable singular-only setting to avoid page type check failures.
-		$options = mt_get_settings( '', true );
+		$options                = mt_get_settings( '', true );
 		$options['mt_singular'] = 'false';
 		update_option( 'mt_settings', $options );
 
@@ -74,7 +74,7 @@ class Tests_My_Tickets_Check_Early_Returns extends WP_UnitTestCase {
 		$event_id = self::factory()->post->create( array( 'post_status' => 'publish' ) );
 
 		// Update settings to set purchase page.
-		$options = mt_get_settings( '', true );
+		$options                     = mt_get_settings( '', true );
 		$options['mt_purchase_page'] = $page_id;
 		update_option( 'mt_settings', $options );
 
