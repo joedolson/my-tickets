@@ -1,6 +1,6 @@
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 const { createTicketedEvent, REGISTRATION_OPTIONS_MULTI_TYPE } = require( '../config/fixtures' );
-const { setMtSetting } = require( '../config/wp-cli' );
+const { setMtSetting, wpCli } = require( '../config/wp-cli' );
 
 test.describe( 'My Tickets front end', () => {
 	test( 'add to cart form renders for an event with ticket sales', async ( { page, requestUtils } ) => {
@@ -61,9 +61,14 @@ test.describe( 'My Tickets front end', () => {
 		await expect( quantity ).toHaveValue( await quantity.getAttribute( 'max' ) );
 	} );
 
-	test( 'checkout with offline payment gateway includes optional fields and sends email without ticket links', async ( { page, requestUtils } ) => {
+	test( 'checkout with offline payment gateway saves optional fields and a pending payment', async ( { page, requestUtils } ) => {
+		test.setTimeout( 120000 );
 		// Configure offline gateway and ensure we have the required pages.
-		setMtSetting( 'mt_gateway', 'offline' );
+		setMtSetting( 'mt_gateway', [ 'offline' ] );
+		setMtSetting( 'mt_default_gateway', 'offline' );
+		setMtSetting( 'mt_phone', 'on' );
+		setMtSetting( 'mt_vat', 'on' );
+		setMtSetting( 'mt_ticketing', { printable: 'on' } );
 
 		// Create event with multiple ticket types.
 		const event = await createTicketedEvent(
@@ -72,26 +77,11 @@ test.describe( 'My Tickets front end', () => {
 			REGISTRATION_OPTIONS_MULTI_TYPE
 		);
 
-		// Find or create the purchase page.
-		const pagesResponse = await requestUtils.rest( {
+		const settings = JSON.parse( wpCli( [ 'option', 'get', 'mt_settings', '--format=json' ] ) );
+		const purchasePage = await requestUtils.rest( {
 			method: 'GET',
-			path: '/wp/v2/pages',
+			path: `/wp/v2/pages/${ settings.mt_purchase_page }`,
 		} );
-
-		let purchasePage = null;
-		for ( const pageData of pagesResponse ) {
-			const content = pageData.content ? pageData.content.rendered : '';
-			if ( content.includes( 'my_tickets_cart' ) || content.includes( '[ticket_cart]' ) || pageData.slug.includes( 'purchase' ) || pageData.slug.includes( 'cart' ) ) {
-				purchasePage = pageData;
-				break;
-			}
-		}
-
-		if ( ! purchasePage ) {
-			throw new Error( 'Purchase page not found. Ensure purchase page is configured.' );
-		}
-
-		setMtSetting( 'mt_purchase_page', purchasePage.id );
 
 		// Add multiple ticket types to cart.
 		await page.goto( event.link );
@@ -119,9 +109,9 @@ test.describe( 'My Tickets front end', () => {
 		await page.waitForURL( purchasePage.link );
 
 		// Fill in customer information.
-		const firstName = page.locator( 'input[name="first_name"]' ).first();
-		const lastName = page.locator( 'input[name="last_name"]' ).first();
-		const email = page.locator( 'input[name="email"]' ).first();
+		const firstName = page.locator( 'input[name="mt_fname"]' );
+		const lastName = page.locator( 'input[name="mt_lname"]' );
+		const email = page.locator( 'input[name="mt_email"]' );
 
 		await expect( firstName ).toBeVisible();
 		await expect( lastName ).toBeVisible();
@@ -131,20 +121,10 @@ test.describe( 'My Tickets front end', () => {
 		await lastName.fill( 'Doe' );
 		await email.fill( 'john.doe@example.test' );
 
-		// Fill optional fields if visible.
-		const phone = page.locator( 'input[name="phone"]' );
-		const vat = page.locator( 'input[name="vat"]' );
-		const address = page.locator( 'input[name="address"]' );
+		await page.locator( 'input[name="mt_phone"]' ).fill( '555-1234' );
+		await page.locator( 'input[name="mt_vat"]' ).fill( 'VAT123456' );
 
-		if ( await phone.isVisible() ) {
-			await phone.fill( '555-1234' );
-		}
-		if ( await vat.isVisible() ) {
-			await vat.fill( 'VAT123456' );
-		}
-		if ( await address.isVisible() ) {
-			await address.fill( '123 Main St' );
-		}
+		await page.locator( 'input[name="mt_submit"]:not(.screen-reader-text)' ).click();
 
 		// Submit offline payment form.
 		const submitButton = page.locator( 'input[name="submit"]' ).last();
@@ -156,21 +136,22 @@ test.describe( 'My Tickets front end', () => {
 		const thankYouMessage = page.locator( 'body' );
 		await expect( thankYouMessage ).toContainText( 'Thanks for your order' );
 
-		// Verify payment was created with Pending status (since we paid offline).
-		const payments = await requestUtils.rest( {
-			method: 'GET',
-			path: '/wp/v2/mt-payments',
-		} );
-
-		expect( payments.length ).toBeGreaterThan( 0 );
-		const payment = payments[ 0 ];
-		expect( payment.status ).toBe( 'publish' );
+		const paymentId = new URL( page.url() ).searchParams.get( 'payment_id' );
+		expect( paymentId ).toMatch( /^\d+$/ );
+		expect( wpCli( [ 'post', 'get', paymentId, '--field=post_status' ] ).trim() ).toBe( 'publish' );
+		expect( wpCli( [ 'post', 'meta', 'get', paymentId, '_is_paid' ] ).trim() ).toBe( 'Pending' );
+		expect( wpCli( [ 'post', 'meta', 'get', paymentId, '_phone' ] ).trim() ).toBe( '555-1234' );
+		expect( wpCli( [ 'post', 'meta', 'get', paymentId, '_vat' ] ).trim() ).toBe( 'VAT123456' );
 	} );
 
-	test( 'payment completion sends email with ticket links for etickets and rendereable tickets', async ( { page, requestUtils } ) => {
+	test( 'payment completion delivers etickets', async ( { page, requestUtils } ) => {
+		test.setTimeout( 120000 );
 		// Configure offline gateway and eticket method.
-		setMtSetting( 'mt_gateway', 'offline' );
-		setMtSetting( 'mt_ticketing_method', 'eticket' );
+		setMtSetting( 'mt_gateway', [ 'offline' ] );
+		setMtSetting( 'mt_default_gateway', 'offline' );
+		setMtSetting( 'mt_ticketing', { eticket: 'on' } );
+		setMtSetting( 'mt_phone', 'off' );
+		setMtSetting( 'mt_vat', 'off' );
 
 		// Create event with multiple ticket types.
 		const event = await createTicketedEvent(
@@ -179,26 +160,11 @@ test.describe( 'My Tickets front end', () => {
 			REGISTRATION_OPTIONS_MULTI_TYPE
 		);
 
-		// Get purchase page.
-		const pagesResponse = await requestUtils.rest( {
+		const settings = JSON.parse( wpCli( [ 'option', 'get', 'mt_settings', '--format=json' ] ) );
+		const purchasePage = await requestUtils.rest( {
 			method: 'GET',
-			path: '/wp/v2/pages',
+			path: `/wp/v2/pages/${ settings.mt_purchase_page }`,
 		} );
-
-		let purchasePage = null;
-		for ( const pageData of pagesResponse ) {
-			const content = pageData.content ? pageData.content.rendered : '';
-			if ( content.includes( 'my_tickets_cart' ) || content.includes( '[ticket_cart]' ) || pageData.slug.includes( 'purchase' ) || pageData.slug.includes( 'cart' ) ) {
-				purchasePage = pageData;
-				break;
-			}
-		}
-
-		if ( ! purchasePage ) {
-			throw new Error( 'Purchase page not found' );
-		}
-
-		setMtSetting( 'mt_purchase_page', purchasePage.id );
 
 		// Add tickets and checkout.
 		await page.goto( event.link );
@@ -221,90 +187,45 @@ test.describe( 'My Tickets front end', () => {
 		await page.waitForURL( purchasePage.link );
 
 		// Fill info and checkout.
-		const firstName = page.locator( 'input[name="first_name"]' ).first();
-		const lastName = page.locator( 'input[name="last_name"]' ).first();
-		const email = page.locator( 'input[name="email"]' ).first();
+		const firstName = page.locator( 'input[name="mt_fname"]' );
+		const lastName = page.locator( 'input[name="mt_lname"]' );
+		const email = page.locator( 'input[name="mt_email"]' );
 
 		await firstName.fill( 'Jane' );
 		await lastName.fill( 'Smith' );
 		await email.fill( 'jane.smith@example.test' );
 
+		await page.locator( 'input[name="mt_submit"]:not(.screen-reader-text)' ).click();
 		const submitButton = page.locator( 'input[name="submit"]' ).last();
 		await submitButton.click();
 
 		// Should be on thank you page.
 		await page.waitForURL( /response_code=thanks/ );
 
-		// Retrieve the payment post.
-		const payments = await requestUtils.rest( {
-			method: 'GET',
-			path: '/wp/v2/mt-payments',
-		} );
-
-		expect( payments.length ).toBeGreaterThan( 0 );
-		const payment = payments[ 0 ];
-		const paymentId = payment.id;
+		const paymentId = new URL( page.url() ).searchParams.get( 'payment_id' );
+		expect( paymentId ).toMatch( /^\d+$/ );
+		expect( wpCli( [ 'post', 'meta', 'get', paymentId, '_is_paid' ] ).trim() ).toBe( 'Pending' );
+		expect( wpCli( [ 'post', 'meta', 'get', paymentId, '_ticketing_method' ] ).trim() ).toBe( 'eticket' );
 
 		// Mark payment as Completed to trigger eticket generation and email with ticket links.
-		await requestUtils.rest( {
-			method: 'POST',
-			path: `/wp/v2/mt-payments/${ paymentId }`,
-			data: {
-				meta: {
-					_is_paid: 'Completed',
-				},
-			},
-		} );
+		wpCli( [ 'post', 'meta', 'delete', paymentId, '_is_delivered' ] );
+		wpCli( [ 'post', 'meta', 'update', paymentId, '_is_paid', 'Completed' ] );
+		wpCli( [ 'post', 'meta', 'update', paymentId, '_last_status', 'Pending' ] );
 
 		// Publish the payment to trigger notifications.
-		await requestUtils.rest( {
-			method: 'POST',
-			path: `/wp/v2/mt-payments/${ paymentId }`,
-			data: {
-				status: 'publish',
-			},
-		} );
-
-		// Retrieve updated payment to verify ticket generation.
-		const updatedPayment = await requestUtils.rest( {
-			method: 'GET',
-			path: `/wp/v2/mt-payments/${ paymentId }`,
-		} );
+		wpCli( [ 'post', 'update', paymentId, '--post_status=publish' ] );
 
 		// Check that tickets were generated and delivered.
-		const isDelivered = updatedPayment.meta._is_delivered;
+		const isDelivered = wpCli( [ 'post', 'meta', 'get', paymentId, '_is_delivered' ] ).trim();
 		expect( isDelivered ).toBe( 'true' );
-
-		// Get the receipt hash for accessing tickets.
-		const receiptHash = updatedPayment.meta._receipt_id;
-		expect( receiptHash ).toBeTruthy();
-
-		// Find tickets page.
-		const ticketsPageResponse = await requestUtils.rest( {
+		const receiptHash = wpCli( [ 'post', 'meta', 'get', paymentId, '_receipt' ] ).trim();
+		expect( receiptHash ).toMatch( /^[a-f0-9]{32}$/ );
+		const ticketsPage = await requestUtils.rest( {
 			method: 'GET',
-			path: '/wp/v2/pages',
+			path: `/wp/v2/pages/${ settings.mt_tickets_page }`,
 		} );
-
-		let ticketsPage = null;
-		for ( const pageData of ticketsPageResponse ) {
-			const content = pageData.content ? pageData.content.rendered : '';
-			if ( content.includes( 'ticket' ) || pageData.slug.includes( 'ticket' ) ) {
-				ticketsPage = pageData;
-				break;
-			}
-		}
-
-		if ( ticketsPage && receiptHash ) {
-			// Navigate to tickets page with receipt.
-			await page.goto( `${ ticketsPage.link }?receipt_id=${ receiptHash }` );
-
-			// Verify printable or eticket display is visible.
-			const ticketContent = page.locator( 'body' );
-			await expect( ticketContent ).toBeVisible();
-
-			// Should show ticket content, not just an error.
-			const pageText = await page.content();
-			expect( pageText ).not.toContain( 'error' );
-		}
+		await page.goto( `${ ticketsPage.link }?receipt_id=${ receiptHash }&multiple=true` );
+		await expect( page.locator( '.ticket.eticket' ) ).toHaveCount( 2 );
+		await expect( page.locator( '.ticket.eticket' ).first() ).toContainText( 'My Tickets E2E Ticket Links' );
 	} );
 } );
