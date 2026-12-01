@@ -274,14 +274,16 @@ function mt_add_inner_box() {
 		$multiple = ( isset( $value['multiple'] ) ) ? true : false;
 		$notes    = ( isset( $value['notes'] ) ) ? $value['notes'] : '';
 		$default  = false;
-		if ( isset( $_GET['email'] ) && 'email' === $key ) {
-			$default = sanitize_text_field( $_GET['email'] );
-		}
-		if ( isset( $_GET['fname'] ) && 'first_name' === $key ) {
-			$default = sanitize_text_field( $_GET['fname'] );
-		}
-		if ( isset( $_GET['lname'] ) && 'last_name' === $key ) {
-			$default = sanitize_text_field( $_GET['lname'] );
+		if ( isset( $_GET['_wpnonce'] ) && wp_verify_nonce( $_GET['_wpnonce'], 'create-admin-payment' ) ) {
+			if ( isset( $_GET['email'] ) && 'email' === $key ) {
+				$default = sanitize_text_field( $_GET['email'] );
+			}
+			if ( isset( $_GET['fname'] ) && 'first_name' === $key ) {
+				$default = sanitize_text_field( $_GET['fname'] );
+			}
+			if ( isset( $_GET['lname'] ) && 'last_name' === $key ) {
+				$default = sanitize_text_field( $_GET['lname'] );
+			}
 		}
 		if ( $total_value && 'total_paid' === $key ) {
 			$default = $total_value;
@@ -540,7 +542,7 @@ function mt_offline_transaction( $transaction ) {
 			if ( 'shipping' === $key ) {
 				foreach ( $value as $label => $field ) {
 					if ( 'status' === $label ) {
-						$field   = mt_get_payment_status( $post_id );
+						$field = mt_get_payment_status( $post_id );
 					}
 					$shipping .= '<li><strong>' . ucfirst( $label ) . "</strong> $field</li>";
 				}
@@ -570,7 +572,7 @@ function mt_offline_transaction( $transaction ) {
  */
 function my_tickets_default_new_purchase() {
 	global $post_type;
-	if ( 'mt-payments' === $post_type ) {
+	if ( 'mt-payments' === $post_type && isset( $_GET['_wpnonce'] ) && wp_verify_nonce( $_GET['_wpnonce'], 'create-admin-payment' ) ) {
 		$fname = '';
 		$lname = '';
 		if ( isset( $_GET['fname'] ) ) {
@@ -602,10 +604,11 @@ add_filter( 'default_title', 'my_tickets_default_new_purchase' );
  */
 function mt_create_field( $key, $label, $type, $post_id, $choices = false, $multiple = false, $notes = '', $field = array(), $default_value = false ) {
 	$options = mt_get_settings();
-	if ( isset( $field['context'] ) && 'edit' === $field['context'] && ! isset( $_GET['post'] ) ) {
+	global $current_screen;
+	if ( isset( $field['context'] ) && 'edit' === $field['context'] && 'add' === $current_screen->action ) {
 		return '';
 	}
-	if ( isset( $field['context'] ) && 'new' === $field['context'] && isset( $_GET['post'] ) ) {
+	if ( isset( $field['context'] ) && 'new' === $field['context'] && 'add' === $current_screen->action ) {
 		return '';
 	}
 	$value = false;
@@ -804,7 +807,7 @@ function mt_posttypes_messages( $messages ) {
 		3  => __( 'Custom field deleted.', 'my-tickets' ),
 		4  => __( 'Payment updated.', 'my-tickets' ),
 		// translators: %s: date and time of the revision.
-		5  => isset( $_GET['revision'] ) ? sprintf( __( 'Payment restored to revision from %s', 'my-tickets' ), wp_post_revision_title( (int) $_GET['revision'], false ) ) : false,
+		5  => isset( $_GET['revision'] ) ? sprintf( __( 'Payment restored to revision from %s', 'my-tickets' ), wp_post_revision_title( (int) $_GET['revision'], false ) ) : false, // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		6  => __( 'Payment updated.', 'my-tickets' ),
 		7  => __( 'Payment saved.', 'my-tickets' ),
 		8  => __( 'Payment submitted.', 'my-tickets' ),
@@ -1121,7 +1124,7 @@ add_filter( 'pre_get_posts', 'filter_mt_payments' );
  */
 function filter_mt_payments( $query ) {
 	global $pagenow;
-	if ( ! is_admin() ) {
+	if ( ! is_admin() || ( is_admin() && ! isset( $_GET['mt_filter'] ) ) ) {
 		return;
 	}
 

@@ -18,7 +18,7 @@
 	<style>
 		<?php
 		$css = mt_generate_css();
-		echo wp_strip_all_tags( $css );
+		echo esc_html( wp_strip_all_tags( $css ) );
 		?>
 		body {
 			font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif

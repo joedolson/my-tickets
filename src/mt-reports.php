@@ -1577,6 +1577,26 @@ function mt_mass_email() {
 	}
 }
 
+add_action( 'admin_enqueue_scripts', 'mt_report_scripts' );
+/**
+ * Enqueue footer scripts in report view.
+ */
+function mt_report_scripts() {
+	$version = ( true === SCRIPT_DEBUG ) ? wp_rand( 10000, 100000 ) : mt_get_current_version();
+	if ( isset( $_GET['mt-event-report'] ) && isset( $_GET['mt_print'] ) ) {
+		wp_enqueue_script( 'mt.sortable', plugins_url( 'js/sortable.js', __FILE__ ), array(), $version, false );
+		wp_enqueue_script( 'mt.printable', plugins_url( 'js/report.js', __FILE__ ), array( 'jquery' ), $version, false );
+		wp_localize_script(
+			'mt.printable',
+			'mtprint',
+			array(
+				'mt_action_text' => __( 'Hide', 'my-tickets' ),
+			)
+		);
+		wp_enqueue_style( 'mt.printable', plugins_url( 'css/report.css', __FILE__ ), array(), $version );
+	}
+}
+
 add_action( 'init', 'mt_record_opt_out' );
 /**
  * Set a cookie when a user is opting out of emails. Used to prevent users from unsubscribing other users.
@@ -1584,7 +1604,7 @@ add_action( 'init', 'mt_record_opt_out' );
 function mt_record_opt_out() {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	if ( isset( $_GET['opt_out'] ) && ! isset( $_COOKIE['mt_opting_out'] ) ) {
-		$opt_out = absint( $_GET['opt_out'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$opt_out = absint( $_GET['opt_out'] );
 		$opt_out = md5( $opt_out );
 		$options = array(
 			'expires'  => time() + 60 * 60 * 24 * 7,

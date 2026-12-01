@@ -950,26 +950,6 @@ function mt_ajax_move_ticket() {
 	}
 }
 
-add_action( 'admin_enqueue_scripts', 'mt_report_scripts' );
-/**
- * Enqueue footer scripts in report view.
- */
-function mt_report_scripts() {
-	$version = ( true === SCRIPT_DEBUG ) ? wp_rand( 10000, 100000 ) : mt_get_current_version();
-	if ( isset( $_GET['mt-event-report'] ) && isset( $_GET['mt_print'] ) ) {
-		wp_enqueue_script( 'mt.sortable', plugins_url( 'js/sortable.js', __FILE__ ), array(), $version, false );
-		wp_enqueue_script( 'mt.printable', plugins_url( 'js/report.js', __FILE__ ), array( 'jquery' ), $version, false );
-		wp_localize_script(
-			'mt.printable',
-			'mtprint',
-			array(
-				'mt_action_text' => __( 'Hide', 'my-tickets' ),
-			)
-		);
-		wp_enqueue_style( 'mt.printable', plugins_url( 'css/report.css', __FILE__ ), array(), $version );
-	}
-}
-
 add_action( 'wp_ajax_mt_post_lookup', 'mt_post_lookup' );
 /**
  * AJAX post lookup.
