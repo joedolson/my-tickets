@@ -1093,7 +1093,7 @@ function mt_download_csv_tickets() {
 				foreach ( $report as $row ) {
 					fputcsv( $fh, mt_csv_escape_row( $row ) );
 				}
-				fclose( $fh ); // WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+				fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 			}
 			exit;
 		}
