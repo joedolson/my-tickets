@@ -1016,7 +1016,10 @@ function mt_csv_escape_row( $row ) {
 
 add_action( 'admin_init', 'mt_download_csv_event' );
 /**
- * Download report of event data as CSV
+ * Download report of event data as CSV.
+ *
+ * Uses php://output stream for direct browser downloads. Stream operations
+ * bypass the filesystem and are appropriate for real-time direct output.
  */
 function mt_download_csv_event() {
 	if ( current_user_can( 'mt-view-reports' ) || current_user_can( 'manage_options' ) ) {
@@ -1041,7 +1044,7 @@ function mt_download_csv_event() {
 			header( "Content-Disposition: attachment; filename=$title.csv" );
 			header( 'Pragma: no-cache' );
 			$fh = fopen( 'php://output', 'w' );
-			if ( is_array( $purchases ) ) {
+			if ( $fh && is_array( $purchases ) ) {
 				$report         = $purchases['report']['csv'];
 				$custom_fields  = mt_get_custom_fields( 'reports' );
 				$header_columns = mt_get_column_headers( 'purchases', 'csv' );
@@ -1051,8 +1054,8 @@ function mt_download_csv_event() {
 						fputcsv( $fh, mt_csv_escape_row( $row ) );
 					}
 				}
+				fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 			}
-			fclose( $fh );
 			exit;
 		}
 	}
@@ -1060,7 +1063,10 @@ function mt_download_csv_event() {
 
 add_action( 'admin_init', 'mt_download_csv_tickets' );
 /**
- * Download report of ticket data for an event as CSV
+ * Download report of ticket data for an event as CSV.
+ *
+ * Uses php://output stream for direct browser downloads. Stream operations
+ * bypass the filesystem and are appropriate for real-time direct output.
  */
 function mt_download_csv_tickets() {
 	if ( current_user_can( 'mt-view-reports' ) || current_user_can( 'manage_options' ) ) {
@@ -1082,11 +1088,13 @@ function mt_download_csv_tickets() {
 			header( "Content-Disposition: attachment; filename=$title.csv" );
 			header( 'Pragma: no-cache' );
 			$fh = fopen( 'php://output', 'w' );
-			fputcsv( $fh, mt_csv_escape_row( mt_set_column_headers( $headers, 'csv' ) ) );
-			foreach ( $report as $row ) {
-				fputcsv( $fh, mt_csv_escape_row( $row ) );
+			if ( $fh ) {
+				fputcsv( $fh, mt_csv_escape_row( mt_set_column_headers( $headers, 'csv' ) ) );
+				foreach ( $report as $row ) {
+					fputcsv( $fh, mt_csv_escape_row( $row ) );
+				}
+				fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 			}
-			fclose( $fh );
 			exit;
 		}
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
@@ -1096,6 +1104,9 @@ function mt_download_csv_tickets() {
 add_action( 'admin_init', 'mt_download_csv_time' );
 /**
  * Download report by sales period as CSV.
+ *
+ * Uses php://output stream for direct browser downloads. Stream operations
+ * bypass the filesystem and are appropriate for real-time direct output.
  */
 function mt_download_csv_time() {
 	if ( current_user_can( 'mt-view-reports' ) || current_user_can( 'manage_options' ) ) {
@@ -1110,10 +1121,12 @@ function mt_download_csv_time() {
 			header( "Content-Disposition: attachment; filename=$title.csv" );
 			header( 'Pragma: no-cache' );
 			$fh = fopen( 'php://output', 'w' );
-			foreach ( $csv as $row ) {
-				fputcsv( $fh, mt_csv_escape_row( $row ) );
+			if ( $fh ) {
+				foreach ( $csv as $row ) {
+					fputcsv( $fh, mt_csv_escape_row( $row ) );
+				}
+				fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 			}
-			fclose( $fh );
 			exit;
 		}
 	}
@@ -1122,6 +1135,9 @@ function mt_download_csv_time() {
 add_action( 'admin_init', 'mt_download_csv_customers' );
 /**
  * Download list of unique customers (by email address) as CSV.
+ *
+ * Uses php://output stream for direct browser downloads. Stream operations
+ * bypass the filesystem and are appropriate for real-time direct output.
  */
 function mt_download_csv_customers() {
 	if ( current_user_can( 'mt-view-reports' ) || current_user_can( 'manage_options' ) ) {
@@ -1133,11 +1149,13 @@ function mt_download_csv_customers() {
 			header( "Content-Disposition: attachment; filename=$title.csv" );
 			header( 'Pragma: no-cache' );
 			$fh = fopen( 'php://output', 'w' );
-			fputcsv( $fh, array( 'Email', 'First Name', 'Last Name', 'Number of Purchases', 'Total Paid', 'Last Payment Date' ) );
-			foreach ( $customers as $customer ) {
-				fputcsv( $fh, mt_csv_escape_row( array( $customer['email'], $customer['first_name'], $customer['last_name'], $customer['payments'], $customer['total'], $customer['last_date'] ) ) );
+			if ( $fh ) {
+				fputcsv( $fh, array( 'Email', 'First Name', 'Last Name', 'Number of Purchases', 'Total Paid', 'Last Payment Date' ) );
+				foreach ( $customers as $customer ) {
+					fputcsv( $fh, mt_csv_escape_row( array( $customer['email'], $customer['first_name'], $customer['last_name'], $customer['payments'], $customer['total'], $customer['last_date'] ) ) );
+				}
+				fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 			}
-			fclose( $fh );
 			exit;
 		}
 	}
