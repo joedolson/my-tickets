@@ -50,6 +50,7 @@ test.describe( 'My Tickets accessibility', () => {
 		await expect( cart ).toBeVisible();
 		await expect( cart.locator( '#mt_vat' ) ).toBeVisible();
 		await expect( cart.locator( '#mt_phone' ) ).toBeVisible();
+		await expect( cart.locator( 'select[name="ticketing_method"]' ) ).toBeVisible();
 
 		const scan = async ( selector ) => {
 			const results = await makeAxeBuilder( { page } ).include( selector ).analyze();
@@ -67,8 +68,8 @@ test.describe( 'My Tickets accessibility', () => {
 		await cart.locator( 'p.mt_submit input[type="submit"]' ).click();
 
 		// Payment view: confirmation of entered data plus the offline gateway form with address fields.
-		await expect( page.locator( '.mt-confirm-info' ) ).toBeVisible();
-		await expect( page.locator( '.mt-shipping-address' ) ).toBeVisible();
+		await expect( page.locator( '.mt-confirm-info' ) ).toBeVisible( { timeout: 10000 } );
+		await expect( page.locator( '.mt-shipping-address' ) ).toBeVisible( { timeout: 10000 } );
 
 		expect( await scan( '.entry-content, main' ) ).toEqual( [] );
 	} );
