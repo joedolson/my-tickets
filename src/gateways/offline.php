@@ -155,7 +155,7 @@ function mt_offline_processor() {
 				mt_get_cart_url()
 			)
 		);
-		$redirect = wp_nonce_url( $redirect, 'mt_payment_action', 'k' );
+		$redirect = add_query_arg( 'k', wp_create_nonce( 'mt_payment_action' ), $redirect );
 		// Everything's all right.
 		wp_safe_redirect( $redirect );
 		exit;
