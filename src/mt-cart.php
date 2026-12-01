@@ -1032,7 +1032,7 @@ add_filter( 'mt_link_title', 'mt_core_link_title', 10, 2 );
 function mt_core_link_title( $event_title, $event ) {
 	$event_title = apply_filters( 'mt_the_title', $event_title, $event );
 	$event_id    = get_post_meta( $event->ID, '_mc_event_id', true );
-	if ( $event_id && function_exists( 'mc_get_details_link' ) ) {
+	if ( $event_id && function_exists( 'mc_get_details_link' ) && function_exists( 'mc_get_event_core' ) ) {
 		$event = mc_get_event_core( $event_id );
 		$link  = mc_get_details_link( $event );
 	} else {
