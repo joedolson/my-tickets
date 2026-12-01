@@ -54,6 +54,7 @@ function mt_verify_cart_data( $post ) {
 	$cart = isset( $post['mt_cart_order'] ) ? $post['mt_cart_order'] : array();
 	foreach ( $cart as $event_id => $event_tickets ) {
 		if ( ! is_array( $event_tickets ) ) {
+			unset( $cart[ $event_id ] );
 			continue;
 		}
 
@@ -63,6 +64,7 @@ function mt_verify_cart_data( $post ) {
 
 		foreach ( $event_tickets as $type => $ticket_data ) {
 			if ( ! is_array( $ticket_data ) ) {
+				unset( $cart[ $event_id ][ $type ] );
 				continue;
 			}
 
