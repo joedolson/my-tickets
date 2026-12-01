@@ -198,6 +198,7 @@ function mt_change_ticket_type( $payment_id, $event_id, $ticket, $type ) {
 
 		$prices[ $old_type ]['sold'] = $old_type_sold;
 		$prices[ $type ]['sold']     = $new_type_sold;
+		$registration['prices']      = $prices;
 		update_post_meta( $event_id, '_mt_registration_options', $registration );
 	}
 	$cart_data = $purchase[ $event_id ];

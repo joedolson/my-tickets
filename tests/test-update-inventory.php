@@ -11,6 +11,25 @@
  */
 class Tests_My_Tickets_Update_Inventory extends WP_UnitTestCase {
 	/**
+	 * Set up test fixtures.
+	 */
+	public function set_up() {
+		parent::set_up();
+		// Clear any cached settings.
+		wp_cache_flush();
+	}
+
+	/**
+	 * Clean up after tests.
+	 */
+	public function tear_down() {
+		parent::tear_down();
+		// Clear cached settings and virtual inventory.
+		wp_cache_flush();
+		delete_post_meta_by_key( '_mt_virtual_inventory' );
+	}
+
+	/**
 	 * Create an event with ticket configuration.
 	 *
 	 * @return int Event ID.
@@ -225,7 +244,7 @@ class Tests_My_Tickets_Update_Inventory extends WP_UnitTestCase {
 		$event_id = $this->create_event();
 
 		// Disable virtual inventory setting.
-		$options = mt_get_settings();
+		$options                 = mt_get_settings();
 		$options['mt_inventory'] = 'actual';
 		update_option( 'mt_settings', $options );
 
@@ -249,7 +268,7 @@ class Tests_My_Tickets_Update_Inventory extends WP_UnitTestCase {
 		$event_id = $this->create_event();
 
 		// Enable virtual inventory setting.
-		$options = mt_get_settings();
+		$options                 = mt_get_settings( '', true );
 		$options['mt_inventory'] = 'virtual';
 		update_option( 'mt_settings', $options );
 
@@ -269,7 +288,7 @@ class Tests_My_Tickets_Update_Inventory extends WP_UnitTestCase {
 		$event_id = $this->create_event();
 
 		// Start with actual inventory.
-		$options = mt_get_settings();
+		$options                 = mt_get_settings( '', true );
 		$options['mt_inventory'] = 'actual';
 		update_option( 'mt_settings', $options );
 
@@ -281,6 +300,7 @@ class Tests_My_Tickets_Update_Inventory extends WP_UnitTestCase {
 		$this->assertSame( 50, $check1['available'] );
 
 		// Now change setting to virtual.
+		$options                 = mt_get_settings( '', true );
 		$options['mt_inventory'] = 'virtual';
 		update_option( 'mt_settings', $options );
 
@@ -296,7 +316,7 @@ class Tests_My_Tickets_Update_Inventory extends WP_UnitTestCase {
 		$event_id = $this->create_event();
 
 		// Start with virtual inventory enabled.
-		$options = mt_get_settings();
+		$options                 = mt_get_settings( '', true );
 		$options['mt_inventory'] = 'virtual';
 		update_option( 'mt_settings', $options );
 
@@ -308,6 +328,7 @@ class Tests_My_Tickets_Update_Inventory extends WP_UnitTestCase {
 		$this->assertSame( 30, $check1['available'] );
 
 		// Now disable virtual inventory (switch to actual).
+		$options                 = mt_get_settings( '', true );
 		$options['mt_inventory'] = 'actual';
 		update_option( 'mt_settings', $options );
 
@@ -369,8 +390,8 @@ class Tests_My_Tickets_Update_Inventory extends WP_UnitTestCase {
 	 * Test mt_update_inventory() with checkout scenario (add then remove).
 	 */
 	public function test_update_inventory_checkout_flow() {
-		$event_id = $this->create_event();
-		$options = mt_get_settings();
+		$event_id                = $this->create_event();
+		$options                 = mt_get_settings( '', true );
 		$options['mt_inventory'] = 'virtual';
 		update_option( 'mt_settings', $options );
 
@@ -393,8 +414,8 @@ class Tests_My_Tickets_Update_Inventory extends WP_UnitTestCase {
 	 * Test mt_update_inventory() with concurrent carts scenario.
 	 */
 	public function test_update_inventory_concurrent_carts() {
-		$event_id = $this->create_event();
-		$options = mt_get_settings();
+		$event_id                = $this->create_event();
+		$options                 = mt_get_settings( '', true );
 		$options['mt_inventory'] = 'virtual';
 		update_option( 'mt_settings', $options );
 
@@ -448,7 +469,7 @@ class Tests_My_Tickets_Update_Inventory extends WP_UnitTestCase {
 			)
 		);
 
-		$options = mt_get_settings();
+		$options                 = mt_get_settings( '', true );
 		$options['mt_inventory'] = 'virtual';
 		update_option( 'mt_settings', $options );
 

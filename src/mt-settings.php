@@ -141,13 +141,14 @@ function mt_export_settings_url() {
  * Get My Tickets options.
  *
  * @param string $setting A key in the settings array.
+ * @param bool   $bypass_cache Whether to bypass the static cache. Defaults to false.
  *
  * @return array
  */
-function mt_get_settings( $setting = '' ) {
+function mt_get_settings( $setting = '', $bypass_cache = false ) {
 	static $options = null;
-	if ( $options ) {
-		if ( ! empty( $setting ) && $options[ $setting ] ) {
+	if ( $options && ! $bypass_cache ) {
+		if ( ! empty( $setting ) && isset( $options[ $setting ] ) ) {
 			return $options[ $setting ];
 		}
 
@@ -163,7 +164,7 @@ function mt_get_settings( $setting = '' ) {
 		$options['defaults']          = $models;
 	}
 	$options = array_merge( $defaults, $options );
-	if ( ! empty( $setting ) && $options[ $setting ] ) {
+	if ( ! empty( $setting ) && isset( $options[ $setting ] ) ) {
 		return $options[ $setting ];
 	}
 
