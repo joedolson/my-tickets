@@ -11,10 +11,10 @@ module.exports = defineConfig( {
 	testDir: './tests/e2e/specs',
 	outputDir: './tests/e2e/artifacts/test-results',
 	globalSetup: require.resolve( './tests/e2e/config/global-setup.js' ),
-	fullyParallel: true,
+	fullyParallel: process.env.CI ? false : false,
 	forbidOnly: !! process.env.CI,
 	retries: process.env.CI ? 2 : 0,
-	workers: process.env.CI ? 1 : undefined,
+	workers: 1,
 	reporter: process.env.CI
 		? [ [ 'html', { outputFolder: './tests/e2e/artifacts/report', open: 'never' } ], [ 'github' ] ]
 		: [ [ 'html', { outputFolder: './tests/e2e/artifacts/report', open: 'never' } ], [ 'list' ] ],

@@ -1,8 +1,7 @@
-const { execFileSync } = require( 'child_process' );
+const { execSync } = require( 'child_process' );
 const path = require( 'path' );
 
 const ROOT_DIR = path.resolve( __dirname, '..', '..', '..' );
-const NPX = 'npx';
 
 /**
  * Run a wp-cli command inside the wp-env container.
@@ -10,7 +9,10 @@ const NPX = 'npx';
  * @param {string[]} args wp-cli arguments, e.g. [ 'post', 'meta', 'update', '1', 'key', 'value' ].
  */
 function wpCli( args ) {
-	return execFileSync( 'npx', [ 'wp-env', 'run', 'cli', 'wp', ...args ], {
+	const cmdArgs = [ 'wp-env', 'run', 'cli', 'wp', ...args ]
+		.map( arg => `"${ arg.replace( /"/g, '\\"' ) }"` )
+		.join( ' ' );
+	return execSync( `npx ${ cmdArgs }`, {
 		cwd: ROOT_DIR,
 		encoding: 'utf-8',
 	} );

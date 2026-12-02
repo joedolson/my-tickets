@@ -1,4 +1,4 @@
-const { setPostMeta, setMtSetting } = require( './wp-cli' );
+const { setPostMeta, wpCli } = require( './wp-cli' );
 
 const REGISTRATION_OPTIONS = {
 	counting_method: 'discrete',
@@ -52,6 +52,9 @@ const REGISTRATION_OPTIONS_MULTI_TYPE = {
  * Create a published page with ticket sales enabled and a `[ticket]` shortcode
  * pointed at itself, so the Add to Cart form renders on the front end.
  *
+ * Uses wp-cli to avoid REST API timeout issues that can occur during test fixture setup
+ * when multiple tests initialize in rapid succession.
+ *
  * A page is used because My Tickets' default `mt_post_types` setting is
  * `[ 'mc-events', 'page' ]` with `mt_singular` enabled, so a plain `post` is
  * rejected before the form ever renders.
@@ -60,24 +63,25 @@ const REGISTRATION_OPTIONS_MULTI_TYPE = {
  * @param {string} title        Page title.
  * @param {Object} options      Optional registration options. Defaults to REGISTRATION_OPTIONS.
  *
- * @return {Promise<{id: number, link: string}>} The created page's ID and permalink.
+ * @return {{id: number, link: string}} The created page's ID and permalink.
  */
 async function createTicketedEvent( requestUtils, title, options = REGISTRATION_OPTIONS ) {
-	const page = await requestUtils.createPage( {
-		title,
-		status: 'publish',
-		content: '',
-	} );
+	// Use wp-cli to create the page, avoiding REST API timeout issues.
+	const createOutput = wpCli( [ 'post', 'create', '--post_type=page', `--post_title=${ title }`, '--post_status=publish', '--porcelain' ] );
+	const pageId = parseInt( createOutput.trim(), 10 );
 
-	setPostMeta( page.id, '_mt_registration_options', options );
+	// Set the registration options via meta.
+	setPostMeta( pageId, '_mt_registration_options', options );
 
-	const updated = await requestUtils.rest( {
-		method: 'POST',
-		path: `/wp/v2/pages/${ page.id }`,
-		data: { content: `[ticket event="${ page.id }"]` },
-	} );
+	// Update the page content with the ticket shortcode.
+	const shortcodeContent = `[ticket event="${ pageId }"]`;
+	wpCli( [ 'post', 'update', String( pageId ), `--post_content=${ shortcodeContent }` ] );
 
-	return { id: page.id, link: updated.link };
+	// Get the page permalink.
+	const permaOutput = wpCli( [ 'post', 'get', String( pageId ), '--field=url' ] );
+	const link = permaOutput.trim();
+
+	return { id: pageId, link };
 }
 
 module.exports = { createTicketedEvent, REGISTRATION_OPTIONS, REGISTRATION_OPTIONS_MULTI_TYPE };
