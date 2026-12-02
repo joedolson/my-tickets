@@ -32,6 +32,20 @@ function setPostMeta( postId, key, value ) {
 }
 
 /**
+ * Delete post meta via wp-cli. Silently ignores if meta doesn't exist.
+ *
+ * @param {number} postId Post ID.
+ * @param {string} key    Meta key to delete.
+ */
+function deletePostMeta( postId, key ) {
+	try {
+		wpCli( [ 'post', 'meta', 'delete', String( postId ), key ] );
+	} catch ( error ) {
+		// Silently ignore error if meta key doesn't exist
+	}
+}
+
+/**
  * Set a single My Tickets setting within the `mt_settings` option via wp-cli.
  *
  * @param {string} key   Setting key, e.g. `mt_phone`.
@@ -47,4 +61,4 @@ function setMtSetting( key, value ) {
 	}
 }
 
-module.exports = { wpCli, setPostMeta, setMtSetting };
+module.exports = { wpCli, setPostMeta, deletePostMeta, setMtSetting };

@@ -1,6 +1,6 @@
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 const { createTicketedEvent, REGISTRATION_OPTIONS_MULTI_TYPE } = require( '../config/fixtures' );
-const { setMtSetting, wpCli } = require( '../config/wp-cli' );
+const { setMtSetting, wpCli, deletePostMeta } = require( '../config/wp-cli' );
 
 test.describe( 'My Tickets front end', () => {
 	test( 'add to cart form renders for an event with ticket sales', async ( { page, requestUtils } ) => {
@@ -210,7 +210,7 @@ test.describe( 'My Tickets front end', () => {
 		expect( wpCli( [ 'post', 'meta', 'get', paymentId, '_ticketing_method' ] ).trim() ).toBe( 'eticket' );
 
 		// Mark payment as Completed to trigger eticket generation and email with ticket links.
-		wpCli( [ 'post', 'meta', 'delete', paymentId, '_is_delivered' ] );
+		deletePostMeta( paymentId, '_is_delivered' );
 		wpCli( [ 'post', 'meta', 'update', paymentId, '_is_paid', 'Completed' ] );
 		wpCli( [ 'post', 'meta', 'update', paymentId, '_last_status', 'Pending' ] );
 
