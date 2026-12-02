@@ -1,6 +1,6 @@
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 const { createTicketedEvent, REGISTRATION_OPTIONS_MULTI_TYPE } = require( '../config/fixtures' );
-const { setMtSetting, wpCli, deletePostMeta } = require( '../config/wp-cli' );
+const { setMtSetting, wpCli, deletePostMeta, getPostMeta } = require( '../config/wp-cli' );
 
 test.describe( 'My Tickets front end', () => {
 	test( 'add to cart form renders for an event with ticket sales', async ( { page, requestUtils } ) => {
@@ -140,9 +140,9 @@ test.describe( 'My Tickets front end', () => {
 		const paymentId = new URL( page.url() ).searchParams.get( 'payment_id' );
 		expect( paymentId ).toMatch( /^\d+$/ );
 		expect( wpCli( [ 'post', 'get', paymentId, '--field=post_status' ] ).trim() ).toBe( 'publish' );
-		expect( wpCli( [ 'post', 'meta', 'get', paymentId, '_is_paid' ] ).trim() ).toBe( 'Pending' );
-		expect( wpCli( [ 'post', 'meta', 'get', paymentId, '_phone' ] ).trim() ).toBe( '555-1234' );
-		expect( wpCli( [ 'post', 'meta', 'get', paymentId, '_vat' ] ).trim() ).toBe( 'VAT123456' );
+		expect( getPostMeta( paymentId, '_is_paid' ).trim() ).toBe( 'Pending' );
+		expect( getPostMeta( paymentId, '_phone' ).trim() ).toBe( '555-1234' );
+		expect( getPostMeta( paymentId, '_vat' ).trim() ).toBe( 'VAT123456' );
 	} );
 
 	test( 'payment completion delivers etickets', async ( { page, requestUtils } ) => {
@@ -206,8 +206,8 @@ test.describe( 'My Tickets front end', () => {
 
 		const paymentId = new URL( page.url() ).searchParams.get( 'payment_id' );
 		expect( paymentId ).toMatch( /^\d+$/ );
-		expect( wpCli( [ 'post', 'meta', 'get', paymentId, '_is_paid' ] ).trim() ).toBe( 'Pending' );
-		expect( wpCli( [ 'post', 'meta', 'get', paymentId, '_ticketing_method' ] ).trim() ).toBe( 'eticket' );
+		expect( getPostMeta( paymentId, '_is_paid' ).trim() ).toBe( 'Pending' );
+		expect( getPostMeta( paymentId, '_ticketing_method' ).trim() ).toBe( 'eticket' );
 
 		// Mark payment as Completed to trigger eticket generation and email with ticket links.
 		deletePostMeta( paymentId, '_is_delivered' );
@@ -218,9 +218,9 @@ test.describe( 'My Tickets front end', () => {
 		wpCli( [ 'post', 'update', paymentId, '--post_status=publish' ] );
 
 		// Check that tickets were generated and delivered.
-		const isDelivered = wpCli( [ 'post', 'meta', 'get', paymentId, '_is_delivered' ] ).trim();
+		const isDelivered = getPostMeta( paymentId, '_is_delivered' ).trim();
 		expect( isDelivered ).toBe( 'true' );
-		const receiptHash = wpCli( [ 'post', 'meta', 'get', paymentId, '_receipt' ] ).trim();
+		const receiptHash = getPostMeta( paymentId, '_receipt' ).trim();
 		expect( receiptHash ).toMatch( /^[a-f0-9]{32}$/ );
 		const ticketsPage = await requestUtils.rest( {
 			method: 'GET',
