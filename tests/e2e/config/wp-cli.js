@@ -62,6 +62,40 @@ function getPostMeta( postId, key ) {
 }
 
 /**
+ * Trigger payment notifications for a given payment ID via wp-cli.
+ *
+ * @param {number} paymentId Payment ID.
+ */
+function triggerPaymentNotifications( paymentId ) {
+	wpCli( [ 'eval', `do_action( 'save_post', ${ paymentId } );` ] );
+}
+
+/**
+ * Wait for payment delivery meta to be set by polling.
+ *
+ * @param {number} paymentId Payment ID.
+ * @param {number} maxWaitMs Maximum wait time in milliseconds (default: 5000).
+ * @return {boolean} True if delivery was set, false if timeout.
+ */
+function waitForPaymentDelivery( paymentId, maxWaitMs = 5000 ) {
+	const startTime = Date.now();
+	const pollInterval = 500;
+	
+	while ( Date.now() - startTime < maxWaitMs ) {
+		const isDelivered = getPostMeta( paymentId, '_is_delivered' ).trim();
+		if ( isDelivered === 'true' ) {
+			return true;
+		}
+		// Wait using a simple busy loop (not ideal but synchronous)
+		const now = Date.now();
+		while ( Date.now() - now < pollInterval ) {
+			// Busy wait
+		}
+	}
+	return false;
+}
+
+/**
  * Set a single My Tickets setting within the `mt_settings` option via wp-cli.
  *
  * @param {string} key   Setting key, e.g. `mt_phone`.
@@ -77,4 +111,4 @@ function setMtSetting( key, value ) {
 	}
 }
 
-module.exports = { wpCli, setPostMeta, deletePostMeta, getPostMeta, setMtSetting };
+module.exports = { wpCli, setPostMeta, deletePostMeta, getPostMeta, triggerPaymentNotifications, waitForPaymentDelivery, setMtSetting };

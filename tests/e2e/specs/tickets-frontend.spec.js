@@ -1,6 +1,6 @@
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 const { createTicketedEvent, REGISTRATION_OPTIONS_MULTI_TYPE } = require( '../config/fixtures' );
-const { setMtSetting, wpCli, deletePostMeta, getPostMeta } = require( '../config/wp-cli' );
+const { setMtSetting, wpCli, deletePostMeta, getPostMeta, triggerPaymentNotifications, waitForPaymentDelivery } = require( '../config/wp-cli' );
 
 test.describe( 'My Tickets front end', () => {
 	test( 'add to cart form renders for an event with ticket sales', async ( { page, requestUtils } ) => {
@@ -216,6 +216,11 @@ test.describe( 'My Tickets front end', () => {
 
 		// Publish the payment to trigger notifications.
 		wpCli( [ 'post', 'update', paymentId, '--post_status=publish' ] );
+		
+		// Explicitly trigger the notification handler and wait for delivery.
+		triggerPaymentNotifications( paymentId );
+		const deliverySuccess = waitForPaymentDelivery( paymentId, 10000 );
+		expect( deliverySuccess ).toBe( true );
 
 		// Check that tickets were generated and delivered.
 		const isDelivered = getPostMeta( paymentId, '_is_delivered' ).trim();
