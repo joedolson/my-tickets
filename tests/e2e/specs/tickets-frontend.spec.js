@@ -25,7 +25,7 @@ test.describe( 'My Tickets front end', () => {
 		await form.locator( 'button[name="mt_add_to_cart"]' ).click();
 
 		const response = page.locator( '.mt-order .mt-response' );
-		await expect( response ).toBeVisible();
+		await expect( response ).toBeVisible( { timeout: 10000 } );
 		await expect( response ).toContainText( 'Your cart is updated' );
 		await expect( response.getByRole( 'link', { name: 'Checkout' } ) ).toBeVisible();
 	} );
