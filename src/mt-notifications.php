@@ -417,7 +417,7 @@ function mt_send_notifications( $status = 'Completed', $details = array(), $erro
 	$notes    = ( ! empty( $options['mt_gateways'][ $gateway ]['notes'] ) ) ? $options['mt_gateways'][ $gateway ]['notes'] : '';
 	$phone    = get_post_meta( $id, '_phone', true );
 	$vat      = get_post_meta( $id, '_vat', true );
-	// Restructure post meta array to match cart array.
+	// Attempt to create tickets if payment is completed or pending offline and not resending.
 	if ( ( 'Completed' === $status || ( 'Pending' === $status && 'offline' === $gateway ) ) && ! $resending ) {
 		$created = mt_create_tickets( $id );
 		if ( is_wp_error( $created ) ) {
@@ -463,11 +463,13 @@ function mt_send_notifications( $status = 'Completed', $details = array(), $erro
 	$email            = $details['email'];
 
 	if ( ! empty( $ticket_array ) ) {
-		// Don't mark tickets as delivered or return markup if no tickets created.
-		if ( 'eticket' === $ticketing_method || 'printable' === $ticketing_method ) {
+		// Only mark tickets as delivered or return markup if ticket method creates tickets & payment completed.
+		if ( ( 'eticket' === $ticketing_method || 'printable' === $ticketing_method ) ) {
 			$tickets    = apply_filters( 'mt_format_array', '', 'tickets', $ticket_array, $id, 'email' );
 			$ticket_ids = apply_filters( 'mt_format_array', '', 'ticket_ids', array_keys( $ticket_array ), $id, 'email' );
+			if ( 'Completed' === $status ) {
 			update_post_meta( $id, '_is_delivered', 'true' );
+			}
 		} else {
 			$tickets    = ( 'willcall' === $ticketing_method ) ? __( 'Your tickets will be available at the box office.', 'my-tickets' ) : __( 'Your tickets will be mailed to you at the address provided.', 'my-tickets' );
 			$tickets    = ( 'true' === $options['mt_html_email'] ) ? '<p>' . $tickets . '</p>' : $tickets;
