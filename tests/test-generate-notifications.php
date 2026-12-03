@@ -63,10 +63,10 @@ class Tests_Mt_Generate_Notifications extends WP_UnitTestCase {
 		update_post_meta( $payment_id, '_last_status', '' );
 
 		// Verify conditions that trigger notification.
-		$post = get_post( $payment_id );
-		$email_sent  = get_post_meta( $payment_id, '_notified', true );
-		$email       = get_post_meta( $payment_id, '_email', true );
-		$paid        = get_post_meta( $payment_id, '_is_paid', true );
+		$post       = get_post( $payment_id );
+		$email_sent = get_post_meta( $payment_id, '_notified', true );
+		$email      = get_post_meta( $payment_id, '_email', true );
+		$paid       = get_post_meta( $payment_id, '_is_paid', true );
 
 		$this->assertEquals( 'publish', $post->post_status, 'Payment should be published' );
 		$this->assertEmpty( $email_sent, 'Payment should not be marked as notified' );
@@ -140,7 +140,7 @@ class Tests_Mt_Generate_Notifications extends WP_UnitTestCase {
 		update_post_meta( $payment_id, '_last_status', '' );
 
 		// Verify email validation logic.
-		$email = get_post_meta( $payment_id, '_email', true );
+		$email          = get_post_meta( $payment_id, '_email', true );
 		$is_valid_email = is_email( $email );
 
 		$this->assertFalse( $is_valid_email, 'Invalid email should not pass is_email check' );
@@ -273,7 +273,7 @@ class Tests_Mt_Generate_Notifications extends WP_UnitTestCase {
 
 		// Verify email validation.
 		// Note: is_email() returns the email string on success, not boolean true.
-		$email = get_post_meta( $payment_id, '_email', true );
+		$email    = get_post_meta( $payment_id, '_email', true );
 		$is_valid = is_email( $email );
 
 		$this->assertNotFalse( $is_valid, 'Valid email should pass validation' );
@@ -312,7 +312,7 @@ class Tests_Mt_Generate_Notifications extends WP_UnitTestCase {
 		update_post_meta( $payment_id, '_last_status', 'Completed' );
 
 		// Simulate resend request with valid nonce.
-		$nonce = wp_create_nonce( 'mt-meta-nonce' );
+		$nonce                  = wp_create_nonce( 'mt-meta-nonce' );
 		$_POST['mt-meta-nonce'] = $nonce;
 
 		// Verify resend flag logic.
@@ -383,7 +383,7 @@ class Tests_Mt_Generate_Notifications extends WP_UnitTestCase {
 		update_post_meta( $payment_id, '_last_status', '' );
 
 		// Verify email validation.
-		$email = get_post_meta( $payment_id, '_email', true );
+		$email    = get_post_meta( $payment_id, '_email', true );
 		$is_valid = is_email( $email );
 
 		$this->assertFalse( $is_valid, 'Empty email should fail validation' );
@@ -401,7 +401,7 @@ class Tests_Mt_Generate_Notifications extends WP_UnitTestCase {
 		update_post_meta( $payment_id1, '_notified', '' );
 		update_post_meta( $payment_id1, '_last_status', '' );
 
-		$email_sent1  = get_post_meta( $payment_id1, '_notified', true );
+		$email_sent1    = get_post_meta( $payment_id1, '_notified', true );
 		$should_notify1 = ( ! $email_sent1 );
 		$this->assertTrue( $should_notify1, 'Should send notification when not yet notified' );
 
