@@ -468,7 +468,7 @@ function mt_send_notifications( $status = 'Completed', $details = array(), $erro
 			$tickets    = apply_filters( 'mt_format_array', '', 'tickets', $ticket_array, $id, 'email' );
 			$ticket_ids = apply_filters( 'mt_format_array', '', 'ticket_ids', array_keys( $ticket_array ), $id, 'email' );
 			if ( 'Completed' === $status ) {
-			update_post_meta( $id, '_is_delivered', 'true' );
+				update_post_meta( $id, '_is_delivered', 'true' );
 			}
 		} else {
 			$tickets    = ( 'willcall' === $ticketing_method ) ? __( 'Your tickets will be available at the box office.', 'my-tickets' ) : __( 'Your tickets will be mailed to you at the address provided.', 'my-tickets' );
