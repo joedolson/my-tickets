@@ -33,7 +33,7 @@ add_action( 'save_post', 'mt_generate_notifications', 15 );
  */
 function mt_generate_notifications( $id ) {
 	$type   = get_post_type( $id );
-	$status = 'quo';
+	$error_status = 'quo';
 	if ( 'mt-payments' === $type ) {
 		if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || wp_is_post_revision( $id ) ) {
 			return $id;
@@ -53,9 +53,9 @@ function mt_generate_notifications( $id ) {
 			// only send this if email is provided; otherwise send notice to admin.
 			if ( ! ( is_email( $details['email'] ) ) ) {
 				$details['email'] = get_option( 'admin_email' );
-				$status           = 'invalid_email';
+				$error_status     = 'invalid_email';
 			}
-			mt_send_notifications( $paid, $details, $status, $resend );
+			mt_send_notifications( $paid, $details, $error_status, $resend );
 		}
 	}
 }
@@ -430,6 +430,8 @@ function mt_send_notifications( $status = 'Completed', $details = array(), $erro
 			update_post_meta( $id, '_is_paid', 'Failed' );
 		}
 	}
+	// _purchased contains the updated purchase data for this payment.
+	// _purchase_data contains the original purchase data submitted by the user.
 	$purchased     = get_post_meta( $id, '_purchased', false );
 	$purchase_data = get_post_meta( $id, '_purchase_data', true );
 	$ticket_array  = mt_setup_tickets( $purchased, $id );
