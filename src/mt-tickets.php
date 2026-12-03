@@ -224,8 +224,8 @@ function mt_change_ticket_type( $payment_id, $event_id, $ticket, $type ) {
 						$cart_data[ $key ]['count'] = $count;
 					}
 				}
-				$nitem = array( $event => $cart_data );
-				update_post_meta( $payment_id, '_purchased', $nitem, $item );
+				$item[ $event ] = $cart_data;
+				update_post_meta( $payment_id, '_purchased', $item );
 				break 2;
 			}
 		}
