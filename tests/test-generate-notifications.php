@@ -232,6 +232,9 @@ class Tests_Mt_Generate_Notifications extends WP_UnitTestCase {
 			// If revision was created, test that it's identified as a revision.
 			$is_revision = wp_is_post_revision( $revision_id );
 			$this->assertNotFalse( $is_revision, 'Post revision should be identified correctly' );
+		} else {
+			// If revision creation is not supported in test environment, verify the parent post exists.
+			$this->assertNotEmpty( $parent_id, 'Parent payment post should exist for revision testing' );
 		}
 	}
 
@@ -269,10 +272,11 @@ class Tests_Mt_Generate_Notifications extends WP_UnitTestCase {
 		update_post_meta( $payment_id, '_last_status', '' );
 
 		// Verify email validation.
+		// Note: is_email() returns the email string on success, not boolean true.
 		$email = get_post_meta( $payment_id, '_email', true );
 		$is_valid = is_email( $email );
 
-		$this->assertTrue( $is_valid, 'Valid email should pass validation' );
+		$this->assertNotFalse( $is_valid, 'Valid email should pass validation' );
 		// When email is valid, error_status should remain 'quo' (default).
 	}
 
