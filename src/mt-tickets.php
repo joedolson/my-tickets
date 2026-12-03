@@ -182,7 +182,7 @@ function my_tickets_ticket_image_size() {
  */
 function mt_change_ticket_type( $payment_id, $event_id, $ticket, $type ) {
 	$registration            = get_post_meta( $event_id, '_mt_registration_options', true );
-	$purchase                = get_post_meta( $payment_id, '_purchased', true );
+	$purchase                = get_post_meta( $payment_id, '_purchased', false );
 	$ticket_data             = get_post_meta( $event_id, '_' . $ticket, true );
 	$purchase_ticket         = get_post_meta( $payment_id, $ticket, true );
 	$old_type                = $ticket_data['type'];
@@ -201,27 +201,35 @@ function mt_change_ticket_type( $payment_id, $event_id, $ticket, $type ) {
 		$registration['prices']      = $prices;
 		update_post_meta( $event_id, '_mt_registration_options', $registration );
 	}
-	$cart_data = $purchase[ $event_id ];
-	if ( ! isset( $cart_data[ $type ] ) ) {
-		$price              = $prices[ $type ]['price'];
-		$cart_data[ $type ] = array(
-			'count'      => 0,
-			'price'      => $price,
-			'orig_price' => $price,
-		);
-	}
-	foreach ( $cart_data as $key => $data ) {
-		if ( $key === $type ) {
-			$count                      = $data['count'] + 1;
-			$cart_data[ $key ]['count'] = $count;
+
+	// Find and update the entry for this event in the _purchased meta.
+	foreach ( $purchase as $item ) {
+		foreach ( $item as $event => $cart_data ) {
+			if ( (int) $event === (int) $event_id ) {
+				if ( ! isset( $cart_data[ $type ] ) ) {
+					$price              = $prices[ $type ]['price'];
+					$cart_data[ $type ] = array(
+						'count'      => 0,
+						'price'      => $price,
+						'orig_price' => $price,
+					);
+				}
+				foreach ( $cart_data as $key => $data ) {
+					if ( $key === $type ) {
+						$count                      = $data['count'] + 1;
+						$cart_data[ $key ]['count'] = $count;
+					}
+					if ( $key === $old_type ) {
+						$count                      = $data['count'] - 1;
+						$cart_data[ $key ]['count'] = $count;
+					}
+				}
+				$nitem = array( $event => $cart_data );
+				update_post_meta( $payment_id, '_purchased', $nitem, $item );
+				break 2;
+			}
 		}
-		if ( $key === $old_type ) {
-			$count                      = $data['count'] - 1;
-			$cart_data[ $key ]['count'] = $count;
-		}
 	}
-	$purchase[ $event_id ] = $cart_data;
-	update_post_meta( $payment_id, '_purchased', $purchase );
 
 	$response = array(
 		'registration' => $registration,
@@ -229,7 +237,7 @@ function mt_change_ticket_type( $payment_id, $event_id, $ticket, $type ) {
 		'event_id'     => $event_id,
 		'ticket'       => $ticket,
 		'result'       => $result,
-		'purchase'     => $purchase,
+		'purchase'     => get_post_meta( $payment_id, '_purchased', false ),
 	);
 
 	return $response;
