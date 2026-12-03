@@ -415,4 +415,168 @@ class Tests_My_Tickets_Change_Ticket_Type extends WP_UnitTestCase {
 		$final_ticket_data = get_post_meta( $event_id, '_' . $ticket_id, true );
 		$this->assertSame( 'section-a', $final_ticket_data['type'] );
 	}
+
+	/**
+	 * Test changing ticket type when purchase data contains multiple events.
+	 */
+	public function test_change_ticket_type_with_multiple_events_in_purchase() {
+		$event1_id  = $this->create_event();
+		$event2_id  = $this->create_event();
+		$payment_id = $this->create_payment(
+			$event1_id,
+			array(
+				$event1_id => array(
+					'section-a' => array(
+						'count'      => 1,
+						'price'      => 25,
+						'orig_price' => 25,
+					),
+				),
+				$event2_id => array(
+					'section-a' => array(
+						'count'      => 1,
+						'price'      => 25,
+						'orig_price' => 25,
+					),
+				),
+			)
+		);
+
+		$ticket1_id = 'test-ticket-011-e1';
+		$ticket2_id = 'test-ticket-011-e2';
+
+		$this->add_ticket( $event1_id, $payment_id, $ticket1_id, 'section-a' );
+		$this->add_ticket( $event2_id, $payment_id, $ticket2_id, 'section-a' );
+
+		// Change ticket type for event1.
+		mt_change_ticket_type( $payment_id, $event1_id, $ticket1_id, 'section-b' );
+
+		// Verify event1's purchase record was updated.
+		$purchase = get_post_meta( $payment_id, '_purchased', true );
+		$this->assertSame( 0, $purchase[ $event1_id ]['section-a']['count'] );
+		$this->assertSame( 1, $purchase[ $event1_id ]['section-b']['count'] );
+
+		// Verify event2's purchase record was not affected.
+		$this->assertSame( 1, $purchase[ $event2_id ]['section-a']['count'] );
+		$this->assertFalse( isset( $purchase[ $event2_id ]['section-b'] ) );
+
+		// Verify event1's ticket data was updated.
+		$ticket1_data = get_post_meta( $event1_id, '_' . $ticket1_id, true );
+		$this->assertSame( 'section-b', $ticket1_data['type'] );
+
+		// Verify event2's ticket data was not affected.
+		$ticket2_data = get_post_meta( $event2_id, '_' . $ticket2_id, true );
+		$this->assertSame( 'section-a', $ticket2_data['type'] );
+	}
+
+	/**
+	 * Test changing ticket type with multiple events and multiple tickets per event.
+	 */
+	public function test_change_ticket_type_multiple_events_multiple_tickets() {
+		$event1_id  = $this->create_event();
+		$event2_id  = $this->create_event();
+		$payment_id = $this->create_payment(
+			$event1_id,
+			array(
+				$event1_id => array(
+					'section-a' => array(
+						'count'      => 2,
+						'price'      => 25,
+						'orig_price' => 25,
+					),
+				),
+				$event2_id => array(
+					'section-b' => array(
+						'count'      => 2,
+						'price'      => 50,
+						'orig_price' => 50,
+					),
+				),
+			)
+		);
+
+		$ticket1a = 'test-ticket-012-e1a';
+		$ticket1b = 'test-ticket-012-e1b';
+		$ticket2a = 'test-ticket-012-e2a';
+		$ticket2b = 'test-ticket-012-e2b';
+
+		$this->add_ticket( $event1_id, $payment_id, $ticket1a, 'section-a' );
+		$this->add_ticket( $event1_id, $payment_id, $ticket1b, 'section-a' );
+		$this->add_ticket( $event2_id, $payment_id, $ticket2a, 'section-b' );
+		$this->add_ticket( $event2_id, $payment_id, $ticket2b, 'section-b' );
+
+		// Change one ticket from event1.
+		mt_change_ticket_type( $payment_id, $event1_id, $ticket1a, 'section-b' );
+
+		// Verify event1 purchase counts.
+		$purchase = get_post_meta( $payment_id, '_purchased', true );
+		$this->assertSame( 1, $purchase[ $event1_id ]['section-a']['count'] );
+		$this->assertSame( 1, $purchase[ $event1_id ]['section-b']['count'] );
+
+		// Verify event2 purchase counts were not affected.
+		$this->assertSame( 2, $purchase[ $event2_id ]['section-b']['count'] );
+		$this->assertFalse( isset( $purchase[ $event2_id ]['section-a'] ) );
+
+		// Change one ticket from event2.
+		mt_change_ticket_type( $payment_id, $event2_id, $ticket2a, 'section-a' );
+
+		// Verify event2 purchase counts after change.
+		$purchase = get_post_meta( $payment_id, '_purchased', true );
+		$this->assertSame( 1, $purchase[ $event2_id ]['section-b']['count'] );
+		$this->assertSame( 1, $purchase[ $event2_id ]['section-a']['count'] );
+
+		// Verify event1 was not affected by event2 change.
+		$this->assertSame( 1, $purchase[ $event1_id ]['section-a']['count'] );
+		$this->assertSame( 1, $purchase[ $event1_id ]['section-b']['count'] );
+	}
+
+	/**
+	 * Test that inventory only updates for the targeted event when purchase has multiple events.
+	 */
+	public function test_change_ticket_type_inventory_isolated_by_event() {
+		$event1_id  = $this->create_event();
+		$event2_id  = $this->create_event();
+		$payment_id = $this->create_payment(
+			$event1_id,
+			array(
+				$event1_id => array(
+					'section-a' => array(
+						'count'      => 1,
+						'price'      => 25,
+						'orig_price' => 25,
+					),
+				),
+				$event2_id => array(
+					'section-a' => array(
+						'count'      => 1,
+						'price'      => 25,
+						'orig_price' => 25,
+					),
+				),
+			)
+		);
+
+		$ticket1_id = 'test-ticket-013-e1';
+		$ticket2_id = 'test-ticket-013-e2';
+
+		$this->add_ticket( $event1_id, $payment_id, $ticket1_id, 'section-a' );
+		$this->add_ticket( $event2_id, $payment_id, $ticket2_id, 'section-a' );
+
+		// Store initial inventory.
+		$reg1_initial = get_post_meta( $event1_id, '_mt_registration_options', true );
+		$reg2_initial = get_post_meta( $event2_id, '_mt_registration_options', true );
+
+		// Change ticket type for event1 only.
+		mt_change_ticket_type( $payment_id, $event1_id, $ticket1_id, 'section-b' );
+
+		// Verify event1 inventory was updated.
+		$reg1_updated = get_post_meta( $event1_id, '_mt_registration_options', true );
+		$this->assertSame( 0, $reg1_updated['prices']['section-a']['sold'] );
+		$this->assertSame( 1, $reg1_updated['prices']['section-b']['sold'] );
+
+		// Verify event2 inventory was not affected.
+		$reg2_updated = get_post_meta( $event2_id, '_mt_registration_options', true );
+		$this->assertSame( $reg2_initial['prices']['section-a']['sold'], $reg2_updated['prices']['section-a']['sold'] );
+		$this->assertSame( $reg2_initial['prices']['section-b']['sold'], $reg2_updated['prices']['section-b']['sold'] );
+	}
 }
