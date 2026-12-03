@@ -75,9 +75,9 @@ function triggerPaymentNotifications( paymentId ) {
  *
  * @param {number} paymentId Payment ID.
  * @param {number} maxWaitMs Maximum wait time in milliseconds (default: 5000).
- * @return {boolean} True if delivery was set, false if timeout.
+ * @return {Promise<boolean>} Promise that resolves to true if delivery was set, false if timeout.
  */
-function waitForPaymentDelivery( paymentId, maxWaitMs = 5000 ) {
+async function waitForPaymentDelivery( paymentId, maxWaitMs = 5000 ) {
 	const startTime = Date.now();
 	const pollInterval = 500;
 	
@@ -86,11 +86,8 @@ function waitForPaymentDelivery( paymentId, maxWaitMs = 5000 ) {
 		if ( isDelivered === 'true' ) {
 			return true;
 		}
-		// Wait using a simple busy loop (not ideal but synchronous)
-		const now = Date.now();
-		while ( Date.now() - now < pollInterval ) {
-			// Busy wait
-		}
+		// Use proper async sleep instead of busy loop
+		await new Promise( resolve => setTimeout( resolve, pollInterval ) );
 	}
 	return false;
 }

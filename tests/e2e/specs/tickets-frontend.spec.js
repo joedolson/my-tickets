@@ -218,12 +218,13 @@ test.describe( 'My Tickets front end', () => {
 
 		// Explicitly trigger the notification handler and wait for delivery.
 		triggerPaymentNotifications( paymentId );
-		// const deliverySuccess = waitForPaymentDelivery( paymentId, 10000 );
-		// expect( deliverySuccess ).toBe( true );
+		const deliverySuccess = await waitForPaymentDelivery( paymentId, 10000 );
+		expect( deliverySuccess ).toBe( true );
 
 		// Check that tickets were generated and delivered.
 		const isDelivered = getPostMeta( paymentId, '_is_delivered' ).trim();
 		expect( isDelivered ).toBe( 'true' );
+
 		const receiptHash = getPostMeta( paymentId, '_receipt' ).trim();
 		expect( receiptHash ).toMatch( /^[a-f0-9]{32}$/ );
 		const ticketsPage = await requestUtils.rest( {
