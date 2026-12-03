@@ -80,13 +80,13 @@ function triggerPaymentNotifications( paymentId ) {
 async function waitForPaymentDelivery( paymentId, maxWaitMs = 5000 ) {
 	const startTime = Date.now();
 	const pollInterval = 500;
-	
+
 	while ( Date.now() - startTime < maxWaitMs ) {
 		const isDelivered = getPostMeta( paymentId, '_is_delivered' ).trim();
 		if ( isDelivered === 'true' ) {
 			return true;
 		}
-		// Use proper async sleep instead of busy loop
+		// settimeout to repoll data.
 		await new Promise( resolve => setTimeout( resolve, pollInterval ) );
 	}
 	return false;
