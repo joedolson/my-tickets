@@ -32,7 +32,7 @@ add_action( 'save_post', 'mt_generate_notifications', 15 );
  * @param int $id Payment ID.
  */
 function mt_generate_notifications( $id ) {
-	$type   = get_post_type( $id );
+	$type         = get_post_type( $id );
 	$error_status = 'quo';
 	if ( 'mt-payments' === $type ) {
 		if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || wp_is_post_revision( $id ) ) {
@@ -432,6 +432,7 @@ function mt_send_notifications( $status = 'Completed', $details = array(), $erro
 	}
 	// _purchased contains the updated purchase data for this payment.
 	// _purchase_data contains the original purchase data submitted by the user.
+	// Notifications should be sent based on the current status, accounting for any moved tickets.
 	$purchased     = get_post_meta( $id, '_purchased', false );
 	$purchase_data = get_post_meta( $id, '_purchase_data', true );
 	$ticket_array  = mt_setup_tickets( $purchased, $id );
