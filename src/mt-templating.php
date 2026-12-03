@@ -191,6 +191,9 @@ function mt_cart_purchaser() {
 function mt_get_cart_purchase_date() {
 	$receipt = mt_get_receipt();
 	if ( $receipt ) {
+		$date   = date_i18n( get_option( 'date_format' ), strtotime( $receipt->post_date ) );
+		$time   = date_i18n( get_option( 'time_format' ), strtotime( $receipt->post_date ) );
+
 		/**
 		 * HTML formatting of purchase date on receipts.
 		 *
@@ -200,10 +203,9 @@ function mt_get_cart_purchase_date() {
 		 *
 		 * @return string
 		 */
-		$format = apply_filters( 'mt_cart_purchase_date', '<span class="mt-cart-date">' . get_option( 'date_format' ) . '</span><span class="mt-date-separator">, </span><span class="mt-cart-time">' . get_option( 'time_format' ) . '</span>' );
-		$date   = date_i18n( $format, strtotime( $receipt->post_date ) );
+		$format = apply_filters( 'mt_cart_purchase_date', '<span class="mt-cart-date">' . $date . '</span><span class="mt-date-separator">, </span><span class="mt-cart-time">' . $time . '</span>' );
 
-		return $date;
+		return $format;
 	}
 
 	return '';
