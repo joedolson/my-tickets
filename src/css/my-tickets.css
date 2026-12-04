@@ -279,6 +279,10 @@ td duet-date-picker .duet-date:not(:last-of-type) {
 	align-items: start;
 }
 
+.my-tickets .mt-flex.money-format {
+	align-items: end;
+}
+
 .mt-flex p {
 	margin: 0;
 }

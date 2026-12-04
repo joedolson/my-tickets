@@ -123,7 +123,7 @@ function mt_payment_settings() {
 							<h2 class="hndle"><?php esc_html_e( 'Shopping Cart Settings', 'my-tickets' ); ?></h2>
 
 							<div class="inside">
-								<div class="mt-flex">
+								<div class="mt-flex money-format">
 									<p class="mt-money-format"><strong><?php esc_html_e( 'Current format', 'my-tickets' ); ?></strong><br /><?php echo wp_kses_post( mt_money_format( '25097.87' ) ); ?></p>
 									<p>
 										<label for="mt_currency"><?php esc_html_e( 'Currency:', 'my-tickets' ); ?></label><br />
