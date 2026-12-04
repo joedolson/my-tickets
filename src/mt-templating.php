@@ -191,8 +191,8 @@ function mt_cart_purchaser() {
 function mt_get_cart_purchase_date() {
 	$receipt = mt_get_receipt();
 	if ( $receipt ) {
-		$date   = date_i18n( get_option( 'date_format' ), strtotime( $receipt->post_date ) );
-		$time   = date_i18n( get_option( 'time_format' ), strtotime( $receipt->post_date ) );
+		$date = date_i18n( get_option( 'date_format' ), strtotime( $receipt->post_date ) );
+		$time = date_i18n( get_option( 'time_format' ), strtotime( $receipt->post_date ) );
 
 		/**
 		 * HTML formatting of purchase date on receipts.

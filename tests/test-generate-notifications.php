@@ -351,8 +351,8 @@ class Tests_Mt_Generate_Notifications extends WP_UnitTestCase {
 	 * Test that all required details are passed correctly.
 	 */
 	public function test_generate_notifications_passes_all_required_details() {
-		$payment_id  = $this->create_test_payment( array( 'post_title' => 'Order #999' ) );
-		$test_email  = 'customer@example.com';
+		$payment_id = $this->create_test_payment( array( 'post_title' => 'Order #999' ) );
+		$test_email = 'customer@example.com';
 
 		// Set up payment metadata.
 		update_post_meta( $payment_id, '_email', $test_email );
