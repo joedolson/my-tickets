@@ -10,7 +10,7 @@ const ROOT_DIR = path.resolve( __dirname, '..', '..', '..' );
  */
 function wpCli( args ) {
 	const cmdArgs = [ 'wp-env', 'run', 'cli', 'wp', ...args ]
-		.map( arg => `"${ arg.replace( /"/g, '\\"' ) }"` )
+		.map( arg => `"${ String( arg ).replace( /"/g, '\\"' ) }"` )
 		.join( ' ' );
 	return execSync( `npx ${ cmdArgs }`, {
 		cwd: ROOT_DIR,
@@ -108,4 +108,17 @@ function setMtSetting( key, value ) {
 	}
 }
 
-module.exports = { wpCli, setPostMeta, deletePostMeta, getPostMeta, triggerPaymentNotifications, waitForPaymentDelivery, setMtSetting };
+/**
+ * Mock email sending for tests to avoid sendmail errors.
+ * Prevents actual email from being sent via wp_mail() during tests.
+ */
+function mockEmailSending() {
+	const code = `
+add_filter( 'pre_wp_mail', function() {
+	return true; // Prevent actual email sending
+} );
+`;
+	wpCli( [ 'eval', code ] );
+}
+
+module.exports = { wpCli, setPostMeta, deletePostMeta, getPostMeta, triggerPaymentNotifications, waitForPaymentDelivery, setMtSetting, mockEmailSending };
