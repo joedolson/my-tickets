@@ -25,10 +25,10 @@ function my_tickets_cart( $content ) {
 		$content_before = apply_filters( 'mt_content_before_cart', '' );
 		$content_after  = apply_filters( 'mt_content_after_cart', $content );
 		$cart           = mt_generate_cart();
-		$content        = $content_before . $cart . $content_after;
+		$content        = wp_kses( $content_before . $cart . $content_after, mt_kses_elements() );
 	}
 
-	return wp_kses( $content, mt_kses_elements() );
+	return $content;
 }
 
 add_action( 'init', 'mt_handle_response_message' );
