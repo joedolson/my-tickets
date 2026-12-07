@@ -1403,6 +1403,7 @@ function mt_kses_elements() {
 			'aria-live'   => array(),
 			'aria-hidden' => array(),
 			'data-limit'  => array(),
+			'data-start'  => array(),
 		),
 		'strong'           => array(
 			'id'    => array(),

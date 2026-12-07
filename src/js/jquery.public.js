@@ -305,7 +305,7 @@
 				let dataTime = timer.data( 'start' );
 				let value    = dataTime + 300;
 				timer.data( 'start', value );
-				mtUpdateTimer( timer )
+				mtUpdateTimer( timer );
 
 				wp.a11y.speak( message );
 			}, "json" );
