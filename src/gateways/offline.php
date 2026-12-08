@@ -103,6 +103,10 @@ add_action( 'wp_loaded', 'mt_offline_processor' );
 function mt_offline_processor() {
 	if ( isset( $_POST['mt_gateway_offline'] ) && 'true' === $_POST['mt_gateway_offline'] && isset( $_POST['mt_offline_nonce'] ) && wp_verify_nonce( $_POST['mt_offline_nonce'], 'mt_offline_payment' ) ) {
 		$options       = mt_get_settings();
+		$gateways      = $options['mt_gateway'];
+		if ( ! in_array( 'offline', $gateways, true ) ) {
+			wp_die( 'My Tickets: Offline gateway is not enabled.', 'my-tickets' );
+		}
 		$response      = 'VERIFIED';
 		$response_code = 200;
 		$cart          = mt_get_cart();
@@ -117,20 +121,20 @@ function mt_offline_processor() {
 		}
 
 		// transaction variables to store.
-		$item_number = ( isset( $_POST['mt_item'] ) ) ? sanitize_text_field( $_POST['mt_item'] ) : mt_get_data( 'offline-payment' );
-		mt_delete_data( 'offline-payment' );
+		$item_number = mt_get_data( 'payment' );
+		mt_delete_data( 'payment' );
 		$price            = 0;
-		$payment_currency = sanitize_text_field( $_POST['mt_currency'] );
+		$payment_currency = sanitize_text_field( wp_unslash( $_POST['mt_currency'] ) );
 		$txn_id           = 'offline';
 
 		// All gateways must map shipping addresses to this format.
 		$address = array(
-			'street'  => isset( $_POST['address'] ) ? sanitize_text_field( $_POST['address'] ) : '',
-			'street2' => isset( $_POST['address2'] ) ? sanitize_text_field( $_POST['address2'] ) : '',
-			'city'    => isset( $_POST['city'] ) ? sanitize_text_field( $_POST['city'] ) : '',
-			'state'   => isset( $_POST['state'] ) ? sanitize_text_field( $_POST['state'] ) : '',
-			'country' => isset( $_POST['address_country'] ) ? sanitize_text_field( $_POST['address_country'] ) : '',
-			'code'    => isset( $_POST['zip'] ) ? sanitize_text_field( $_POST['zip'] ) : '',
+			'street'  => isset( $_POST['address'] ) ? sanitize_text_field( wp_unslash( $_POST['address'] ) ) : '',
+			'street2' => isset( $_POST['address2'] ) ? sanitize_text_field( wp_unslash( $_POST['address2'] ) ) : '',
+			'city'    => isset( $_POST['city'] ) ? sanitize_text_field( wp_unslash( $_POST['city'] ) ) : '',
+			'state'   => isset( $_POST['state'] ) ? sanitize_text_field( wp_unslash( $_POST['state'] ) ) : '',
+			'country' => isset( $_POST['address_country'] ) ? sanitize_text_field( wp_unslash( $_POST['address_country'] ) ) : '',
+			'code'    => isset( $_POST['zip'] ) ? sanitize_text_field( wp_unslash( $_POST['zip'] ) ) : '',
 		);
 
 		// if the total price on this transaction is zero, mark as completed.

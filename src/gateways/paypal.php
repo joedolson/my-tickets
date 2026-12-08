@@ -38,14 +38,9 @@ function mt_paypal_ipn() {
 				'httpversion' => '1.1',
 			);
 
-			// transaction variables to store.
-			$payment_status = sanitize_text_field( $_POST['payment_status'] );
-			if ( isset( $_POST['num_cart_items'] ) ) {
-				// My Tickets support for cart formatted requests. My Tickets only supports processing of a single order, however.
-				$item_number = absint( $_POST['item_number1'] );
-			} else {
-				$item_number = absint( $_POST['item_number'] );
-			}
+			// transaction variables to store. Posted back to site from PayPal.
+			$payment_status   = sanitize_text_field( $_POST['payment_status'] );
+			$item_number      = sanitize_text_field( $_POST['item_number'] );
 			$price            = sanitize_text_field( $_POST['mc_gross'] );
 			$payment_currency = sanitize_text_field( $_POST['mc_currency'] );
 			$receiver_email   = sanitize_email( $_POST['receiver_email'] );
@@ -63,12 +58,12 @@ function mt_paypal_ipn() {
 			// map paypal IPN format of address to MT format
 			// All gateways must map shipping addresses to this format.
 			$address = array(
-				'street'  => isset( $_POST['address_street'] ) ? sanitize_text_field( $_POST['address_street'] ) : '',
-				'street2' => isset( $_POST['address2'] ) ? sanitize_text_field( $_POST['address2'] ) : '',
-				'city'    => isset( $_POST['address_city'] ) ? sanitize_text_field( $_POST['address_city'] ) : '',
-				'state'   => isset( $_POST['address_state'] ) ? sanitize_text_field( $_POST['address_state'] ) : '',
-				'country' => isset( $_POST['address_country_code'] ) ? sanitize_text_field( $_POST['address_country_code'] ) : '',
-				'code'    => isset( $_POST['address_zip'] ) ? sanitize_text_field( $_POST['address_zip'] ) : '',
+				'street'  => isset( $_POST['address_street'] ) ? sanitize_text_field( wp_unslash( $_POST['address_street'] ) ) : '',
+				'street2' => isset( $_POST['address2'] ) ? sanitize_text_field( wp_unslash( $_POST['address2'] ) ) : '',
+				'city'    => isset( $_POST['address_city'] ) ? sanitize_text_field( wp_unslash( $_POST['address_city'] ) ) : '',
+				'state'   => isset( $_POST['address_state'] ) ? sanitize_text_field( wp_unslash( $_POST['address_state'] ) ) : '',
+				'country' => isset( $_POST['address_country_code'] ) ? sanitize_text_field( wp_unslash( $_POST['address_country_code'] ) ) : '',
+				'code'    => isset( $_POST['address_zip'] ) ? sanitize_text_field( wp_unslash( $_POST['address_zip'] ) ) : '',
 			);
 
 			$data = array(
