@@ -3,11 +3,11 @@ Contributors: joedolson
 Donate link: https://www.joedolson.com/donate/
 Tags: ticket sales, registration, reservations, event tickets, accessibility
 Requires at least: 6.4
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 License: GPLv2
 Text domain: my-tickets
-Stable tag: 2.3.2
+Stable tag: 2.3.3
 
 My Tickets is a simple, flexible platform for selling event tickets with WordPress.
 
@@ -76,6 +76,9 @@ Read the <a href="http://docs.joedolson.com/my-tickets/">My Tickets online docum
 = 2.3.3 =
 
 * Bug fix: Function to return tickets after refund or deletion failed.
+* Bug fix: date HTML parsed as date format.
+* Bug fix: Change ticket type only changed first event, omitting any additional event IDs represented in data.
+* Bug fix: Tickets could be marked as delivered when payment has not yet been completed.
 * Add Filter: `mt_shipping_note` to customize a text note when collecting shipping addresses.
 * Add Filter: `mt_address_legend` to customize the legend element for shipping addresses.
 * Add Filter: `mt_show_shipping_address` to force the shipping address fields to be visible when shipping is not required.
@@ -84,6 +87,9 @@ Read the <a href="http://docs.joedolson.com/my-tickets/">My Tickets online docum
 * Add Filter: `mt_status_types` to pass custom email status types into the email configuration settings.
 * Feature: Add `date` and `time` template tags for email notifications.
 * Hardening: Improve nonce handling & add some additional capability checks.
+* Security: Offline payment handler can mark any order as completed without payment. Props @kta1kri.
+* Security: Unauthenticated stored cross-site scripting via mt_gateway parameter. Props @wordfence, @junwoo_seo
+* Security: Unauthenticated stored cross-site scripting via mt_cart_order ticket type array key. Props @wordfence, @iml1s
 
 = 2.3.2 =
 
