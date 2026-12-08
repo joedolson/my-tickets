@@ -102,8 +102,8 @@ add_action( 'wp_loaded', 'mt_offline_processor' );
  */
 function mt_offline_processor() {
 	if ( isset( $_POST['mt_gateway_offline'] ) && 'true' === $_POST['mt_gateway_offline'] && isset( $_POST['mt_offline_nonce'] ) && wp_verify_nonce( $_POST['mt_offline_nonce'], 'mt_offline_payment' ) ) {
-		$options       = mt_get_settings();
-		$gateways      = $options['mt_gateway'];
+		$options  = mt_get_settings();
+		$gateways = $options['mt_gateway'];
 		if ( ! in_array( 'offline', $gateways, true ) ) {
 			wp_die( 'My Tickets: Offline gateway is not enabled.', 'my-tickets' );
 		}
