@@ -173,7 +173,8 @@ function mt_create_payment( $post ) {
 	}
 	$purchased = ( isset( $post['mt_cart_order'] ) ) ? $post['mt_cart_order'] : false;
 	$paid      = mt_calculate_cart_cost( $purchased, $payment_id );
-	$gateway   = sanitize_text_field( $post['mt_gateway'] );
+	$gateways  = $options['mt_gateway'];
+	$gateway   = ( in_array( $post['mt_gateway'], $gateways, true ) ) ? sanitize_text_field( $post['mt_gateway'] ) : false;
 	if ( isset( $options['mt_handling'] ) && is_numeric( $options['mt_handling'] ) ) {
 		$handling_total = mt_get_cart_handling( $options, $gateway );
 		$paid           = $paid + $handling_total;
