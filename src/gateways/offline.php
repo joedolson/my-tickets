@@ -102,9 +102,18 @@ add_action( 'wp_loaded', 'mt_offline_processor' );
  */
 function mt_offline_processor() {
 	if ( isset( $_POST['mt_gateway_offline'] ) && 'true' === $_POST['mt_gateway_offline'] && isset( $_POST['mt_offline_nonce'] ) && wp_verify_nonce( $_POST['mt_offline_nonce'], 'mt_offline_payment' ) ) {
-		$options  = mt_get_settings();
-		$gateways = $options['mt_gateway'];
-		if ( ! in_array( 'offline', $gateways, true ) ) {
+		$options    = mt_get_settings();
+		$gateways   = $options['mt_gateway'];
+		// Get cart charges.
+		$total         = mt_total_cart( $cart );
+		$amount        = (float) $_POST['mt_amount'];
+		$shipping      = (float) $_POST['mt_shipping'];
+		$handling      = mt_get_cart_handling( $options, 'offline' );
+		$other_charges = apply_filters( 'mt_custom_charges', 0, $cart, 'offline' );
+
+		// If the total price is zero, the offline gateway does not need to be enabled.
+		$price_equals_zero = (int) ( $total + $shipping + $handling + $other_charges ) === 0;
+		if ( ! $price_equals_zero && ! in_array( 'offline', $gateways, true ) ) {
 			wp_die( 'My Tickets: Offline gateway is not enabled.', 'my-tickets' );
 		}
 		$response      = 'VERIFIED';
