@@ -37,7 +37,8 @@ function mt_custom_sanitize_messages( $message ) {
  * @return string Fixed template.
  */
 function mt_kses_replacement( $modified, $original ) {
-	// wp_kses_hair replaces single quoted attributes with double quotes, breaking templates.
+	add_filter( 'wp_kses_force_legacy_parser', '__return_true' );
+		// wp_kses_hair replaces single quoted attributes with double quotes, breaking templates.
 	// Replace single quotes from the original string that are now double quotes.
 	$original  = str_split( wp_unslash( $original ) );
 	$sanitized = str_split( $modified );
@@ -47,6 +48,7 @@ function mt_kses_replacement( $modified, $original ) {
 		}
 	}
 	$template = implode( '', $sanitized );
+	remove_filter( 'wp_kses_force_legacy_parser', '__return_true' );
 
 	return $template;
 }
