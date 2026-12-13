@@ -504,14 +504,14 @@ function mt_setup_tickets( $purchase, $payment_id, $return_type = 'links', $bypa
  * @return array
  */
 function mt_ticket_list( $ticket_ids, $return_type = 'links' ) {
-	$options        = mt_get_settings();
+	$options = mt_get_settings();
 	if ( is_admin() ) {
 		$screen         = get_current_screen();
 		$payment_screen = $screen && 'mt-payments' === $screen->post_type;
 	} else {
 		$payment_screen = false;
 	}
-	$ticket_array   = array();
+	$ticket_array = array();
 	// Reassemble data.
 	if ( ! is_array( $ticket_ids ) ) {
 		return $ticket_array;
