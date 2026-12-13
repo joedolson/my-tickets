@@ -105,6 +105,7 @@ function mt_offline_processor() {
 		$options    = mt_get_settings();
 		$gateways   = $options['mt_gateway'];
 		// Get cart charges.
+		$cart          = mt_get_cart();
 		$total         = mt_total_cart( $cart );
 		$amount        = (float) $_POST['mt_amount'];
 		$shipping      = (float) $_POST['mt_shipping'];
@@ -118,12 +119,6 @@ function mt_offline_processor() {
 		}
 		$response      = 'VERIFIED';
 		$response_code = 200;
-		$cart          = mt_get_cart();
-		$total         = mt_total_cart( $cart );
-		$amount        = (float) $_POST['mt_amount'];
-		$shipping      = (float) $_POST['mt_shipping'];
-		$handling      = mt_get_cart_handling( $options, 'offline' );
-		$other_charges = apply_filters( 'mt_custom_charges', 0, $cart, 'offline' );
 		// Check whether the total value for the cart matches the amounts submitted.
 		if ( ( $amount + $shipping ) !== (float) $total + $shipping + $handling + $other_charges ) {
 			wp_die( 'My Tickets: Amount submitted to cart does not match payment.', 'my-tickets' );
