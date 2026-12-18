@@ -131,17 +131,12 @@ class Tests_My_Tickets_Schema extends WP_UnitTestCase {
 	 */
 	public function test_post_event_schema_start_date_from_event_method() {
 		$post_id = $this->create_ticketed_post(
-			array(
-				'2030-06-02 10:00:00' => array(
-					'price'   => '5.00',
-					'tickets' => 5,
-					'sold'    => 0,
-				),
-				'2030-06-01 10:00:00' => array(
-					'price'   => '5.00',
-					'tickets' => 5,
-					'sold'    => 0,
-				),
+			mt_setup_pricing(
+				array( '2030-06-02 10:00:00', '2030-06-01 10:00:00' ),
+				array( '5.00', '5.00' ),
+				array( 5, 5 ),
+				array(),
+				array( 0, 0 )
 			),
 			'event'
 		);

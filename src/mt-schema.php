@@ -135,8 +135,11 @@ function mt_post_event_schema( $post_id ) {
 	if ( isset( $registration['counting_method'] ) && 'event' === $registration['counting_method'] ) {
 		// Event counting uses the date of each occurrence as the ticket label.
 		$dates = array();
-		foreach ( array_keys( $registration['prices'] ) as $label ) {
-			$time = strtotime( $label );
+		foreach ( $registration['prices'] as $ticket_type ) {
+			if ( ! is_array( $ticket_type ) || empty( $ticket_type['label'] ) ) {
+				continue;
+			}
+			$time = strtotime( $ticket_type['label'] );
 			if ( $time ) {
 				$dates[] = $time;
 			}
