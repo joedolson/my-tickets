@@ -246,6 +246,7 @@ require plugin_dir_path( __FILE__ ) . 'mt-shortcodes.php';
 require plugin_dir_path( __FILE__ ) . 'class-mt-short-cart-widget.php';
 require plugin_dir_path( __FILE__ ) . 'mt-add-to-cart.php';
 require plugin_dir_path( __FILE__ ) . 'mt-templating.php';
+require plugin_dir_path( __FILE__ ) . 'mt-schema.php';
 require plugin_dir_path( __FILE__ ) . 'mt-settings.php';
 require plugin_dir_path( __FILE__ ) . 'mt-payment-settings.php';
 require plugin_dir_path( __FILE__ ) . 'mt-gateway-settings.php';
