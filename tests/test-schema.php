@@ -21,7 +21,7 @@ class Tests_My_Tickets_Schema extends WP_UnitTestCase {
 		$post_id = self::factory()->post->create(
 			array(
 				'post_status' => 'publish',
-				'post_type'   => 'post',
+				'post_type'   => 'page',
 				'post_title'  => 'Ticketed Post',
 			)
 		);
