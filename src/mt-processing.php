@@ -168,9 +168,9 @@ function mt_ticket_meta( $post_id ) {
 			$event_begin = mt_date( 'Y-m-d', $stamps[0], false );
 			$event_time  = mt_date( 'H:i:s', $stamps[0], false );
 		} else {
-			$event_begin = mt_date( 'Y-m-d', strtotime( $post['event_begin'] ), false );
-			if ( '' !== $post['event_time'] ) {
-				$event_time = mt_date( 'H:i:s', strtotime( $post['event_time'] ), false );
+			$event_begin = mt_date( 'Y-m-d', strtotime( $post['event_begin'] ?? '' ), false );
+			if ( '' !== ( $post['event_time'] ?? '' ) ) {
+				$event_time = mt_date( 'H:i:s', strtotime( $post['event_time'] ?? '' ), false );
 			} else {
 				$event_time = '23:59:59';
 			}
