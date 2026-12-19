@@ -1292,15 +1292,12 @@ function mt_check_permissions() {
 }
 
 /**
- * Custom KSES allowed elements for sanitizing input fields and forms.
+ * Extend the post KSES allowed elements for sanitizing input fields and forms.
  *
  * @return array
  */
 function mt_kses_elements() {
 	$elements = array(
-		'h2'               => array(),
-		'h3'               => array(),
-		'h4'               => array(),
 		'option'           => array(
 			'value'    => array(),
 			'selected' => array(),
@@ -1325,10 +1322,6 @@ function mt_kses_elements() {
 			'value'             => array(),
 			'required'          => array(),
 		),
-		'label'            => array(
-			'for'   => array(),
-			'class' => array(),
-		),
 		'input'            => array(
 			'id'               => array(),
 			'class'            => array(),
@@ -1349,16 +1342,7 @@ function mt_kses_elements() {
 			'placeholder'      => array(),
 		),
 		'textarea'         => array(
-			'id'               => array(),
-			'class'            => array(),
-			'cols'             => array(),
-			'rows'             => array(),
-			'aria-describedby' => array(),
-			'aria-labelledby'  => array(),
-			'disabled'         => array(),
-			'required'         => array(),
-			'readonly'         => array(),
-			'name'             => array(),
+			'required' => array(),
 		),
 		'form'             => array(
 			'id'     => array(),
@@ -1368,111 +1352,30 @@ function mt_kses_elements() {
 			'class'  => array(),
 		),
 		'button'           => array(
-			'name'             => array(),
-			'disabled'         => array(),
-			'type'             => array(),
-			'class'            => array(),
-			'aria-expanded'    => array(),
-			'aria-describedby' => array(),
-			'role'             => array(),
-			'aria-selected'    => array(),
-			'aria-controls'    => array(),
-			'data-event'       => array(),
-			'data-ticket'      => array(),
-			'data-payment'     => array(),
-			'id'               => array(),
-			'aria-pressed'     => array(),
-			'data-model'       => array(),
-			'data-id'          => array(),
-			'data-type'        => array(),
-			'rel'              => array(),
-		),
-		'ul'               => array(
-			'class' => array(),
-		),
-		'fieldset'         => array(),
-		'legend'           => array(),
-		'li'               => array(
-			'class' => array(),
+			'aria-selected' => array(),
+			'aria-pressed'  => array(),
+			'rel'           => array(),
 		),
 		'span'             => array(
-			'id'          => array(),
-			'class'       => array(),
-			'itemprop'    => array(),
-			'itemscope'   => array(),
-			'itemtype'    => array(),
-			'aria-live'   => array(),
-			'aria-hidden' => array(),
-			'data-limit'  => array(),
-			'data-start'  => array(),
-		),
-		'strong'           => array(
-			'id'    => array(),
-			'class' => array(),
-		),
-		'code'             => array(
-			'id'    => array(),
-			'class' => array(),
-		),
-		'p'                => array(
-			'class' => array(),
-		),
-		'em'               => array(
-			'id' => array(),
-		),
-		'div'              => array(
-			'class'           => array(),
-			'aria-live'       => array(),
-			'id'              => array(),
-			'role'            => array(),
-			'data-default'    => array(),
-			'aria-labelledby' => array(),
-			'aria-label'      => array(),
+			'itemprop'  => array(),
+			'itemscope' => array(),
+			'itemtype'  => array(),
 		),
 		'img'              => array(
-			'class'    => true,
-			'src'      => true,
-			'alt'      => true,
-			'width'    => true,
-			'height'   => true,
-			'id'       => true,
-			'longdesc' => true,
 			'tabindex' => true,
 		),
-		'br'               => array(),
-		'table'            => array(
-			'class' => array(),
-			'id'    => array(),
-		),
-		'caption'          => array(),
-		'thead'            => array(),
-		'tfoot'            => array(),
-		'tbody'            => array(),
-		'tr'               => array(
-			'class' => array(),
-			'id'    => array(),
-		),
-		'th'               => array(
-			'scope' => array(),
-			'class' => array(),
-			'id'    => array(),
-		),
-		'td'               => array(
-			'class'     => array(),
-			'id'        => array(),
-			'aria-live' => array(),
-		),
-		'a'                => array(
-			'aria-labelledby'  => true,
-			'aria-describedby' => true,
-			'href'             => true,
-			'class'            => true,
-			'id'               => true,
-		),
-		'pre'              => array(),
 	);
 
-	return $elements;
+	$allowed = wp_kses_allowed_html( 'post' );
+	foreach ( $elements as $element => $attributes ) {
+		if ( isset( $allowed[ $element ] ) ) {
+			$allowed[ $element ] += $attributes;
+		} else {
+			$allowed[ $element ] = $attributes;
+		}
+	}
+
+	return $allowed;
 }
 
 /**
