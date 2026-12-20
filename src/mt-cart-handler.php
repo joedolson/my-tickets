@@ -30,7 +30,14 @@ function mt_handle_cart() {
 		$post    = mt_verify_cart_data( $post );
 		$payment = mt_create_payment( $post );
 		if ( $payment ) {
-			// Handle custom fields added to cart form.
+			/**
+			 * Handle custom cart data.
+			 *
+			 * @hook mt_handle_custom_cart_data Action to handle custom cart data before finalizing payment.
+			 *
+			 * @param int   $payment Payment ID.
+			 * @param array $post POST data. Sanitized & verified.
+			 */
 			do_action( 'mt_handle_custom_cart_data', $payment, $post );
 			if ( ! ( mt_get_data( 'payment' ) ) ) {
 				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
