@@ -85,6 +85,17 @@ function mt_custom_tickets_fields( $output, $event_id, $payment_id, $sep ) {
 					if ( $added_value === $last_value ) {
 						continue;
 					} else {
+						/**
+						 * Filter the formatted output for a custom ticket field.
+						 *
+						 * @hook mt_custom_ticket_format_output
+						 *
+						 * @param string $output Formatted output.
+						 * @param int    $payment_id Payment ID.
+						 * @param string $name Field name.
+						 *
+						 * @return string
+						 */
 						$add_value  = apply_filters( 'mt_custom_ticket_format_output', $added_value . $sep, $payment_id, $name );
 						$output    .= $add_value;
 						$last_value = $added_value;
