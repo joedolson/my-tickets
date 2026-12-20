@@ -7,7 +7,7 @@ Tested up to: 7.2
 Requires PHP: 7.4
 License: GPLv2
 Text domain: my-tickets
-Stable tag: 2.3.3
+Stable tag: 2.3.4
 
 My Tickets is a simple, flexible platform for selling event tickets with WordPress.
 
@@ -72,6 +72,17 @@ Read the <a href="http://docs.joedolson.com/my-tickets/">My Tickets online docum
 4. With <a href="https://wordpress.org/plugins/my-calendar/">My Calendar</a>, add ticketing to an event. Without My Calendar, choose what post types will support tickets from My Tickets -> Settings, and add ticketing to any post or Page!
 
 == Changelog ==
+
+= 2.3.4 =
+
+* Security: Fix amount verification in PayPal gateway to prevent tampering. Props @realf4izan for responsible disclosure.
+* Performance: Prevent executing mt_get_ticket() on payment screen.
+* Bug fix: Force wp_kses legacy parser on template saves.
+* Bug fix: Allow offline gateway to be auto-toggled when payment amount is zero.
+* Bug fix: Unslash data saved by AJAX.
+* Bug fix: Simplify KSES custom element handling by extending core KSES.
+* Bug fix: PHP error if event time is not set.
+* Feature: Add schema.org output for ticketed events.
 
 = 2.3.3 =
 
