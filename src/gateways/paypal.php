@@ -79,23 +79,26 @@ function mt_paypal_ipn() {
 				'purchase_id'    => $item_number,
 				'shipping'       => $address,
 			);
+			// format price
+			$price = number_format( (float) $price, 2 );
 			// Die conditions for PayPal.
 			// If receiver email or currency are wrong, this is probably a fraudulent transaction.
 			// If no receiver email provided, that check will be skipped.
+			// If price does not match the expected amount, this is probably a fraudulent transaction.
 			if ( 'Refunded' === $payment_status ) {
 				$value_match = true; // It won't match, and probably doesn't need to.
 			} else {
-				$value_match = mt_check_payment_amount( $price, $item_number );
+				$check_payment = mt_check_payment_amount( $price, $item_number );
+				$check_payment = number_format( (float) $check_payment, 2 );
+				$value_match   = ( $price === $check_payment );
 			}
 			$error_msg      = array();
 			$messages       = '';
 			$receiver       = strtolower( $receiver );
 			$receiver_email = strtolower( $receiver_email );
 			if ( ( $receiver && ( $receiver_email !== $receiver ) ) || $payment_currency !== $options['mt_currency'] || false === $value_match ) {
-				$price       = number_format( (float) $price, 2 );
-				$value_match = number_format( (float) $value_match, 2 );
 				// Translators: Item Number of payment triggering error.
-				if ( (string) $price !== (string) $value_match ) {
+				if ( ! $value_match ) {
 					// Translators: price paid, price expected.
 					$error_msg[] = sprintf( __( 'Price paid did not match the price expected: %1$s paid vs %2$s expected.', 'my-tickets' ), $price, $value_match );
 				}
