@@ -86,6 +86,7 @@ class Tests_My_Tickets_Gateway_Purchase_Validation extends WP_UnitTestCase {
 		update_post_meta( $this->payment_id, '_donation', '5.00' );
 
 		add_filter( 'wp_die_handler', array( $this, 'die_handler' ), 100 );
+		add_filter( 'wp_die_ajax_handler', array( $this, 'die_handler' ), 100 );
 		add_filter( 'pre_wp_mail', array( $this, 'capture_mail' ), 10, 2 );
 		add_filter( 'pre_http_request', array( $this, 'mock_paypal_ipn' ), 10, 3 );
 	}
@@ -93,6 +94,7 @@ class Tests_My_Tickets_Gateway_Purchase_Validation extends WP_UnitTestCase {
 	/** Restore request data and test hooks. */
 	public function tear_down(): void {
 		remove_filter( 'wp_die_handler', array( $this, 'die_handler' ), 100 );
+		remove_filter( 'wp_die_ajax_handler', array( $this, 'die_handler' ), 100 );
 		remove_filter( 'pre_wp_mail', array( $this, 'capture_mail' ), 10 );
 		remove_filter( 'pre_http_request', array( $this, 'mock_paypal_ipn' ), 10 );
 		remove_filter( 'mt_filter_payment_data', array( $this, 'capture_payment' ), 10 );
@@ -261,6 +263,27 @@ class Tests_My_Tickets_Gateway_Purchase_Validation extends WP_UnitTestCase {
 			'excess amount'   => array( '31.00' ),
 			'negative amount' => array( '-30.00' ),
 		);
+	}
+
+	/** Capture offline errors even if an earlier test enabled AJAX mode. */
+	public function test_offline_rejects_altered_amount_in_ajax_mode() {
+		$this->prepare_offline_purchase();
+		$_POST['mt_amount'] = '25.00';
+		add_filter( 'wp_doing_ajax', '__return_true' );
+		add_filter( 'wp_die_ajax_handler', array( $this, 'get_wp_die_handler' ) );
+		add_filter( 'mt_filter_payment_data', array( $this, 'capture_payment' ) );
+
+		try {
+			mt_offline_processor();
+			$this->fail( 'The altered offline amount was accepted.' );
+		} catch ( MT_Test_Gateway_Error $error ) {
+			$this->assertSame( 'My Tickets: Amount submitted to cart does not match payment.', $error->getMessage() );
+		} finally {
+			remove_filter( 'wp_doing_ajax', '__return_true' );
+			remove_filter( 'wp_die_ajax_handler', array( $this, 'get_wp_die_handler' ) );
+		}
+
+		$this->assertSame( '', get_post_meta( $this->payment_id, '_is_paid', true ) );
 	}
 
 	/** Reject attempts to use a disabled gateway for a paid cart. */
