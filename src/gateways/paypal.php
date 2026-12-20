@@ -79,7 +79,7 @@ function mt_paypal_ipn() {
 				'purchase_id'    => $item_number,
 				'shipping'       => $address,
 			);
-			// format price
+			// format price.
 			$price = number_format( (float) $price, 2 );
 			// Die conditions for PayPal.
 			// If receiver email or currency are wrong, this is probably a fraudulent transaction.
