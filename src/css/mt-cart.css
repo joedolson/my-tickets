@@ -614,15 +614,18 @@ only screen and (max-width: 760px),
         /* Now like a table header */
         position: absolute;
         /* Top/left values mimic padding */
-        top: 6px;
+        top: auto;
         left: 6px;
         width: 30%;
         padding-right: 10px;
         white-space: nowrap;
+		text-align: start;
     }
 
     /* Label the data. Override in CSS to change text. */
-    .mt_cart th:nth-of-type(1):before { content: "Event"; }
-    .mt_cart td:nth-of-type(1):before { content: "Order"; }
-    .mt_cart td:nth-of-type(2):before { content: "Update"; }
+    .mt_cart th:nth-of-type(1):before,
+	.mt_cart td:nth-of-type(1):before,
+	.mt_cart td:nth-of-type(2):before {
+		content: attr(data-label);
+	}
 }
