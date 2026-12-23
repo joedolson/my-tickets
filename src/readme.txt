@@ -2,9 +2,9 @@
 Contributors: joedolson
 Donate link: https://www.joedolson.com/donate/
 Tags: ticket sales, registration, reservations, event tickets, accessibility
-Requires at least: 6.4
+Requires at least: 6.7
 Tested up to: 7.2
-Requires PHP: 7.4
+Requires PHP: 8.0
 License: GPLv2
 Text domain: my-tickets
 Stable tag: 2.3.4
