@@ -17,11 +17,11 @@
  * License:     GPL-2.0+
  * License URI: http://www.gnu.org/license/gpl-2.0.txt
  * Domain Path: lang
- * Version:     2.3.4
+ * Version:     2.3.5
  */
 
 /*
-	Copyright 2014-2026  Joe Dolson (email : joe@joedolson.com)
+	Copyright 2014-2027  Joe Dolson (email : joe@joedolson.com)
 
 	This program is free software; you can redistribute it and/or modify
 	it under the terms of the GNU General Public License as published by
